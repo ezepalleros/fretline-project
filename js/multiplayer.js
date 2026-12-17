@@ -161,7 +161,15 @@ const Multiplayer=(()=>{
   function resolveSelection(packs,customListId,difficulty){
     const custom=validCustomList(customListId,difficulty);
     const safe=sanitizePackList(packs,difficulty,!custom);
-    return {packs:safe.length?safe:(custom?[]:['mix']),customListId:custom};
+    // Keep explicit non-custom selections even when local counts are unknown.
+    // sanitizePackList() returns [] only when the selection was explicit but invalid.
+    if(!safe.length && custom)return {packs:[],customListId:custom};
+    if(!safe.length && !custom){
+      const explicit=(Array.isArray(packs)?packs:[packs]).map(token=>String(token||'')).filter(token=>token&&token!=='custom');
+      if(explicit.length)return {packs:[...new Set(explicit)].slice(0,maxPacks()),customListId:''};
+      return {packs:['mix'],customListId:''};
+    }
+    return {packs:safe,customListId:custom};
   }
   function selectionMeta(selection){
     const packs=selection?.packs||[];
@@ -1337,6 +1345,12 @@ const Multiplayer=(()=>{
     const h=document.createElement('thead');const tr=document.createElement('tr');for(const name of ['#',t('multi.colPlayer'),t('multi.colRounds'),t('multi.colTotal')])tr.append(elText('th',name));h.append(tr);table.append(h);
     const body=document.createElement('tbody');totals.forEach((row,i)=>{const r=document.createElement('tr');r.append(elText('td',String(i+1)),elText('td',row.name+(roomMembers().find(([u])=>u===row.uid)?.[1]?.registered?' ✅':'')+(i===0&&phase()==='finished'?' 🏆':'')),elText('td',`${row.completed}/3`),elText('td',fmt(row.score)));body.append(r);});table.append(body);target.append(table);
   }
+  async function ensurePacksReady(packs){
+    const list=(Array.isArray(packs)?packs:[packs]).filter(Boolean);
+    const needsLocal=list.some(token=>typeof MultiCatalog!=='undefined'&&MultiCatalog&&typeof MultiCatalog.isLocalPack==='function'?MultiCatalog.isLocalPack(token):String(token).startsWith('game_')||String(token).startsWith('band_')||String(token).startsWith('genre_')||token==='game_all');
+    if(needsLocal&&typeof CatalogLoader!=='undefined'&&CatalogLoader&&typeof CatalogLoader.loadLibrary==='function')
+      await CatalogLoader.loadLibrary();
+  }
   async function openVoting(round){
     if(battleActive()&&roomMembers().length!==2)return;
     if(!isHost()||session.busy)return;
@@ -1344,6 +1358,7 @@ const Multiplayer=(()=>{
     session.busy=true;notice(note('multi.notice.searchingCharts',{},'working'));
     try{
       const meta=getMeta(),seenBefore=meta.seen||{},selection=selectionFromMeta(meta),packs=selection.packs;
+      await ensurePacksReady(packs);
       // Preserve the offered charts across all three rounds, not just the
       // current round. Previously this was reset on every new vote.
       const chosen=await MultiCatalog.fourMany(packs,meta.difficulty,
@@ -1389,6 +1404,7 @@ const Multiplayer=(()=>{
     if(winner==='SKIP'){
       notice(note('multi.notice.skipWon',{},'working'));
       const selection=selectionFromMeta(m),packs=selection.packs;
+      await ensurePacksReady(packs);
       const chosen=await MultiCatalog.fourMany(packs,m.difficulty,
         Object.keys({...m.seen,...m.played}),selection.customListId);
       await metaWrite({skips:m.skips+1,ballotKey:`r${m.round}s${m.skips+1}`,options:Object.fromEntries(chosen.items.map(x=>[x.md5,x])),seen:{...m.seen,...Object.fromEntries(seenEntries(packs,chosen.items))},pageNext:chosen.pageNext});

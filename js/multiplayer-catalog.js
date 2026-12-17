@@ -241,33 +241,74 @@ const MultiCatalog=(()=>{
     }
     return groups;
   }
-  function packCount(pack,difficulty){
+  function localPackReady(pack){
+    if(!isLocalPack(pack))return true;
+    if(pack==='game_all'){
+      if(typeof CatalogLoader!=='undefined'&&CatalogLoader&&typeof CatalogLoader.libraryReady==='function')
+        return CatalogLoader.libraryReady();
+      return MULTI_GAME_SOURCES.some(source=>gameCatalog(source.key));
+    }
+    const source=gameSource(pack);
+    if(source)return !!gameCatalog(source.key);
+    if(typeof pack==='string'&&pack.startsWith('band_')){
+      const slug=pack.slice(5);
+      return !!(typeof BandChorusMatchesCatalog!=='undefined'&&BandChorusMatchesCatalog&&BandChorusMatchesCatalog[slug]);
+    }
+    const parts=genreTokenParts(pack);
+    if(parts){
+      if(typeof CatalogLoader!=='undefined'&&CatalogLoader&&typeof CatalogLoader.libraryReady==='function')
+        return CatalogLoader.libraryReady();
+      return !!(genreView()&&typeof ChorusDataCatalog!=='undefined'&&ChorusDataCatalog);
+    }
+    return true;
+  }
+  function localPackCount(pack,difficulty){
     if(!isLocalPack(pack))return null;
+    if(!localPackReady(pack))return null;
     return localPool(pack,difficulty).size;
+  }
+  function packCount(pack,difficulty){
+    return localPackCount(pack,difficulty);
   }
   function pickerGroups(difficulty,minSongs=MIN_PACK_SONGS){
     const base=packGroups();
     const count=token=>packCount(token,difficulty);
-    const keep=token=>count(token)>=minSongs;
+    const keep=token=>{
+      const n=count(token);
+      return typeof n!=='number' || n>=minSongs;
+    };
     return {
       quick:base.quick.slice(),
-      games:base.games.filter(item=>keep(item.token)).map(item=>({...item,count:count(item.token)})),
-      bands:base.bands.filter(item=>keep(item.token)).map(item=>({...item,count:count(item.token)})),
+      games:base.games.filter(item=>keep(item.token)).map(item=>({...item,count:count(item.token)||0})),
+      bands:base.bands.filter(item=>keep(item.token)).map(item=>({...item,count:count(item.token)||0})),
       genres:base.genres.map(category=>({...category,
-        subs:category.subs.filter(item=>keep(item.token)).map(item=>({...item,count:count(item.token)}))
+        subs:category.subs.filter(item=>keep(item.token)).map(item=>({...item,count:count(item.token)||0}))
       })).filter(category=>category.subs.length)
     };
   }
   function sanitizePacks(packs,difficulty,minSongs=MIN_PACK_SONGS,fallback=true){
     const list=Array.isArray(packs)?packs:[packs];
     const out=[];
-    for(const pack of list){
-      if(!pack||pack==='custom'||!supported(pack))continue;
-      if(isLocalPack(pack)&&packCount(pack,difficulty)<minSongs)continue;
+    let hadExplicit=false;
+    for(const raw of list){
+      const pack=String(raw||'');
+      if(!pack||pack==='custom')continue;
+      hadExplicit=true;
+      if(!supported(pack))continue;
+      if(isLocalPack(pack)){
+        const n=localPackCount(pack,difficulty);
+        // If catalog data is not loaded yet, keep the pack: validate later when
+        // the actual ballot is built (after loading). Never drop an explicit
+        // selection just because its count is temporarily unknown.
+        if(typeof n==='number' && n<minSongs)continue;
+      }
       if(!out.includes(pack))out.push(pack);
       if(out.length>=MAX_MULTI_PACKS)break;
     }
-    return out.length?out:(fallback?['mix']:[]);
+    if(out.length)return out;
+    // Never silently replace an explicit pack selection with "mix".
+    if(hadExplicit)return [];
+    return fallback?['mix']:[];
   }
   function listPool(list,difficulty){
     if(!list)return [];
@@ -457,11 +498,18 @@ const MultiCatalog=(()=>{
       for(const token of localTokens){
         for(const [key,item] of localPool(token,difficulty)){
           if(blocked.has(key)||blocked.has(String(item.md5).toLowerCase()))continue;
-          if(!merged.has(key))merged.set(key,item);
+          // Keep the first selected token that provided this song so the shown
+          // origin matches the room's actual pack selection.
+          if(!merged.has(key))merged.set(key,{item,token});
         }
       }
-      const label=item=>localIndex(difficulty).songs.get(songKeyOf(item))?.gameLabel||'';
-      for(const item of shuffle([...merged.values()]).slice(0,4))add(compactLocal(item,difficulty,label(item)));
+      const labelFor=(item,token)=>{
+        const source=gameSource(token);
+        if(source)return source.label;
+        if(token==='game_all')return localIndex(difficulty).songs.get(songKeyOf(item))?.gameLabel||'';
+        return '';
+      };
+      for(const entry of shuffle([...merged.values()]).slice(0,4))add(compactLocal(entry.item,difficulty,labelFor(entry.item,entry.token)));
     }
     for(const token of tokens.filter(item=>!isLocalPack(item)&&item!=='legacy')){
       try{
