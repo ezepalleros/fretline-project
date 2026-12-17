@@ -1,0 +1,959 @@
+/* ============================================================
+   REFLECT NOTES / FRETLINE — VISUAL-ONLY SKIN
+   Based on DESIGN.md. No gameplay, chart, input or audio changes.
+   Uses system sans fonts because this standalone file cannot fetch fonts.
+   ============================================================ */
+:root {
+  --bg:#030014;
+  --surface:#060317;
+  --line:rgba(184,174,235,.16);
+  --muted:#a8a6b7;
+  --text:#f4f0ff;
+  --cyan:#9382ff; /* Existing UI accent token; note lane colors remain untouched. */
+  --pink:#ba9cff;
+  --green:#9382ff;
+  --amber:#c9beff;
+  --reflect-void:#030014;
+  --reflect-surface:#060317;
+  --reflect-raised:#10093a;
+  --reflect-accent:#9382ff;
+  --reflect-cosmic:linear-gradient(90.01deg,#e59cff .01%,#ba9cff 50.01%,#9cb2ff 100%);
+  --reflect-rim:inset 0 0 24px rgba(255,255,255,.045);
+  --reflect-line:rgba(186,169,255,.17);
+  color-scheme:dark;
+}
+html {scroll-behavior:smooth}
+html,body {background:var(--reflect-void);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"calt" 0,"liga" 0,"ss01"}
+body {
+  min-width:320px;
+  background:
+    radial-gradient(ellipse 850px 410px at 48% -130px,rgba(103,64,193,.18),transparent 78%),
+    radial-gradient(ellipse 620px 340px at 104% 50%,rgba(106,59,173,.085),transparent 75%),
+    #030014;
+}
+/* Sparse, still constellation flecks; no animated or costly particles. */
+body::before {
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.36;
+  background-image:
+    radial-gradient(circle at 11% 18%,#bbb0f0 0 1px,transparent 1.7px),
+    radial-gradient(circle at 33% 8%,#e4d9ff 0 .8px,transparent 1.5px),
+    radial-gradient(circle at 72% 14%,#b4a7e9 0 1px,transparent 1.6px),
+    radial-gradient(circle at 89% 40%,#d3c7f2 0 .8px,transparent 1.5px),
+    radial-gradient(circle at 20% 62%,#aaa0e4 0 .8px,transparent 1.5px),
+    radial-gradient(circle at 61% 77%,#cbbdf8 0 1px,transparent 1.6px),
+    radial-gradient(circle at 8% 91%,#aaa0e4 0 .7px,transparent 1.5px),
+    radial-gradient(circle at 94% 89%,#ddd1ff 0 .7px,transparent 1.6px);
+}
+.app {position:relative;z-index:1;max-width:1200px;padding:24px 30px 44px}
+strong,b,.brand b {font-weight:500}
+p {line-height:1.55;color:var(--muted)}
+h1,h2,h3 {font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;letter-spacing:-.025em;color:#f4f0ff}
+h1 {font-size:clamp(3.5rem,7vw,4.65rem);line-height:1.1;letter-spacing:-.035em;font-weight:500}
+h1 em {
+  font-weight:500;font-style:normal;
+  background:var(--reflect-cosmic);color:transparent;-webkit-background-clip:text;background-clip:text;
+}
+h2 {font-size:clamp(1.65rem,3vw,2.15rem);line-height:1.25;font-weight:500;letter-spacing:-.02em}
+h3 {font-weight:500}
+a {color:#b4a7ff}
+a:hover {color:#e0d9ff}
+.eyebrow {font-size:.71rem;font-weight:500;letter-spacing:.17em;color:#afa4ff;text-transform:uppercase}
+.tiny,.hint,.dim {color:#918ea0}
+.stat-title {color:#918ea0;font-weight:500;font-size:.72rem;letter-spacing:.12em}
+/* Navigation is a floating night-glass pill. */
+.topbar {
+  display:flex;align-items:center;min-height:64px;gap:20px;
+  border:1px solid var(--reflect-line);border-radius:999px;
+  padding:10px 12px 10px 24px;background:rgba(6,3,23,.92);
+  box-shadow:var(--reflect-rim);
+}
+.brand {font-size:1.02rem;font-weight:500;letter-spacing:.085em;white-space:nowrap;color:#f4f0ff}
+.brand b {font-weight:500;color:#baa9ff}
+.top-actions {gap:10px}
+.status {font-size:.69rem;font-weight:500;color:#918ea0;letter-spacing:.09em}
+.status:before {width:6px;height:6px;background:#9382ff;box-shadow:0 0 9px #9382ff77}
+.badge {
+  border:1px solid rgba(145,122,250,.35);border-radius:32px;
+  color:#c9c0f7;font-weight:500;font-size:.67rem;letter-spacing:.055em;
+  padding:5px 11px;background:rgba(147,130,255,.045);
+  box-shadow:inset 0 -7px 11px rgba(164,143,255,.11);
+}
+button,select,input,textarea {font-family:inherit}
+button {
+  background:#10093a;color:#f4f0ff;border:1px solid rgba(170,157,233,.19);
+  border-radius:5px;padding:10px 16px;font-weight:500;
+  box-shadow:inset 0 0 16px rgba(255,255,255,.025);
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease;
+}
+button:hover:not(:disabled) {background:#1b1550;border-color:#9382ff88}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.38}
+button.primary,.primary {
+  color:#fff;background:#5046e4;border-color:#6155e9;font-weight:500;
+  box-shadow:inset 0 0 16px rgba(255,255,255,.04);
+}
+button.primary:hover:not(:disabled),.primary:hover {background:#665af0;border-color:#9c8eff}
+button.ghost,.ghost {background:rgba(255,255,255,.025);color:#b9b2d0;border-color:rgba(189,181,234,.15)}
+button.ghost:hover:not(:disabled){background:rgba(147,130,255,.105);color:#f4f0ff}
+button.danger,.danger {border-color:rgba(181,165,242,.4);color:#e4dfff}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible {
+  outline:2px solid #9382ff;outline-offset:3px;
+}
+input:not([type="checkbox"]):not([type="file"]),select,textarea {
+  background:#09051e;color:#f4f0ff;border:1px solid rgba(168,157,230,.25);border-radius:5px;
+}
+input:not([type="checkbox"]):not([type="file"]):focus,select:focus,textarea:focus {
+  border-color:#9382ff;box-shadow:0 0 0 3px rgba(147,130,255,.12);outline:none;
+}
+input::placeholder {color:#777188;opacity:1}
+input[type="checkbox"] {accent-color:#9382ff}
+/* Intro / local loading */
+#start {padding:66px 0 12px}
+.hero {display:grid;grid-template-columns:minmax(0,1fr) minmax(315px,.86fr);gap:48px;align-items:center;position:relative}
+.hero-text {max-width:670px;padding:15px 0}
+.hero-text .eyebrow:first-child {display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(147,130,255,.27);border-radius:32px;box-shadow:inset 0 -7px 11px rgba(164,143,255,.1);background:#08051f;margin-bottom:20px}
+.hero-text .lead {font-size:1.07rem;max-width:480px;color:#aaa6bc;line-height:1.7}
+.hero-text h1 {margin-bottom:22px}
+.controls {margin-top:18px;gap:8px}
+.key {height:40px;min-width:39px;padding:0 11px;border-radius:5px;background:#100c29;border:1px solid rgba(196,185,248,.2);box-shadow:inset 0 0 12px rgba(255,255,255,.04);font-weight:500}
+/* Keys retain the meaningful five-fret colors. */
+.key.green{color:#66e6a0}.key.red{color:#ff8a9a}.key.yellow{color:#f9d97b}.key.blue{color:#85bcff}.key.orange{color:#ffb486}
+#startControls{margin-top:14px}
+.drop {
+  min-height:366px;border-radius:16px;padding:36px 27px;
+  border:1px solid rgba(147,130,255,.29);
+  background:linear-gradient(145deg,rgba(18,11,54,.54),rgba(6,3,23,.98) 70%);
+  box-shadow:inset 0 0 24px rgba(255,255,255,.045);
+  position:relative;
+}
+.drop:before {content:"";position:absolute;left:26px;right:26px;top:0;height:1px;background:linear-gradient(90deg,transparent,#c2aaff66,transparent)}
+.drop.drag {background:#151037;border-color:#b19cff;box-shadow:inset 0 0 35px rgba(147,130,255,.12)}
+.drop-icon {
+  width:66px;height:66px;border-radius:16px;background:#120a38;
+  border:1px solid #9382ff55;color:#d2c6ff;font-size:2rem;
+  box-shadow:inset 0 0 24px rgba(164,143,255,.12);
+}
+.drop strong{font-weight:500;font-size:1.22rem;color:#f4f0ff}
+.drop span{color:#918ea0;line-height:1.6;font-size:.82rem}
+.picker-row{gap:10px}
+.song-card,.search-panel,.cal-shell,.results-shell,.hud,.panel {
+  background:#060317;border:1px solid rgba(180,169,235,.16);
+  border-radius:16px;box-shadow:inset 0 0 24px rgba(255,255,255,.045);
+}
+.song-card {margin-top:60px;padding:30px;align-items:center}
+.song-card strong {font-size:1.65rem;font-weight:500;line-height:1.3}
+.song-card .sub {color:#918ea0}
+.song-actions .primary {padding:14px 22px}
+.audio-mode {color:#aaa6bc}
+.audio-mode select {background:#0c0829;color:#f4f0ff;border-radius:5px;border-color:#66549f88}
+.difficulty-mode {background:rgba(16,9,58,.45);border:1px solid rgba(164,143,255,.2);border-radius:16px;padding:16px;margin-top:20px}
+.difficulty-grid{gap:9px}
+.diff-choice {min-height:96px;background:#09051e;border:1px solid rgba(179,167,235,.2);border-radius:5px;padding:13px 11px;gap:7px}
+.diff-choice:hover:not(:disabled){background:#140d40;border-color:#8578be}
+.diff-choice[aria-pressed="true"] {
+  background:#161044;border:1px solid #9382ff;padding:13px 11px;
+  box-shadow:inset 0 0 22px rgba(164,143,255,.14),0 0 0 1px rgba(147,130,255,.2);
+}
+.diff-choice[aria-pressed="true"]:before{color:#c4b6ff;top:8px;right:9px}
+.diff-name {font-weight:500;font-size:.93rem;letter-spacing:.025em}
+.diff-details {color:#918ea0;font-size:.71rem;line-height:1.5}
+.diff-default {color:#c6b8ff;font-weight:500}
+/* Library results and download */
+.search-panel {margin-top:48px;padding:32px;background:#060317;border-radius:16px;box-shadow:inset 0 0 24px rgba(255,255,255,.045)}
+.search-header {align-items:center;gap:20px}
+.search-header h2{font-weight:500;font-size:2rem;margin:8px 0 10px}
+.search-header p{max-width:665px;font-size:.89rem}
+.search-header a{color:#b9aaff !important;text-decoration-color:#9382ff66;text-underline-offset:4px}
+.search-form{margin-top:26px;gap:12px}
+.search-form input{height:52px;min-height:52px;background:#09051e;border:1px solid #494065;border-radius:5px;padding:12px 16px;font-size:.95rem;color:#f4f0ff}
+.search-form input:focus{border-color:#9382ff;box-shadow:0 0 0 3px #9382ff1d}
+.search-count{color:#aaa4c0;font-size:.84rem;margin:20px 0 12px}
+.search-results{gap:8px;max-height:500px;scrollbar-color:#30265b #09051e;scrollbar-width:thin;padding-right:3px}
+.search-item{border-radius:16px;background:#09051e;border:1px solid rgba(184,176,225,.125);padding:17px 18px;box-shadow:inset 0 0 18px rgba(255,255,255,.017)}
+.search-item:hover{border-color:#9382ff77;background:#0c0829}
+.search-item strong{font-size:1rem;font-weight:500;line-height:1.4}
+.search-item .song-sub{color:#aaa6b7;font-size:.84rem;line-height:1.5}
+.search-item .song-facts{color:#77748c;font-size:.76rem}
+.search-item button{white-space:nowrap}
+.search-footer{margin-top:20px}
+.search-error:not(:empty){border-color:#8d7dca66;background:#130d34;color:#ddd4ff;border-radius:5px}
+.search-error{color:#dfd4ff}
+.download-panel{background:#0e082c;border-color:rgba(147,130,255,.25);border-radius:16px;padding:20px}
+.progress{height:5px;background:#1c1538;border-radius:5px}
+.progress>div{background:linear-gradient(90deg,#9382ff,#b7a5ff)}
+.notice{color:#c1b5f3}
+.site-footer{border-top-color:rgba(186,169,255,.13);color:#9a96b3}.site-footer-copy{color:#cfc9e6}
+/* Game screen: do not modify canvas note drawing, timing, or lane colors. */
+.game-layout{grid-template-columns:minmax(0,1fr) 268px;gap:16px;margin-top:28px}
+.stage {background:radial-gradient(ellipse at center bottom,#120d30,#030014 80%);border:1px solid rgba(147,130,255,.25);border-radius:16px;box-shadow:inset 0 0 24px rgba(255,255,255,.03)}
+.hud{padding:23px;gap:16px;border-radius:16px;background:#060317}
+.hud .metadata {border-bottom:1px solid rgba(169,156,227,.13)}
+.hud .metadata strong{font-weight:500;font-size:1.12rem}
+.hud .metadata small{color:#918ea0}
+.score,.value {font-weight:500;letter-spacing:-.035em;color:#f4f0ff}
+.stage-score {border:1px solid rgba(147,130,255,.28);border-radius:16px;background:rgba(6,3,23,.88);box-shadow:inset 0 0 18px #ffffff0a;text-align:center}
+.stage-score-label {font-weight:500;color:#a49bc1}
+.stage-score-value{font-weight:500;color:#f4f0ff;text-shadow:none}
+.stage .gauge-shell{background:linear-gradient(#2a2058,#0c082b);border:1px solid #8f82cb;box-shadow:inset 0 0 18px #ffffff15}
+.stage .gauge-title{font-weight:500;color:#e1dbff}
+.stage .gauge-value{font-weight:500;color:#f4f0ff}
+.stage .gauge-foot{color:#b8b1d1}
+.stage .meter-wrap.flawless .gauge-shell {border-color:#f4d46a;box-shadow:inset 0 0 0 1px #fff5b566,0 0 0 2px #b5851940,0 0 18px #f0ce5e66,0 4px 14px #0008}
+/* Above is a functional golden outline state, preserve it exactly. */
+.stage-pause{background:rgba(3,0,20,.90)}
+.pause-card{background:rgba(6,3,23,.97);border:1px solid rgba(174,153,246,.22);border-radius:16px;padding:24px;box-shadow:inset 0 0 24px rgba(255,255,255,.04)}
+.pause-card h2{font-weight:500;font-size:clamp(2.5rem,6vw,3.25rem);letter-spacing:-.025em}
+.pause-card .difficulty-mode{background:#10093a66}
+.debug{background:#0a0626e6;border-color:#9382ff88;color:#dad3ff;border-radius:5px}
+.judgement{font-weight:500;color:#a99bff}
+/* The tier distinction remains clearly visible during play. */
+.judgement.good{color:#e1c4ff}.judgement.great{color:#a6b7ff}.judgement.perfect{color:#c2b3ff}.judgement.miss{color:#f0a8c9}
+.separator{background:#251d4d}
+.keymap{color:#918ea0}
+/* Settings, key reassignment, diagnostics. */
+.modal{background:rgba(3,0,20,.88);padding:18px}
+.panel{width:min(100%,610px);padding:30px 31px;max-height:92vh;background:linear-gradient(160deg,#0d0730,#060317 60%);box-shadow:inset 0 0 24px rgba(255,255,255,.06)}
+.panel-head{margin-bottom:25px}
+.panel-head h2{font-size:2rem}
+.setting{border-top:1px solid rgba(177,163,227,.15);padding:18px 0;gap:20px}
+.setting strong{font-weight:500;color:#eeeaff}
+.setting p{color:#918ea0;max-width:320px;font-size:.81rem;line-height:1.55}
+.stepper .amount{font-weight:500;color:#ede9ff}
+.keybind-grid{gap:10px}
+.keybind-row{background:#0b0627;border-color:rgba(166,149,230,.22);border-radius:5px;padding:11px}
+.keybind-label{font-weight:500;font-size:.85rem}
+.keybind-swatch{border-radius:5px}
+.keybind-btn{background:#17113f;border-color:#75699c88;font-weight:500;border-radius:5px}
+.keybind-btn.listening{background:#5046e4;color:#fff;border-color:#b7acff}
+.keybind-feedback{color:#c5b5ff}
+.key-test{background:#0a0624;border-color:rgba(147,130,255,.28);border-radius:16px;padding:18px}
+.key-test-counter{color:#baabff;font-weight:500}
+.key-test-capture{background:#09051e;border:1px solid #73649a;border-radius:5px;color:#efebff;font-weight:500}
+.key-test-capture:focus{background:#10093a;border-color:#9382ff;box-shadow:0 0 0 3px #9382ff25}
+.key-test-capture-hint{color:#918ea0}
+.key-test-keys{gap:8px}
+.key-test-key{border-radius:5px;background:#0e092b;border-color:#54466f}
+.key-test-key.down{background:#261957;border-color:#9382ff;box-shadow:inset 0 0 18px #9382ff22}
+.key-test-key.down strong{color:#ebe5ff}
+.key-test-key small{color:#918ea0}
+.key-test-log{color:#bcb4d4}
+.triad-panel{border-color:#685a9466;border-radius:16px;background:#0d082b}
+.triad-panel select{background:#0c0729;border-color:#73659a;color:#f4f0ff;border-radius:5px}
+.triad-status{color:#bbb0ff;font-weight:500}
+/* Calibration and results. */
+.cal-shell,.results-shell{padding:34px 36px;margin:46px auto;max-width:900px}
+.cal-intro{font-size:1rem}
+.cal-stage{border-radius:16px;background:#09051f;border-color:#6b5c9a66}
+.tap-dots i {background:#130d36;border:1px solid #62538b;border-radius:5px}
+.tap-dots i.on{background:#9382ff;box-shadow:0 0 10px #9382ff77}
+.result-grid{gap:12px}
+.result-stat{background:#0c0728;border:1px solid rgba(169,151,234,.18);border-radius:16px;padding:24px}
+.result-stat .value{font-weight:500;font-size:2.1rem}
+.results-shell h1{font-weight:500;font-size:clamp(2.6rem,6vw,4.2rem)}
+.result-tip{background:#10093a;border-left:2px solid #9382ff;border-radius:5px;color:#e0d9ff}
+/* Mobile: preserve functional controls and note visibility. */
+@media(max-width:950px){
+  .app{padding:20px 20px 38px}
+  .hero{grid-template-columns:minmax(0,1fr) minmax(260px,.85fr);gap:26px}
+  .game-layout{grid-template-columns:minmax(0,1fr) 234px;gap:12px}
+}
+@media(max-width:850px){
+  .hero{grid-template-columns:1fr;gap:26px}
+  .hero-text{max-width:660px}
+  .drop{min-height:290px}
+  .game-layout{grid-template-columns:1fr}
+  .stage{height:70vh;min-height:440px}
+  .hud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hud .metadata{grid-column:span 2}
+}
+@media(max-width:560px){
+  .app{padding:16px 13px 30px}
+  .topbar{padding:10px 14px;gap:9px;flex-wrap:wrap;border-radius:16px}
+  .brand{font-size:.9rem}.brand .badge{font-size:.56rem;padding:4px 7px}
+  .status{font-size:.61rem}
+  #start{padding:42px 0 10px}
+  h1{font-size:clamp(3.2rem,15vw,4.1rem)}
+  .hero{gap:28px}
+  .drop{min-height:290px;padding:28px 15px}
+  .search-panel,.song-card{padding:21px 17px}
+  .search-item{flex-direction:column;align-items:stretch}
+  .search-item button{align-self:stretch}
+  .search-form input{min-width:100%;width:100%}
+  .search-header h2{font-size:1.65rem}
+  .song-card{margin-top:42px}
+  .difficulty-grid,.pause-card .difficulty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .diff-choice{min-height:84px}
+  .hud{padding:17px}
+  .panel{padding:20px 16px}
+  .setting{align-items:flex-start}
+  .setting p{max-width:220px}
+  .keybind-grid{grid-template-columns:1fr}
+  .cal-shell,.results-shell{padding:24px 18px}
+  .result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pause-card{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  button{transition:none}
+  html{scroll-behavior:auto}
+}
+/* Visual-only multiplier directly below the five fret buttons. */
+.stage-multiplier{position:absolute;top:calc(82.5% + 42px);left:50%;transform:translateX(-50%);z-index:1;pointer-events:none;display:grid;place-items:center;min-width:76px;padding:4px 14px;border:1px solid rgba(199,180,255,.34);border-radius:32px;background:rgba(6,3,23,.88);box-shadow:inset 0 0 16px rgba(164,143,255,.12);color:#f4f0ff;font-size:clamp(1.1rem,2.3vw,1.7rem);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(147,130,255,.42)}
+.stage-multiplier::after{content:attr(data-progress);font-size:.48em;font-weight:600;letter-spacing:.1em;opacity:.85;line-height:1.1}
+.stage-multiplier[data-progress=""]::after{display:none}
+@media(max-width:560px){.stage-multiplier{top:calc(82.5% + 40px);font-size:1.1rem;min-width:62px;padding:4px 10px}}
+
+/* Chorus download progress: the song card itself fills; no detached bar. */
+.search-item{position:relative;overflow:hidden;isolation:isolate;min-height:94px}
+.search-item-info{position:relative;z-index:1;min-width:0;flex:1}
+.search-item-actions{position:relative;z-index:1;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.search-item .search-download-fill{
+  position:absolute;z-index:0;inset:0 auto 0 0;width:0%;pointer-events:none;
+  background:linear-gradient(90deg,rgba(80,70,228,.3),rgba(147,130,255,.25) 65%,rgba(185,167,255,.35));
+  border-right:2px solid #bbaaffaa;opacity:0;transition:width .13s linear;
+}
+.search-item.is-downloading{border-color:rgba(147,130,255,.65);background:#0d0828}
+.search-item.is-downloading .search-download-fill{opacity:1}
+.search-item .search-download-fill.indeterminate{width:36%;animation:chorus-card-wait 1.7s ease-in-out infinite alternate;transition:none}
+@keyframes chorus-card-wait{from{transform:translateX(-100%)}to{transform:translateX(280%)}}
+.search-download-state{margin-top:9px;color:#e0d6ff;font-size:.75rem;line-height:1.35;font-variant-numeric:tabular-nums}
+.search-cancel{border-color:#b0a1e066;background:#120d30;color:#e1d9ff}
+.search-item button{position:relative}
+@media(max-width:560px){.search-item-actions{width:100%}.search-item-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){.search-item .search-download-fill{transition:none}.search-item .search-download-fill.indeterminate{animation:none;opacity:.6}}
+
+/* Brand doubles as the persistent home action. Keep the existing wordmark look. */
+button.brand-home,button.brand-home:hover:not(:disabled),button.brand-home:active:not(:disabled){background:transparent;border:0;border-radius:0;box-shadow:none;transform:none;padding:0;font-size:1.02rem;letter-spacing:.085em;color:#f4f0ff}
+button.brand-home:focus-visible{outline:2px solid #9382ff;outline-offset:6px}
+
+/* Etapa 1: navegación y portadas de destino; se conserva el tema Reflect Notes. */
+.header-shell{display:flex;gap:10px;align-items:stretch;position:relative}
+.header-shell .topbar{flex:1;min-width:0;justify-content:space-between;gap:14px;position:relative}
+.brand-lockup{display:flex;align-items:center;gap:12px;min-width:0;flex-shrink:0}
+.brand-lockup .brand-home{white-space:nowrap}
+.brand-logo{display:block;flex:none;width:30px;height:30px;border-radius:8px}
+@media(max-width:560px){.brand-logo{width:26px;height:26px}}
+.brand-lockup .version-link{font-size:.72rem;padding:5px 9px;border:1px solid rgba(145,122,250,.35);border-radius:30px;color:#c9c0f7;background:rgba(147,130,255,.08);white-space:nowrap}
+.brand-lockup .version-link:hover{color:#fff;background:#241d53}
+.main-nav{display:flex;align-items:center;justify-content:flex-end;gap:3px;min-width:0}
+.main-nav .nav-item{border:0;border-radius:22px;background:transparent;padding:9px 11px;color:#b9b2d0;font-size:.86rem;white-space:nowrap}
+.main-nav .nav-item:hover,.main-nav .nav-item[aria-current="page"]{background:rgba(147,130,255,.14);color:#f4f0ff}
+.main-nav .nav-item[aria-current="page"]{box-shadow:inset 0 0 0 1px rgba(164,143,255,.22)}
+.header-shell .settings-gear{display:grid;place-items:center;flex:none;min-width:59px;min-height:64px;padding:10px;border-radius:50%;font-size:1.45rem;color:#ded5ff;border-color:var(--reflect-line);background:rgba(6,3,23,.92);box-shadow:var(--reflect-rim)}
+.nav-toggle{display:none}
+.nav-placeholder{min-height:50vh;padding:74px 15px 30px;max-width:800px}
+.nav-placeholder p{max-width:620px;margin:16px 0 24px}
+@media(max-width:980px) and (min-width:701px){
+  .header-shell .topbar{padding-left:16px;gap:7px}
+  .brand-lockup{gap:7px}
+  .main-nav .nav-item{padding:8px 7px;font-size:.76rem}
+  .header-shell .settings-gear{min-width:52px}
+}
+@media(max-width:700px){
+  .header-shell .topbar{flex-wrap:nowrap;border-radius:999px;padding:9px 12px 9px 17px;min-height:58px}
+  .brand-lockup{gap:8px}
+  .brand-lockup .brand{font-size:.9rem}
+  .brand-lockup .version-link{font-size:.65rem;padding:5px 7px}
+  .nav-toggle{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:8px 10px;font-size:.78rem;border-radius:23px;white-space:nowrap}
+  .main-nav{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:30;flex-direction:column;align-items:stretch;gap:5px;padding:12px;border:1px solid var(--reflect-line);border-radius:16px;background:#0d0826;box-shadow:0 18px 32px #050212cc}
+  .main-nav.open{display:flex}
+  .main-nav .nav-item{text-align:left;padding:12px 15px;font-size:.95rem}
+  .header-shell .settings-gear{min-height:58px;min-width:52px;font-size:1.25rem}
+  .nav-placeholder{padding-top:48px}
+}
+@media(max-width:390px){
+  .header-shell{gap:7px}
+  .header-shell .topbar{padding:8px 9px 8px 12px;gap:6px}
+  .brand-lockup{gap:5px}
+  .brand-lockup .brand{font-size:.78rem;letter-spacing:.06em}
+  .brand-lockup .version-link{font-size:.61rem;padding:5px}
+  .nav-toggle{padding:7px;font-size:.75rem;gap:4px}
+  .header-shell .settings-gear{min-width:42px;min-height:52px;padding:7px}
+}
+
+/* Etapa 1.5: historial GitHub Releases, manteniendo la estética existente. */
+#changelog{max-width:920px;min-width:0}
+#changelog .changelog-state{padding:17px 19px;margin:24px 0;border:1px solid rgba(147,130,255,.34);border-radius:14px;background:#120c31;color:#dbd2ff;overflow-wrap:anywhere}
+.changelog-current-note{color:#c1b5f3;overflow-wrap:anywhere}
+.changelog-entries{display:grid;gap:17px;margin-top:24px;min-width:0}
+.changelog-release{min-width:0;border:1px solid rgba(147,130,255,.32);background:linear-gradient(130deg,#110b32,#0b0726);border-radius:17px;padding:24px;overflow-wrap:anywhere}
+.changelog-release.is-current{border-color:#af9aff;box-shadow:0 0 0 1px rgba(175,154,255,.20),0 0 25px rgba(119,86,216,.12)}
+.changelog-release-head h2{font-size:1.4rem;margin:0 0 8px;overflow-wrap:anywhere}
+.changelog-release-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:#aca5c5;font-size:.82rem}
+.changelog-release-meta strong{color:#e3d7ff;background:#39246c;border-radius:20px;padding:3px 9px;font-size:.72rem}
+.changelog-notes{color:#c9c1df;line-height:1.6;margin-top:20px}
+.changelog-notes p{margin:0 0 12px;max-width:100%}
+.changelog-notes h4,.changelog-notes h5,.changelog-notes h6{font-size:1.03rem;color:#f1ecff;margin:17px 0 9px}
+.changelog-notes ul{padding-left:22px;margin:8px 0 15px}
+.changelog-notes li{margin:5px 0}
+.changelog-notes a,.changelog-release-link a,.changelog-actions a{color:#c4b1ff;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.changelog-release-link{margin-top:18px;font-size:.84rem}
+.changelog-actions{display:flex;align-items:center;gap:19px;flex-wrap:wrap;margin-top:28px}
+@media(max-width:560px){#changelog{padding:40px 2px 22px}.changelog-release{padding:18px 15px}.changelog-release-head h2{font-size:1.19rem}.changelog-entries{gap:13px}}
+
+/* Etapa 2: hero con novedades desde el caché del Changelog, sin nuevas peticiones. */
+.home-hero{align-items:stretch;gap:30px}
+.home-hero .hero-text{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:24px 0}
+.home-hero .hero-text h1{margin-bottom:24px}
+.home-hero .hero-text .lead{margin-bottom:0}
+.home-news{
+  min-width:0;display:flex;flex-direction:column;gap:18px;padding:27px;
+  border:1px solid rgba(147,130,255,.29);border-radius:16px;
+  background:linear-gradient(145deg,rgba(18,11,54,.65),rgba(6,3,23,.98) 80%);
+  box-shadow:inset 0 0 24px rgba(255,255,255,.045);
+}
+.home-news-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.home-news-top h2{font-size:1.55rem;line-height:1.2;margin:10px 0 0;font-weight:500;letter-spacing:-.035em}
+.home-news-tag{font-size:.63rem;letter-spacing:.13em;color:#b4a7df;border:1px solid rgba(147,130,255,.25);border-radius:24px;padding:6px 9px;white-space:nowrap}
+.home-news-entries{display:grid;gap:10px;min-width:0}
+.home-news-entry{border:1px solid rgba(147,130,255,.21);border-radius:12px;background:#0d0829;padding:13px 15px;min-width:0}
+.home-news-entry h3{font-size:1rem;line-height:1.35;margin:0 0 7px;font-weight:500;overflow-wrap:anywhere}
+.home-news-entry-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#9e94bc;font-size:.76rem}
+.home-news-entry a{color:#c5b5ff;font-size:.79rem;text-decoration:underline;text-underline-offset:3px}
+.home-news-entry a:hover{color:#fff}
+.home-news-empty{padding:23px 19px;background:#100b2d;border:1px solid rgba(147,130,255,.22);border-radius:12px;color:#bab2d1;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
+.home-news-empty[hidden]{display:none}
+/* La zona de archivos conserva el mismo id, contenido, botones y listeners de drag & drop. */
+.home-local-drop{min-height:225px;margin-top:28px;padding:25px;gap:9px}
+.home-local-drop .drop-icon{height:47px;width:47px;font-size:1.5rem;border-radius:12px}
+.home-local-drop .picker-row{margin-top:5px}
+/* Vista rápida de teclas trasladada a Configuración, sin alterar renderKeyBindings(). */
+.settings-quick-controls{padding:17px 18px;margin-bottom:23px;border:1px solid rgba(147,130,255,.22);border-radius:12px;background:rgba(16,9,58,.38)}
+.settings-quick-controls .eyebrow{letter-spacing:.12em;font-size:.67rem}
+.settings-quick-controls .controls{margin:8px 0 14px}
+.settings-quick-controls .tiny{margin:10px 0;color:#aaa4c0;line-height:1.55}
+.settings-quick-controls .key{height:35px;min-width:35px}
+.settings-quick-controls #startControls{margin-top:4px}
+@media(max-width:850px){
+  .home-hero{grid-template-columns:minmax(0,1fr);gap:18px}
+  .home-hero .hero-text{padding:8px 0}
+}
+@media(max-width:560px){
+  .home-news{padding:20px 16px}
+  .home-news-top h2{font-size:1.35rem}
+  .home-news-tag{font-size:.58rem;padding:5px 7px}
+  .home-local-drop{padding:22px 14px;min-height:210px}
+  .settings-quick-controls{padding:15px 12px}
+}
+
+/* Etapa 3A: buscar en Chorus primero; archivos locales en un bloque secundario. */
+.home-chorus-main{margin-top:30px}
+.home-chorus-main.drag{border-color:#a993ff;box-shadow:0 0 0 2px #9382ff55,inset 0 0 30px #9382ff18}
+.local-secondary{margin-top:26px;padding:18px 20px;background:#0b0722;border:1px solid rgba(147,130,255,.2);border-radius:13px}
+.local-secondary-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.local-secondary-heading h3{font-size:1.02rem;font-weight:500;margin:5px 0 0}
+.local-secondary-heading>span{font-size:.78rem;color:#a8a0c1;line-height:1.4}
+.local-secondary .home-local-drop{margin-top:14px;min-height:0;padding:15px;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px 16px;text-align:left;border-radius:10px}
+.local-secondary .home-local-drop:before{display:none}
+.local-secondary .home-local-drop .drop-icon{width:38px;height:38px;font-size:1.15rem;flex:none}
+.local-secondary .home-local-drop strong{font-size:.96rem}
+.local-secondary .home-local-drop span{font-size:.74rem;flex:1 1 190px}
+.local-secondary .home-local-drop .picker-row{margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.local-secondary .home-local-drop button{font-size:.8rem;padding:9px 12px;white-space:nowrap}
+.home-featured{margin-top:24px;padding:28px 30px;border:1px solid rgba(147,130,255,.21);border-radius:16px;background:linear-gradient(145deg,#0c0725,#070318)}
+.featured-heading h2{font-size:1.75rem;font-weight:500;margin:7px 0 9px}
+.featured-heading p{font-size:.85rem;color:#aaa4c0;line-height:1.55;max-width:830px}
+.featured-chips{display:flex;gap:8px;flex-wrap:wrap;margin:19px 0 17px}
+.featured-chip{border:1px solid rgba(164,143,255,.3);border-radius:24px;background:#150d36;color:#d4c8ee;padding:10px 14px;font-size:.83rem;cursor:pointer}
+.featured-chip:hover,.featured-chip[aria-pressed="true"]{border-color:#a994ff;background:#34216f;color:#fff}
+.featured-chip:disabled{cursor:not-allowed;opacity:.55}
+.featured-status{font-size:.87rem;line-height:1.55;color:#b7aecd;margin-bottom:15px;overflow-wrap:anywhere}
+.featured-status.is-error{border:1px solid rgba(209,145,184,.36);border-radius:9px;background:#24102f;padding:12px;color:#efd4f0}
+.featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.featured-card{min-width:0;padding:17px;border:1px solid rgba(147,130,255,.22);border-radius:12px;background:#100b2a;display:flex;flex-direction:column;gap:9px}
+.featured-card h3{font-weight:500;font-size:1rem;margin:0;overflow-wrap:anywhere}
+.featured-card .featured-meta{font-size:.81rem;color:#a9a0c0;overflow-wrap:anywhere}
+.featured-card .featured-facts{font-size:.72rem;color:#9589b5;overflow-wrap:anywhere}
+.featured-card .featured-play{align-self:flex-start;margin-top:auto}
+@media(max-width:700px){.featured-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.home-chorus-main{padding:20px 15px}.local-secondary{padding:14px 12px}.local-secondary .home-local-drop{padding:12px}.local-secondary .home-local-drop .drop-icon{display:none}.home-featured{padding:21px 15px}.featured-heading h2{font-size:1.45rem}.featured-chip{padding:9px 11px}}
+
+/* Ajustes Stage 3A: carga local compacta y resultados jugables en su misma tarjeta. */
+.home-chorus-main .local-secondary{display:flex;align-items:center;justify-content:flex-start;gap:9px;flex-wrap:wrap;
+  margin:12px 0 0;padding:0;border:0;background:none;border-radius:0;min-height:0}
+.home-chorus-main .local-secondary>span{font-size:.82rem;color:#b7aacd;margin-right:3px}
+.home-chorus-main .local-secondary .small{font-size:.76rem;padding:6px 11px;min-height:31px}
+.home-chorus-main .local-secondary input{display:none}
+.home-chorus-main .local-ready-slot{min-width:0}
+.home-featured .featured-heading{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.home-featured .featured-heading p{margin:8px 0 0}
+.home-featured .featured-refresh{white-space:nowrap;align-self:center}
+.search-item>.song-card,.search-item>.leaderboard-card,
+.featured-card>.song-card,.featured-card>.leaderboard-card,
+.local-ready-slot>.song-card,.local-ready-slot>.leaderboard-card{
+  position:relative;z-index:2;width:100%;flex:0 0 100%;min-width:0;margin:9px 0 0;
+  box-shadow:inset 0 0 20px rgba(255,255,255,.025)}
+.search-item>.song-card,.featured-card>.song-card,.local-ready-slot>.song-card{
+  padding:18px;gap:13px;border:1px solid rgba(147,130,255,.35);border-radius:12px;background:#0d082a;
+  flex-wrap:wrap;align-items:flex-start}
+.search-item>.song-card>div:first-child,.featured-card>.song-card>div:first-child,
+.local-ready-slot>.song-card>div:first-child{flex:1 1 230px;min-width:0}
+.search-item>.song-card .song-actions,.featured-card>.song-card .song-actions,
+.local-ready-slot>.song-card .song-actions{flex:0 1 auto}
+.search-item>.song-card strong,.featured-card>.song-card strong,
+.local-ready-slot>.song-card strong{font-size:1.2rem;overflow-wrap:anywhere}
+.search-item>.song-card #readyLeaderboardToggle,.featured-card>.song-card #readyLeaderboardToggle,
+.local-ready-slot>.song-card #readyLeaderboardToggle{font-size:.79rem}
+.search-item>.leaderboard-card,.featured-card>.leaderboard-card,.local-ready-slot>.leaderboard-card{padding:19px 14px}
+.featured-card{flex-wrap:wrap;align-content:flex-start}
+.featured-card>.featured-play{margin-top:4px}
+@media(max-width:560px){
+  .home-featured .featured-heading{align-items:flex-start}
+  .home-featured .featured-refresh{padding:8px;font-size:.75rem}
+  .home-chorus-main .local-secondary{gap:7px}
+  .search-item>.song-card,.featured-card>.song-card,.local-ready-slot>.song-card{padding:13px}
+}
+
+/* La clasificación integrada reemplaza el resumen de clasificación del mismo resultado. */
+.search-item:has(> .song-card:not([hidden])) > .search-leaderboard{display:none}
+/* El resumen desplegado nunca ensancha la grilla de resultados en móvil. */
+.home-chorus-main .search-results{grid-template-columns:minmax(0,1fr)}
+.home-chorus-main .search-item{min-width:0;max-width:100%;box-sizing:border-box}
+.home-chorus-main .search-item-actions{min-width:0;max-width:100%}
+.search-item>.song-card,.featured-card>.song-card,.local-ready-slot>.song-card{box-sizing:border-box;max-width:100%}
+.search-item>.leaderboard-card,.featured-card>.leaderboard-card,.local-ready-slot>.leaderboard-card{box-sizing:border-box;max-width:100%}
+@media(max-width:560px){
+  .home-chorus-main .search-item>.search-leaderboard{flex:none;width:100%;max-width:100%;box-sizing:border-box;align-self:stretch}
+}
+@media(max-width:560px){
+  .search-item>.song-card,.search-item>.leaderboard-card,
+  .featured-card>.song-card,.featured-card>.leaderboard-card,
+  .local-ready-slot>.song-card,.local-ready-slot>.leaderboard-card{flex:none;align-self:stretch;width:100%}
+}
+
+
+/* Stage 3A · tarjetas con portada local del .sng o ilustración neutral sin red */
+.song-art{--art-tint:#6f5ad9;position:relative;display:flex;align-items:center;justify-content:center;
+  width:94px;height:94px;flex:0 0 94px;overflow:hidden;border-radius:12px;
+  background:radial-gradient(circle at 78% 18%,color-mix(in srgb,var(--art-tint),white 28%),transparent 49%),
+  linear-gradient(145deg,var(--art-tint),#160e32 78%);border:1px solid rgba(219,203,255,.22);box-shadow:0 9px 24px #0005}
+.song-art-disc{position:absolute;width:69px;height:69px;border-radius:50%;display:grid;place-items:center;
+  border:11px solid #0e1023a8;box-shadow:inset 0 0 0 1px #ddd3f66b,0 0 0 1px #ddd3f620;
+  color:#e2d6ffab;font-size:1.1rem;transform:rotate(-20deg)}
+.song-art-letter{position:absolute;bottom:5px;left:9px;font-weight:800;font-size:1.5rem;opacity:.28}
+.song-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.song-art img[hidden]{display:none}
+.search-item{gap:16px;align-items:center;background:linear-gradient(130deg,#150d33,#0b071f);border-color:rgba(159,143,228,.24)}
+.search-item:hover{background:linear-gradient(130deg,#201246,#100927);border-color:#9382ff99;transform:translateY(-1px)}
+.search-item .song-sub{margin-top:4px}
+.search-item .song-facts{margin-top:7px;line-height:1.6}
+.search-item .search-load,.featured-card .featured-play{border-radius:9px}
+.featured-card{background:linear-gradient(150deg,#190f37,#0b071f);border-color:rgba(159,143,228,.29);transition:border-color .2s,transform .2s}
+.featured-card:hover{border-color:#9483ff88;transform:translateY(-2px)}
+.featured-card-top{display:flex;gap:13px;min-width:0;align-items:center}
+.featured-card-copy{flex:1;min-width:0}
+.featured-card .song-art{width:82px;height:82px;flex-basis:82px}
+.featured-card .song-art-disc{width:60px;height:60px}
+.featured-card .featured-play{margin-left:95px;margin-top:3px}
+@media(max-width:560px){
+  .search-item{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}
+  .search-item>.song-art{width:78px;height:78px;flex-basis:78px}
+  .search-item>.search-item-info{flex:1 1 calc(100% - 90px)}
+  .search-item-actions{flex:1 0 100%}
+  .featured-card .featured-play{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){.featured-card:hover,.search-item:hover{transform:none}}
+
+/* Stage 3A: reintento manual de Chorus en errores temporales del servidor. */
+.search-error .chorus-retry{align-self:center;flex-shrink:0;margin-left:auto}
+@media (max-width:600px){.search-error .chorus-retry{margin-left:0}}
+
+
+/* Stage 3A · panel de juego sin columnas superpuestas al volver a Inicio. */
+/* Una tarjeta de Latest charts es una columna flex: NUNCA debe envolver
+   sus hijos en nuevas columnas al aumentar la altura del panel de juego. */
+.featured-card{flex-wrap:nowrap;align-content:normal;min-width:0}
+.featured-card:has(> .song-card:not([hidden])){
+  grid-column:1 / -1;
+  border-color:rgba(178,158,255,.62);
+  background:linear-gradient(125deg,#21133f 0%,#100826 65%,#0d0723 100%);
+  box-shadow:0 14px 34px rgba(0,0,0,.21),inset 3px 0 0 rgba(176,147,255,.65);
+  padding:22px 24px;
+  gap:14px;
+}
+.featured-card:has(> .song-card:not([hidden])) .featured-card-top{gap:17px}
+.featured-card:has(> .song-card:not([hidden])) .song-art{width:94px;height:94px;flex-basis:94px}
+.featured-card:has(> .song-card:not([hidden])) .featured-play{margin:0}
+.featured-card>.song-card:not([hidden]){
+  box-sizing:border-box;
+  width:100%;max-width:100%;min-width:0;
+  flex:none;align-self:stretch;
+  margin:0;padding:20px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;justify-content:stretch;gap:20px;
+  border-radius:12px;
+  border:1px solid rgba(174,150,255,.25);
+  background:rgba(8,5,26,.76);
+  box-shadow:none;
+}
+.featured-card>.song-card:not([hidden])>div:first-child{min-width:0;max-width:100%;width:100%}
+.featured-card>.song-card:not([hidden]) .difficulty-mode{margin-top:16px;padding:15px}
+.featured-card>.song-card:not([hidden]) .diff-choice{min-width:0}
+.featured-card>.song-card:not([hidden]) .song-actions{
+  display:flex;flex-direction:column;align-items:stretch;
+  gap:9px;min-width:144px;padding-bottom:2px;
+}
+.featured-card>.song-card:not([hidden]) .song-actions button{width:100%;white-space:normal}
+.featured-card>.leaderboard-card:not([hidden]){margin-top:0;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:760px){
+  .featured-card>.song-card:not([hidden]){grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}
+  .featured-card>.song-card:not([hidden]) .song-actions{flex-direction:row;flex-wrap:wrap;min-width:0}
+  .featured-card>.song-card:not([hidden]) .song-actions button{flex:1 1 140px}
+  .featured-card:has(> .song-card:not([hidden])){padding:16px}
+}
+@media(max-width:560px){
+  .featured-card>.song-card:not([hidden]) .difficulty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Cuando está abierto el paso «Jugar», evitar botones y títulos duplicados. */
+.featured-card:has(> .song-card:not([hidden]))>.featured-play{display:none}
+.featured-card>.song-card:not([hidden]) #loadedTitle,
+.featured-card>.song-card:not([hidden]) #loadedArtist{display:none}
+.featured-card>.song-card:not([hidden]) .eyebrow:first-child{color:#bcaaff}
+
+/* Stage 3A · Configuración: controles primero y calibración dentro de sincronización. */
+/* Controles integrados: sin paneles anidados, igual que los demás ajustes. */
+.settings-controls-first{margin:0 0 24px;padding:0 0 25px;border:0;border-bottom:1px solid rgba(177,163,227,.19);border-radius:0;background:none}
+.settings-controls-first>.eyebrow{font-size:.81rem;color:#cec1ff}
+.settings-controls-first>.tiny{margin:11px 0 15px;line-height:1.55}
+.settings-controls-first .settings-quick-controls{margin:11px 0 18px;padding:0;border:0;border-radius:0;background:none}
+.settings-reset-danger{background:#4d1328;border:1px solid #ec6685;color:#ffdae3;font-weight:600;margin-top:13px}
+.settings-reset-danger:hover{background:#74203a;border-color:#ff94aa;color:#fff}
+.settings-reset-danger:focus-visible{outline:2px solid #ff94aa;outline-offset:3px}
+.settings-calibration-actions{display:flex;flex-wrap:wrap;gap:9px;margin:4px 0 26px;padding:15px 0 22px;border-bottom:1px solid rgba(177,163,227,.15)}
+@media(max-width:560px){.settings-controls-first{padding:0 0 20px}.settings-calibration-actions button{flex:1 1 170px}}
+
+
+/* Stage 3A · HUD del juego: portada, controles inferiores y juicio estable. */
+#game .game-layout{align-items:start;grid-template-columns:minmax(0,1fr) 286px;gap:14px;margin-top:18px}
+#game .play-column{display:flex;flex-direction:column;gap:10px;min-width:0}
+#game .stage{height:clamp(380px,62vh,650px);min-height:380px}
+#game .hud{gap:12px;padding:16px 18px}
+#game .hud .metadata{display:flex;flex-direction:column;gap:5px;padding-bottom:12px}
+#game .hud-cover{width:min(100%,132px);aspect-ratio:1/1;border-radius:16px;overflow:hidden;border:1px solid rgba(177,163,227,.28);background:linear-gradient(145deg,rgba(96,74,179,.34),rgba(10,8,31,.96));box-shadow:0 14px 28px rgba(3,1,12,.34),inset 0 0 0 1px rgba(255,255,255,.05)}
+#game .hud-cover img{display:block;width:100%;height:100%;object-fit:cover}
+#game .judgement-panel{display:flex;flex-direction:column;gap:2px;min-height:78px}
+#game .judgement{min-height:1.45em;font-size:1.32rem;line-height:1.05}
+#game .judgement-detail{min-height:1.15em;line-height:1.2}
+#game .game-leaderboard{gap:6px}
+#game .game-leaderboard-rows{max-height:150px;overflow:auto;padding-right:2px}
+#game .game-leaderboard-rows .leaderboard-table{font-size:.78rem}
+#game .game-help{background:linear-gradient(160deg,rgba(22,14,51,.96),rgba(11,7,31,.96));border:1px solid rgba(177,163,227,.18);border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;box-shadow:0 10px 24px rgba(3,1,12,.22)}
+#game .game-help-row{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:nowrap;min-width:0}
+#game .game-help-label{flex:0 0 auto;font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#a9a0de}
+#game .game-help-keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+#game .game-help-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid rgba(177,163,227,.18);border-radius:999px;background:rgba(12,8,34,.72);color:#efeaff}
+#game .game-help-kbd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 8px;border-radius:9px;border:1px solid rgba(177,163,227,.22);background:linear-gradient(180deg,#261651,#130b30);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);font:700 .76rem/1 inherit;color:#faf8ff}
+#game .game-help-kbd.green{color:#64ef9f}
+#game .game-help-kbd.red{color:#ff859a}
+#game .game-help-kbd.yellow{color:#ffe585}
+#game .game-help-kbd.blue{color:#8ccaff}
+#game .game-help-kbd.orange{color:#ffb57f}
+#game .game-help-text,#game .game-help-pill{font-size:.74rem;color:#cbc1f4}
+#game .progress{margin-top:2px}
+@media(max-width:1180px){#game .game-layout{grid-template-columns:minmax(0,1fr) 270px}#game .game-help{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){#game .game-layout{grid-template-columns:1fr}#game .hud{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}#game .hud .metadata{grid-column:span 2}#game .game-help{grid-template-columns:1fr;padding:12px 14px}#game .stage{height:70vh;min-height:420px}}
+@media(max-width:560px){#game .hud{grid-template-columns:1fr}#game .hud .metadata{grid-column:auto}#game .game-help-row{align-items:flex-start;flex-wrap:wrap}#game .game-help-chip{padding:6px 9px}#game .game-help-kbd{min-width:30px;height:30px;padding:0 8px}#game .hud-cover{width:min(100%,150px)}}
+
+#game .game-leaderboard{display:grid;gap:8px;padding-top:2px}#game .game-leaderboard-rows{max-height:230px;overflow:auto;padding-right:4px}#game .game-leaderboard-rows .leaderboard-table{font-size:.82rem}#game .game-leaderboard-rows .leaderboard-table td,#game .game-leaderboard-rows .leaderboard-table th{padding:6px 6px}#game .game-leaderboard-rows .leaderboard-empty{margin:0;font-size:.8rem;color:#c6bdf0}
+
+
+/* Stage 3A · barra horizontal de controles, sin encoger el highway. */
+#game .game-layout{margin-top:14px}
+#game .play-column{gap:8px}
+#game .stage{height:min(78vh,780px);min-height:480px}
+#game .game-help{
+  display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;
+  gap:9px;min-height:44px;padding:7px 12px;box-sizing:border-box;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;white-space:nowrap;
+}
+#game .game-help>*{flex:0 0 auto}
+#game .game-help-frets{display:flex;flex-flow:row nowrap;align-items:center;gap:5px}
+#game .game-help-separator{height:22px;width:1px;background:rgba(176,159,232,.25)}
+#game .game-help-open{padding:5px 9px;font-size:.74rem;color:#c7bdf4;border-radius:999px;background:rgba(12,8,34,.68);border:1px solid rgba(177,163,227,.16)}
+#game .game-help-chip{padding:3px 7px;gap:6px;white-space:nowrap}
+#game .game-help-kbd{height:27px;min-width:26px;padding:0 7px;font-size:.76rem}
+#game .game-help-text{font-size:.74rem}
+@media(max-width:900px){
+  #game .stage{height:70vh;min-height:440px}
+  #game .game-help{justify-content:flex-start;gap:8px}
+}
+@media(max-width:560px){
+  #game .game-help{padding:7px 9px}
+  #game .game-help-chip{padding:3px 6px}
+  #game .game-help-kbd{height:27px;min-width:25px;padding:0 6px}
+}
+
+/* Stage 3B · Setlist. Conserva los colores, tarjetas y controles existentes. */
+#setlist{padding:34px 0 60px}
+#setlist .setlist-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:24px}
+#setlist .setlist-heading h1{font-size:clamp(2.8rem,5vw,4.7rem);margin:10px 0 14px}
+#setlist .setlist-heading p{max-width:650px;font-size:.96rem}
+#setlist .setlist-heading>button{white-space:nowrap;margin-top:18px}
+#setlist #chorusPanel{margin:0 0 22px}
+.setlist-browser{background:linear-gradient(140deg,rgba(24,15,57,.95),rgba(11,7,32,.97));border:1px solid rgba(177,163,227,.2);border-radius:20px;padding:24px;min-width:0}
+.setlist-tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid rgba(177,163,227,.16)}
+.setlist-tab,.setlist-chip{padding:11px 18px;color:#c7bde7;border:1px solid rgba(177,163,227,.2);background:rgba(28,19,68,.65);border-radius:12px;cursor:pointer}
+.setlist-tab[aria-pressed="true"],.setlist-chip[aria-pressed="true"]{color:#fff;border-color:#a492ff;background:#49369b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.setlist-tab:hover:not(:disabled),.setlist-chip:hover:not(:disabled){background:#39286e}
+.setlist-chip.has-chorus-matches{color:#dff7e8;border-color:rgba(87,211,141,.55);background:rgba(18,64,44,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.setlist-chip.has-chorus-matches:hover:not(:disabled){background:rgba(24,82,56,.82);border-color:rgba(112,232,164,.72);color:#effff5}
+.setlist-chip.has-chorus-matches[aria-pressed="true"]{color:#fff;border-color:#79efab;background:#228555;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(121,239,171,.18)}
+.setlist-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.setlist-status{margin:18px 0;color:#bbb2de;font-size:.88rem;line-height:1.6}
+.setlist-status.is-error,.setlist-card-feedback.is-error{color:#ffa6b6}
+.setlist-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;min-width:0}
+.setlist-cards>.search-item{margin:0;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px}
+.setlist-cards>.search-item>.song-art{flex:0 0 76px;width:76px;height:76px}
+.setlist-cards>.search-item>.search-item-info{flex:1 1 160px;min-width:0}
+.setlist-cards>.search-item>.search-item-actions{flex:0 0 100%;justify-content:flex-start}
+.setlist-cards>.search-item>.search-leaderboard{flex:1 0 100%;margin-top:2px}
+.setlist-cards>.search-item:has(> .song-card:not([hidden])){grid-column:1 / -1;display:flex;flex-wrap:wrap;padding:22px;border-color:rgba(178,158,255,.62);background:linear-gradient(125deg,#21133f,#100826 65%,#0d0723)}
+.setlist-cards>.search-item>.song-card:not([hidden]){flex:1 0 100%;min-width:0;max-width:100%;margin:0;padding:20px;border-radius:12px}
+.setlist-cards>.search-item:has(> .song-card:not([hidden]))>.search-item-actions{display:none}
+.setlist-cards>.search-item>.leaderboard-card:not([hidden]){flex:1 0 100%;min-width:0;max-width:100%;margin:0}
+.setlist-cards > article:nth-of-type(n+9):not(:focus-within):not(:has(.song-card:not([hidden]),.search-leaderboard[open],.account-playlist-popover)){
+  content-visibility:auto;
+  contain:layout style paint;
+  contain-intrinsic-block-size:auto 155px;
+}
+.setlist-card-feedback{font-size:.77rem;color:#b5add5;margin-top:8px;line-height:1.5}
+.setlist-footer{display:flex;justify-content:center;margin-top:18px}
+#setlist .setlist-legacy .song-art{opacity:.8}
+@media(max-width:760px){.setlist-cards{grid-template-columns:1fr}.setlist-browser{padding:15px}#setlist .setlist-heading{flex-direction:column;gap:4px}#setlist .setlist-heading>button{margin-top:0}}
+
+/* Stage 3B: estrellas GH3 por puntaje base; FC en dorado. */
+.result-stars{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px;margin:16px 0 8px;padding:16px 19px;background:rgba(15,8,42,.75);border:1px solid rgba(169,151,234,.2);border-radius:14px}
+.result-stars-icons{display:flex;gap:4px;white-space:nowrap}
+.result-star{font-size:clamp(1.45rem,3vw,2rem);line-height:1;color:#51476c;filter:saturate(.4)}
+.result-star.earned{color:#bdaaff;filter:drop-shadow(0 0 4px rgba(170,144,255,.25))}
+.result-star.gold{color:#ffd66a;filter:drop-shadow(0 0 5px rgba(255,201,78,.48))}
+.result-stars-summary{font-size:.85rem;color:#b9addd;line-height:1.6;flex:1 1 230px}
+
+/* Stage 3B · Setlist por juegos y bandas: repertorio histórico ≠ chart jugable.
+   Las tarjetas con portada real aparecen exclusivamente al resolver un MD5 de Chorus. */
+#setlist { min-width: 0; }
+#setlist .setlist-heading h1{letter-spacing:-.045em}
+#setlist .setlist-browser{background:linear-gradient(155deg,rgba(22,14,56,.97),rgba(9,6,30,.98));padding:26px 28px;border-radius:22px;box-shadow:0 22px 65px rgba(0,0,0,.11)}
+#setlist .setlist-tabs{gap:5px;padding:5px;border:1px solid rgba(170,151,240,.17);background:rgba(11,8,31,.6);border-radius:14px;display:inline-flex;max-width:100%;margin-bottom:16px}
+#setlist .setlist-tab{border:0;background:transparent;border-radius:10px;padding:10px 19px;font-weight:600}
+#setlist .setlist-tab[aria-pressed="true"]{background:#5140aa;color:#fff;box-shadow:0 3px 12px rgba(72,51,168,.2)}
+#setlist .setlist-game-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:17px 0 14px}
+#setlist .setlist-game-chips .setlist-chip{min-width:0;font-size:.82rem;line-height:1.4;padding:13px 8px;border-radius:12px;text-align:center;white-space:normal}
+#setlist .setlist-chip[aria-pressed="true"]{background:#49369b;border-color:#9d8bff;color:#fff}
+#setlist .setlist-library-tools{display:flex;gap:18px;align-items:end;flex-wrap:wrap;padding:8px 0 8px}
+#setlist .setlist-filter-label{display:flex;flex-direction:column;gap:7px;color:#aea1d7;font-size:.72rem;font-weight:650;letter-spacing:.035em;flex:1 1 260px}
+#setlist .setlist-filter-label input{width:100%;min-width:0;padding:11px 14px;background:#0b0925;border:1px solid rgba(165,145,235,.28);color:#eee8ff;border-radius:10px;outline-offset:2px}
+#setlist .setlist-filter-check{display:flex;align-items:center;gap:8px;font-size:.8rem;color:#d4c9ed;min-height:43px;cursor:pointer}
+#setlist .setlist-filter-check input{accent-color:#816cf5}
+#setlist .setlist-band-chips{max-height:210px;overflow:auto;padding-bottom:4px;align-content:start;gap:7px}
+#setlist .setlist-band-chips .setlist-chip{font-size:.75rem;padding:8px 10px}
+#setlist .setlist-status{padding:11px 0;margin:8px 0 8px;border-top:1px solid rgba(177,163,227,.13);font-size:.78rem;color:#aeadcf}
+#setlist .setlist-cards{gap:9px;align-items:start}
+#setlist .setlist-historical-row{display:grid;grid-template-columns:33px minmax(0,1fr) auto;column-gap:11px;row-gap:8px;align-items:center;padding:15px 14px;background:linear-gradient(120deg,rgba(24,17,57,.76),rgba(14,9,37,.9));border:1px solid rgba(168,148,230,.21);border-radius:13px;min-width:0;transition:border-color .16s,background .16s}
+#setlist .setlist-historical-row:hover{background:linear-gradient(120deg,rgba(35,26,78,.87),rgba(18,12,49,.96));border-color:rgba(171,152,244,.45)}
+#setlist .setlist-index{width:32px;height:32px;display:grid;place-items:center;background:rgba(105,83,198,.18);border:1px solid rgba(159,137,226,.2);border-radius:10px;color:#ad9fed;font-size:.75rem;font-variant-numeric:tabular-nums}
+#setlist .setlist-historical-info{min-width:0;display:flex;flex-direction:column;gap:4px}
+#setlist .setlist-historical-info strong{font-size:.9rem;color:#f8f4ff;white-space:normal;line-height:1.27}
+#setlist .setlist-historical-info>span{font-size:.78rem;color:#b6add5}
+#setlist .setlist-historical-badge{font-size:.66rem;color:#b5a7df;border:1px solid rgba(150,129,221,.2);border-radius:99px;padding:5px 8px;white-space:nowrap}
+#setlist .setlist-historical-actions{grid-column:2 / -1;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#setlist .setlist-historical-actions .setlist-load{background:rgba(95,73,190,.28);border-color:rgba(168,145,250,.38);color:#e2d8ff;font-size:.75rem;padding:7px 12px}
+#setlist .setlist-historical-actions .setlist-load:hover{background:rgba(105,78,208,.54)}
+#setlist .setlist-historical-actions .setlist-manual{font-size:.75rem;padding:7px 11px}
+#setlist .setlist-historical-info .setlist-card-feedback{margin:5px 0 0;font-size:.73rem;color:#e5b5c7}
+#setlist .setlist-cards>.search-item{border-color:rgba(167,151,231,.33);background:linear-gradient(125deg,rgba(34,23,76,.88),rgba(12,8,33,.96))}
+#setlist .setlist-cards>.search-item>.song-art{width:86px;height:86px;flex-basis:86px}
+#setlist .setlist-cards>.search-item .search-item-info strong{font-size:.93rem}
+#setlist .setlist-cards>.search-item .search-item-actions{margin-top:0}
+#setlist .setlist-no-results{grid-column:1/-1;color:#bfb3dc;border:1px dashed rgba(177,163,227,.3);padding:24px;border-radius:12px}
+#setlist .setlist-footer{margin-top:18px}
+@media(max-width:1080px){#setlist .setlist-game-chips{grid-template-columns:repeat(3,minmax(0,1fr))}#setlist .setlist-historical-badge{display:none}}
+@media(max-width:760px){#setlist .setlist-browser{padding:16px}#setlist .setlist-tabs{display:flex;width:100%;overflow-x:auto;flex-wrap:nowrap}#setlist .setlist-tab{white-space:nowrap;flex:1 0 auto;padding:9px 13px}#setlist .setlist-game-chips{grid-template-columns:repeat(2,minmax(0,1fr))}#setlist .setlist-status{font-size:.75rem}}
+@media(max-width:390px){#setlist .setlist-historical-row{grid-template-columns:30px minmax(0,1fr);padding:12px 10px}#setlist .setlist-historical-actions{grid-column:2}}
+
+/* Stage 3B · GH III: grupos reales, ocho charts por bloque y expansión a demanda. */
+#setlist .setlist-gh3-chips{display:flex;gap:7px;margin:2px 0 12px;flex-wrap:wrap}
+#setlist .setlist-gh3-chips[hidden]{display:none}
+#setlist .setlist-gh3-chips .setlist-chip{font-size:.8rem;padding:9px 13px;border-radius:999px}
+#setlist .setlist-gh3-group{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 2px;padding:13px 16px;border-radius:13px;background:linear-gradient(90deg,rgba(84,61,162,.3),rgba(22,13,58,.1));border-left:3px solid #8c73ff;min-width:0}
+#setlist .setlist-gh3-group strong{font-size:.93rem;color:#f1eaff;letter-spacing:.01em}
+#setlist .setlist-gh3-group span{color:#aaa0d5;font-size:.75rem;white-space:nowrap}
+#setlist .setlist-gh3-card{position:relative;overflow:hidden}
+#setlist .setlist-gh3-card .search-item-info strong{font-size:1.02rem}
+#setlist .setlist-gh3-note{display:inline-block;margin-top:6px;font-size:.74rem;color:#a9e3cd}
+#setlist .setlist-gh3-more{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:12px;width:100%;min-height:64px;border:1px dashed rgba(169,147,243,.48);background:linear-gradient(90deg,rgba(67,45,132,.18),rgba(43,29,91,.12));color:#e7ddff;font-weight:700;border-radius:13px;cursor:pointer}
+#setlist .setlist-gh3-more:hover{background:rgba(101,70,198,.27);border-color:#ae9aff}
+@media(max-width:600px){#setlist .setlist-gh3-group{align-items:flex-start;flex-direction:column;gap:4px;padding:10px 12px}#setlist .setlist-gh3-chips .setlist-chip{font-size:.73rem;padding:8px 10px}}
+
+/* GH Encore (6 juegos en Setlist): filas completas de tres y dos columnas en móvil. */
+#setlist .setlist-game-chips{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){#setlist .setlist-game-chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Stage 3B · World Tour: selector compacto para 18 escenarios y packs DLC. */
+#setlist .setlist-wt-selector{display:flex;gap:12px;align-items:center;margin:2px 0 13px;min-width:0}
+#setlist .setlist-wt-selector[hidden]{display:none}
+#setlist .setlist-wt-selector label{color:#bcb0df;font-size:.82rem;white-space:nowrap}
+#setlist .setlist-wt-selector select{flex:1 1 300px;min-width:0;max-width:560px;border:1px solid rgba(172,154,239,.32);border-radius:10px;padding:10px 12px;color:#eee8ff;background:#120c31;font:inherit;font-size:.83rem;cursor:pointer}
+#setlist .setlist-wt-selector select:focus-visible{outline:2px solid #ab97ff;outline-offset:2px}
+@media(max-width:550px){#setlist .setlist-wt-selector{align-items:stretch;flex-direction:column;gap:5px}#setlist .setlist-wt-selector select{flex:0 0 auto;width:100%;max-width:100%}}
+
+/* On Tour · 3 entregas y ediciones regionales sin duplicar cards. */
+#setlist .setlist-ot-selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 15px;align-items:end;min-width:0}
+#setlist .setlist-ot-selectors[hidden]{display:none}
+#setlist .setlist-ot-selectors label{display:flex;flex-direction:column;gap:6px;color:#bcb0df;font-size:.81rem;font-weight:550;min-width:0}
+#setlist .setlist-ot-selectors select{width:100%;min-width:0;max-width:100%;border:1px solid rgba(172,154,239,.32);border-radius:10px;padding:10px 12px;color:#eee8ff;background:#120c31;font:inherit;font-size:.86rem;cursor:pointer}
+#setlist .setlist-ot-selectors select:focus-visible{outline:2px solid #ab97ff;outline-offset:2px}
+#setlist .setlist-ot-card{min-width:0}
+@media(max-width:560px){#setlist .setlist-ot-selectors{grid-template-columns:minmax(0,1fr);gap:9px}}
+
+/* GH5: disco y DLC comparten tarjetas elegantes y filtros de ancho flexible. */
+#setlist .setlist-gh5-card{min-width:0}
+#setlist .setlist-gh5-group{background:linear-gradient(100deg,rgba(96,72,183,.28),rgba(31,17,73,.12));border-left-color:#a997ff}
+#setlist #setlistGh5Parts[hidden],#setlist #setlistGh5Selector[hidden]{display:none}
+#setlist #setlistGh5Parts{flex-wrap:wrap}
+#setlist #setlistGh5Selector select{width:min(100%,680px)}
+@media (max-width:600px){#setlist #setlistGh5Selector{flex-direction:column;align-items:stretch}#setlist #setlistGh5Selector label{white-space:normal}#setlist #setlistGh5Selector select{width:100%;max-width:100%}}
+
+/* Setlist: etiqueta neutral del repertorio histórico, no verifica el audio del chart. */
+.setlist-game-cover-tag{display:inline-flex;vertical-align:middle;align-items:center;margin-left:8px;padding:2px 7px;border:1px solid rgba(178,169,223,.26);border-radius:999px;background:rgba(123,105,185,.10);color:#cfc4ed;font-size:.66rem;font-weight:700;letter-spacing:.015em;white-space:nowrap}
+
+/* Warriors of Rock: Quest Mode + DLC por packs, sin nueva navegación de red. */
+#setlist #setlistWorParts[hidden],#setlist #setlistWorSelector[hidden]{display:none}
+#setlist #setlistWorParts{flex-wrap:wrap}
+#setlist #setlistWorSelector select{width:min(100%,680px)}
+#setlist .setlist-wor-card{min-width:0}
+#setlist .setlist-wor-group{border-left-color:#b7a2e9}
+#setlist .setlist-wor-rerecord{display:inline-flex;align-items:center;margin-left:9px;color:#d6c9f5;font-size:.72rem;white-space:normal}
+@media(max-width:600px){#setlist #setlistWorSelector{flex-direction:column;align-items:stretch}#setlist #setlistWorSelector label{white-space:normal}#setlist #setlistWorSelector select{width:100%;max-width:100%}}
+
+/* v1.3.9: identificación explícita de charts de estudio en temas Live de GHTV. */
+#setlistCards .setlist-ghlive-studio-note{display:inline-block;margin-left:6px;color:#f4cc84;font-size:.76rem;font-weight:600}
+
+/* v1.3.11 · Queen: tarjetas normales, alternativas sin rótulos de calidad. */
+#setlist .setlist-band-curated-card>.search-item-actions>.setlist-band-curated-toggle{margin-left:auto;white-space:normal}
+#setlist .setlist-band-curated-alternatives{flex:1 0 100%;display:grid;grid-template-columns:1fr;gap:9px;padding-top:12px;border-top:1px solid rgba(180,164,239,.2);min-width:0}
+#setlist .setlist-band-curated-alternatives[hidden]{display:none}
+#setlist .setlist-band-curated-alternatives>.search-item{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;background:rgba(18,12,48,.6);border-color:rgba(173,151,228,.3);min-width:0}
+#setlist .setlist-band-curated-alternatives>.search-item>.song-art{flex:0 0 62px;width:62px;height:62px}
+#setlist .setlist-band-curated-alternatives>.search-item>.search-item-info{flex:1 1 150px;min-width:0}
+#setlist .setlist-band-curated-alternatives>.search-item>.search-item-actions{flex:1 0 100%;display:flex}
+#setlist .setlist-band-curated-alternatives>.search-item>.search-leaderboard{flex:1 0 100%;width:100%}
+
+/* v1.3.14: selector de álbumes de las bandas curadas. */
+#setlist .setlist-band-album-chips{margin-top:4px}
+#setlist .setlist-band-album-chips{padding:12px 0 4px;border-top:1px solid rgba(177,163,227,.15);gap:8px}
+#setlist .setlist-band-album-chips .setlist-chip{white-space:normal;text-align:left}
+#setlist .setlist-band-album-chips[hidden]{display:none}
+
+/* v1.3.45: versiones alternativas agrupadas en cada tarjeta de banda. */
+#setlist .setlist-version-card>.search-item-actions>.setlist-version-toggle{margin-left:auto;white-space:normal}
+#setlist .setlist-version-alternatives{flex:1 0 100%;display:grid;grid-template-columns:1fr;gap:9px;padding-top:12px;border-top:1px solid rgba(180,164,239,.2);min-width:0}
+#setlist .setlist-version-alternatives[hidden]{display:none}
+#setlist .setlist-version-alternatives>.search-item{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;background:rgba(18,12,48,.6);border-color:rgba(173,151,228,.3);min-width:0}
+#setlist .setlist-version-alternatives>.search-item>.song-art{flex:0 0 62px;width:62px;height:62px}
+#setlist .setlist-version-alternatives>.search-item>.search-item-info{flex:1 1 150px;min-width:0}
+#setlist .setlist-version-alternatives>.search-item>.search-item-actions{flex:1 0 100%;display:flex}
+#setlist .setlist-version-alternatives>.search-item>.search-leaderboard{flex:1 0 100%;width:100%}
+
+
+/* v1.3.18 — Solo en el juego: usar el viewport real sin hacer scroll de página.
+   No cambia el canvas ni las coordenadas de las notas: rendering.js ya observa
+   con ResizeObserver el ancho y alto CSS del stage. El selector y Inicio siguen
+   con su ancho/scroll normales. En móviles estrechos se conserva el flujo
+   vertical para no tapar controles con un viewport demasiado pequeño. */
+@media (min-width:901px){
+  .app:has(#game:not([hidden])){
+    max-width:none;width:100%;height:100vh;height:100dvh;min-height:0;
+    padding:clamp(8px,1.1vh,18px) clamp(10px,1.4vw,26px) clamp(8px,1vh,14px);
+    display:flex;flex-direction:column;gap:0;
+  }
+  .app:has(#game:not([hidden])) > main{flex:1;min-height:0;display:flex;flex-direction:column}
+  #game:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
+  #game:not([hidden]) .game-layout{
+    flex:1;min-height:0;height:100%;align-items:stretch;
+    grid-template-columns:minmax(0,1fr) clamp(240px,19vw,350px);
+    gap:clamp(10px,1vw,20px);margin-top:clamp(7px,1vh,14px);
+  }
+  #game:not([hidden]) .play-column{flex:1;min-height:0;gap:clamp(5px,.7vh,10px)}
+  #game:not([hidden]) .stage{
+    flex:1;min-height:0;height:auto;max-height:none;
+  }
+  #game:not([hidden]) .game-help{flex:0 0 auto;min-height:42px}
+  #game:not([hidden]) .hud{min-height:0;overflow:hidden;gap:clamp(6px,1vh,12px);padding:clamp(9px,1vh,15px)}
+  #game:not([hidden]) .hud-cover{width:clamp(72px,12vh,132px)}
+  #game:not([hidden]) .hud .metadata{gap:3px;padding-bottom:clamp(6px,1vh,12px)}
+  #game:not([hidden]) .judgement-panel{min-height:0}
+  #game:not([hidden]) .game-leaderboard{min-height:0;overflow:hidden}
+  #game:not([hidden]) .game-leaderboard-rows{min-height:0;max-height:100%;overflow:auto}
+  #game:not([hidden]) .stage .gauge-shell{height:clamp(140px,25vh,280px)}
+  body:has(#game:not([hidden])){overflow:hidden}
+}
+@media (min-width:901px) and (max-height:650px){
+  #game:not([hidden]) .hud-cover{width:64px}
+  #game:not([hidden]) .hud{gap:5px;padding:8px 11px}
+  #game:not([hidden]) .hud .metadata{padding-bottom:6px}
+  #game:not([hidden]) .game-help{padding:4px 8px;min-height:37px}
+}
+
+/* Stage 1: solo aparece con ?battle=sandbox y una canción local. */
+.battle-sandbox-hud[hidden]{display:none!important}
+.battle-sandbox-hud{padding:12px;border:1px solid #8871e0;border-radius:12px;background:#1b1234;display:grid;gap:7px;font-size:12px}
+.battle-sandbox-hud strong{color:#e9d8ff;letter-spacing:.06em}
+.battle-sandbox-hud small{color:#bdb0da}
+.battle-sandbox-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.battle-slot{border:1px solid #6c568d;border-radius:7px;padding:7px 4px;text-align:center;font-size:10px;min-width:0;overflow-wrap:anywhere}
+#starWidget[hidden]{display:none!important}
+
+/* Keep the attack cue above the lane without blending over the moving canvas. */
+.stage > .battle-amp-static{
+  position:absolute;inset:0 0 auto;width:100%;height:4px;pointer-events:none;z-index:1;
+  background:#9860e8;
+}
+.stage > .battle-amp-static[hidden]{display:none!important}
+.battle-crack,.battle-effect-icon,.battle-incoming,.battle-double-indicator{
+  position:absolute;z-index:2;pointer-events:none;font-size:12px;font-weight:800;
+  color:#ffe7af;background:#37172ae8;border:1px solid #ff8894;
+  border-radius:8px;padding:7px 9px;text-shadow:0 1px 2px #000;
+}
+.battle-crack{top:max(15px,calc(82.5% - 110px));width:96px;transform:translate(-50%,-5px);text-align:center;
+  border:2px solid #ff456a;background:#320a1bfa;color:#fff0f1;}
+.battle-effect-icon{top:12px;left:12px;max-width:62%}
+.battle-incoming{top:58px;left:50%;transform:translateX(-50%);max-width:80%;text-align:center}
+.battle-double-indicator{top:13%;right:10px;border-color:#9ce5ff;color:#e4faff;background:#13263cee}
+.battle-crack[hidden],.battle-effect-icon[hidden],.battle-incoming[hidden],.battle-double-indicator[hidden]{display:none!important}
+.battle-sandbox-debug{padding-top:8px;border-top:1px solid #66558d;display:grid;gap:6px}
+.battle-sandbox-debug small{font-weight:700;letter-spacing:.05em}
+.battle-debug-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.battle-debug-buttons button{white-space:normal;min-height:30px;font-size:10px;padding:5px 3px}
+.battle-active-effects{font-size:11px;color:#ffd7af;line-height:1.4}
+#game .stage-score,
+#game.low-graphics .stage-pause{backdrop-filter:none;-webkit-backdrop-filter:none}
+#game.low-graphics .stage > #gameCanvas,
+#game.low-graphics .stage > #gameBoardBackdrop{animation:none;filter:none}
+#game.low-graphics .stage .meter-wrap.red .gauge-shell{animation:none}
+#game.low-graphics .battle-amp-static{display:none}
+
+/* Battle Stage 2 test correction — debug buttons must remain reachable on
+   short desktop screens; no change to regular solo or multiplayer layouts. */
+#game:not([hidden]) .hud:has(.battle-sandbox-hud:not([hidden])){
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+}
+#game .battle-sandbox-hud:not([hidden]){flex:none;min-height:max-content}
+#battleSandboxPractice{width:100%;min-height:34px;white-space:normal;text-align:center}
+#battleSandboxPractice[aria-pressed="true"]{border-color:#6fe5bd;color:#c2ffe6;background:#1d403f}
+#battleSandboxDebugStatus{min-height:15px}
+
+/* Battle online — only visible when the host selected Battle mode. */
+.multi-battle-widget{display:grid;gap:6px;margin:12px 0;padding:9px;border:1px solid #7454a3;border-radius:9px}
+.multi-battle-widget[hidden]{display:none!important}
+.battle-meter-title{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#e9d9ff}
+.battle-meter-track{height:10px;border-radius:8px;overflow:hidden;background:#3a294a}
+.battle-meter-track span{display:block;height:100%;width:100%;transform:scaleX(.5);transform-origin:left;background:linear-gradient(90deg,#ed5e75,#f3d476,#61e4ab);transition:transform .15s}
+#battleSandboxDebug[hidden]{display:none!important}
+/* Racha de notas (tema): mismos tonos que el score */
+.stage-streak{border-top-color:rgba(147,130,255,.2)}
+.stage-streak small{color:#a49bc1;font-weight:600}
+.stage-streak b{color:#f4f0ff;font-weight:600}
+.stage-streak-item.on-best b{color:#f3ce69}
+

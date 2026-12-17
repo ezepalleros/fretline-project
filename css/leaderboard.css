@@ -1,0 +1,42 @@
+/* FRETLINE · Leaderboards. The Reflect Notes palette, no external fonts. */
+.leaderboard-card{margin-top:22px;padding:27px 30px;border-radius:16px;background:#060317;border:1px solid rgba(184,176,225,.16);box-shadow:inset 0 0 24px rgba(255,255,255,.04);color:#f4f0ff}
+.leaderboard-card h2{font-size:clamp(1.4rem,3vw,1.85rem);font-weight:500;margin:7px 0 8px;letter-spacing:-.025em}
+.leaderboard-card p{color:#a8a6b7;font-size:.87rem;margin:0 0 16px}
+.leaderboard-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:15px}
+.leaderboard-head p{margin-bottom:0}
+.leaderboard-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 17px}
+.leaderboard-tab{border:1px solid rgba(184,176,225,.22);background:#0a0722;border-radius:5px!important;color:#a8a6b7;padding:8px 13px;transition:background .12s,border-color .12s}
+.leaderboard-tab[aria-pressed="true"]{background:#10093a;border-color:#9382ff;color:#f4f0ff;box-shadow:inset 0 -5px 12px rgba(147,130,255,.12)}
+.leaderboard-tab:disabled{opacity:.35}
+.leaderboard-rows{overflow-x:auto;min-height:45px;scrollbar-color:#30265b #09051e}
+.leaderboard-empty{padding:15px 12px;border:1px dashed rgba(184,176,225,.18);border-radius:5px;color:#a8a6b7;font-size:.85rem;margin:0!important}
+.leaderboard-table{border-collapse:collapse;width:100%;font-size:.84rem;text-align:left;font-variant-numeric:tabular-nums}
+.leaderboard-table th{color:#918ea0;font-size:.7rem;text-transform:uppercase;letter-spacing:.13em;font-weight:500;padding:10px 12px;border-bottom:1px solid rgba(184,176,225,.19)}
+.leaderboard-table td{padding:12px;border-bottom:1px solid rgba(184,176,225,.085);color:#d6d2e7}
+.leaderboard-table tbody tr:last-child td{border-bottom:0}
+.leaderboard-table td:first-child{color:#9382ff;width:40px}
+.leaderboard-table .leaderboard-score{color:#f4f0ff;font-weight:500;white-space:nowrap}
+.leaderboard-table .leaderboard-perfect{color:#f3ce69;font-weight:500;text-shadow:0 0 12px rgba(243,206,105,.26)}
+.leaderboard-table .leaderboard-failed{color:#ff6479;font-weight:600}
+.leaderboard-table th:nth-child(n+3),.leaderboard-table td:nth-child(n+3){text-align:right}
+.search-item{flex-wrap:wrap}
+.search-leaderboard{position:relative;z-index:1;flex:1 0 100%;min-width:0;border-top:1px solid rgba(184,176,225,.13);padding-top:11px;margin-top:2px}
+.search-leaderboard summary{display:inline-flex;align-items:center;gap:8px;color:#a99bff;cursor:pointer;user-select:none;font-size:.81rem;letter-spacing:.015em}
+.search-leaderboard[open] summary{margin-bottom:10px}
+.search-leaderboard .leaderboard-tabs{margin:0 0 10px}
+.search-leaderboard .leaderboard-tab{font-size:.74rem}
+.search-leaderboard .leaderboard-table{font-size:.78rem}
+.search-leaderboard .leaderboard-table td{padding:9px}
+.results-leaderboard{margin:24px 0}
+.leaderboard-submit-row{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:14px}
+.leaderboard-publish-as{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:1px solid rgba(147,130,255,.28);border-radius:8px;background:rgba(18,11,52,.72);color:#f4f0ff;font-size:.95rem;font-weight:500;line-height:1.3}
+.leaderboard-publish-as[hidden]{display:none!important}
+.leaderboard-nickname{display:flex;flex:1 1 210px;flex-direction:column;gap:7px;color:#a8a6b7;font-size:.8rem}
+.leaderboard-nickname input{width:100%;background:#0b071e;color:#f4f0ff;border:1px solid #484068;border-radius:5px;padding:11px 12px;outline:none}
+.leaderboard-nickname input:focus{border-color:#9382ff;box-shadow:0 0 0 2px #9382ff2d}
+.leaderboard-submit-message{font-size:.8rem;color:#b4a7fb;min-height:1.5em;margin-top:9px;line-height:1.45}
+.leaderboard-subheading{font-size:1rem;font-weight:500;color:#f4f0ff;margin:19px 0 7px}
+@media(max-width:600px){.leaderboard-card{padding:18px 14px}.leaderboard-table th,.leaderboard-table td{padding:9px 6px}.leaderboard-submit-row>button{width:100%}}
+
+/* Result actions belong before the optional publishing card, not at the bottom. */
+.results-actions{margin:24px 0 0;display:flex;flex-wrap:wrap;gap:10px}

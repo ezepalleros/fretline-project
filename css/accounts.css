@@ -1,0 +1,141 @@
+/* Account, profile and personally curated playlist UI. Existing Reflect Notes look. */
+.account-panel{width:min(96vw,880px);max-height:92vh;overflow-y:auto}
+.account-modal .account-panel{display:block}
+.account-modal .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.account-notice{margin:12px 0;color:#c6bde2;min-height:1.3em}
+.account-error{color:#ff9fa9!important}
+.account-grid{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin:16px 0}
+.account-grid label{display:grid;gap:7px;flex:1;min-width:180px;color:#c8c1e0}
+.account-grid label input,.account-grid label select{width:100%;min-width:0}
+.account-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.account-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.account-heading-row h3{margin:0}
+.account-section{border-top:1px solid #635c8780;padding-top:17px;margin-top:25px}
+.account-history{margin:12px 0;max-height:270px;overflow:auto}
+.account-song-list{display:grid;gap:8px;max-height:220px;overflow:auto}
+.account-song-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid #77719869;border-radius:8px}
+.registered-medal{display:inline-block;color:#d6bf79!important;font-size:1em;font-weight:700;white-space:nowrap}
+.account-list-add{min-width:68px}
+.account-modal[hidden],#accountGuest[hidden],#accountSession[hidden],#accountListsPanel[hidden],#multiCustomListBox[hidden]{display:none!important}
+@media(max-width:640px){.account-panel{width:100%;max-height:94vh}.account-actions button{flex:1}.account-grid label{min-width:135px}}
+
+/* v1.2.1 – clean, separate sign-in / registration and Chorus-style list builder */
+.account-gate{width:min(100%,600px);margin:18px auto 12px}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #474061;border-radius:12px;padding:4px;gap:4px;background:#0c0b1d}
+.account-tab{border:0;border-radius:9px;background:transparent;color:#b5afca;padding:13px 9px;box-shadow:none!important;font-size:.97rem}
+.account-tab[aria-selected="true"]{background:#5748c2;color:#fff}
+.account-tab:focus-visible,.account-auth-form input:focus-visible,.account-filter-row input:focus-visible{outline:2px solid #b2a6ff;outline-offset:2px}
+.account-auth-form{margin-top:20px;display:grid;gap:13px}
+.account-auth-form[hidden]{display:none!important}
+.account-auth-form h3{font-size:1.5rem;line-height:1.15;margin:2px 0 0;color:#faf8ff}
+.account-auth-form p{margin:0 0 8px;color:#aba3c6;font-size:.87rem}
+.account-auth-form label,.account-list-create label{display:grid;gap:8px;color:#d9d3ee;font-size:.89rem}
+.account-auth-form input{min-height:49px;padding:12px 14px;width:100%;background:#121029;border:1px solid #5a527a;border-radius:9px;color:#fff}
+.account-auth-form input:focus{border-color:#aa97ff}
+.account-submit{width:100%;min-height:48px;margin-top:6px;font-size:1rem}
+.account-link-action{justify-self:end;background:transparent!important;border:0!important;color:#d1c6ff!important}
+.account-divider{margin:23px 0 16px;display:flex;align-items:center;gap:15px;color:#afa7c6;font-size:.78rem}
+.account-divider:before,.account-divider:after{content:"";height:1px;flex:1;background:#504968}
+.account-google{width:100%;padding:12px 18px;border:1px solid #635b7e;background:#16122d;color:#f6f2ff;display:flex;gap:12px;align-items:center;justify-content:center}
+.google-symbol{display:block;flex:0 0 auto;width:20px;height:20px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+.account-privacy{margin-top:13px;text-align:center;font-size:.78rem}
+.account-list-create{margin-top:17px;padding:16px 18px 20px;border:1px solid #4a4268;border-radius:12px;background:#12102a}
+.account-list-title{max-width:540px;margin:0 0 13px}
+.account-list-title input{padding:10px 13px;width:100%;min-width:0}
+.account-filter-head{display:grid;grid-template-columns:minmax(0,1fr) 66px 66px;gap:8px;color:#afa5cf;font-size:.76rem;text-align:center;padding:9px 0;border-bottom:1px solid #484162}
+.account-filter-head span:first-child{text-align:left;padding-left:8px}
+.account-filter-list{display:grid;gap:3px;padding:6px 0}
+.account-filter-row{display:grid;grid-template-columns:minmax(0,1fr) 66px 66px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #302c47}
+.account-filter-row label:first-child{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;font-size:.86rem;color:#ded8f2}
+.account-filter-row label:first-child input{width:100%;min-width:0;max-width:100%;padding:9px 10px;font-size:.85rem;background:#0b0a1f;border:1px solid #4c4765;border-radius:6px;color:#fff}
+.account-filter-check{display:flex!important;align-items:center;justify-content:center;min-height:36px}
+.account-filter-check input{width:18px;height:18px;accent-color:#7867eb;cursor:pointer}
+.account-list-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:17px}
+.account-list-actions .tiny{margin:0}
+#accountListProgress:not(:empty){color:#bfb5ed;margin:8px 0}
+@media(max-width:650px){.account-gate{width:100%}.account-filter-head,.account-filter-row{grid-template-columns:minmax(0,1fr) 47px 47px;gap:3px}.account-filter-row label:first-child{grid-template-columns:1fr;gap:3px}.account-list-create{padding:12px}.account-auth-form h3{font-size:1.26rem}}
+
+
+/* v1.2.2 · Account studio / clear tabbed navigation */
+.account-panel{width:min(96vw,1020px);max-height:93vh;padding:clamp(16px,3vw,30px)}
+.account-modal .panel-head{padding-bottom:14px;border-bottom:1px solid #37324f}
+.account-modal .panel-head h2{letter-spacing:.08em;font-size:clamp(1.35rem,2.7vw,2rem)}
+.account-notice{border-left:3px solid #8574ed;background:#1b1535;padding:11px 14px;margin:13px 0 20px;line-height:1.45}
+.account-notice.account-error{border-left-color:#ff849c;background:#371926}
+.account-profile-hero{display:flex;align-items:center;gap:18px;padding:20px;background:linear-gradient(110deg,#1f1a42,#111027 80%);border:1px solid #4e426f;border-radius:15px}
+.account-avatar{flex:0 0 62px;width:62px;height:62px;display:grid;place-items:center;border-radius:16px;background:#4d3ea0;color:#fff;font-size:2rem;border:1px solid #a49af560}
+.account-profile-identity{flex:1;min-width:0;display:grid;gap:3px}
+.account-overline{color:#b5a6ef;text-transform:uppercase;letter-spacing:.15em;font-size:.7rem;font-weight:750}
+.account-profile-name{font-size:clamp(1.4rem,3vw,2.1rem);font-weight:750;overflow-wrap:anywhere;color:#fff;line-height:1.15}
+.account-profile-email{font-size:.83rem;color:#bdb6cf;overflow-wrap:anywhere}
+.account-signout{flex-shrink:0}
+.account-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+.account-summary>div{display:flex;gap:5px;flex-direction:column;padding:15px;background:#0d0c21;border:1px solid #494160;border-radius:11px}
+.account-summary span{font-size:clamp(1.4rem,2.8vw,1.9rem);font-weight:780;font-variant-numeric:tabular-nums}
+.account-summary small{font-size:.65rem;color:#ada5c9;letter-spacing:.09em}
+.account-dashboard-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:5px;border:1px solid #474061;background:#100e23;border-radius:12px;margin:4px 0 16px}
+.account-dashboard-tab{min-height:45px;padding:11px 10px;border:0;border-radius:8px;background:transparent;color:#aea7c7;box-shadow:none!important;font-size:.91rem}
+.account-dashboard-tab:hover{color:#fff;background:#251f42}
+.account-dashboard-tab[aria-selected="true"]{background:#5b4cb0;color:white}
+.account-dashboard-page{background:#121026;border:1px solid #393251;border-radius:14px;padding:clamp(15px,2.4vw,24px)}
+.account-dashboard-page[hidden]{display:none!important}
+.account-section-heading h3,.account-dashboard-page h3{font-size:1.42rem;margin:8px 0}
+.account-section-heading p,.account-help{color:#b8b1cc;font-size:.9rem;line-height:1.5;margin:9px 0 17px}
+.account-edit-name{margin:16px 0}.account-edit-name input{min-height:48px}.account-edit-name button{min-height:48px}
+.account-list-create{margin-top:12px;background:#0f0e23;border-color:#4b436e;border-radius:12px;padding:clamp(14px,2.6vw,22px)}
+.account-creator-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.account-creator-header h4{font-size:1.16rem;margin:5px 0 0;font-weight:730}
+.account-counter,.account-mini-limit{white-space:nowrap;background:#27204a;color:#cfc5ff;padding:8px 10px;border:1px solid #594e84;border-radius:6px;font-size:.72rem;letter-spacing:.05em}
+.account-list-title{margin-bottom:15px;max-width:none}.account-list-title input{min-height:44px}
+.account-filter-tip{line-height:1.45;color:#b8b1cc;margin:9px 0 12px}
+.account-filter-head{color:#aea7d0}.account-filter-row:focus-within{background:#211b40}
+.account-filter-row label:first-child{grid-template-columns:88px minmax(0,1fr)}
+.account-list-actions{margin-top:18px}.account-list-actions button{min-height:45px}
+.account-list-actions .tiny{max-width:270px;line-height:1.45;color:#aea7c6}
+.account-scan-progress{background:#1d1836;border:1px solid #6256a0;border-radius:10px;padding:13px;margin-top:13px}
+.account-scan-progress[hidden]{display:none!important}
+.account-scan-line{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.82rem;color:#eee8ff;flex-wrap:wrap}
+.account-scan-progress progress{width:100%;height:10px;margin-top:12px;accent-color:#9a8bff}
+.account-library{margin-top:21px;padding-top:19px;border-top:1px solid #4c4567}
+.account-library-controls{margin-bottom:12px}.account-library-controls select{min-height:41px}
+.account-delete{border-color:#855772!important;color:#f2c8d3!important}
+.account-song-list{max-height:340px;overflow:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.account-song-row{min-width:0;background:#0e0d22;border-radius:8px;gap:8px}
+.account-song-row span{min-width:0;overflow-wrap:anywhere;font-size:.84rem}
+.account-song-row button{flex-shrink:0}
+.account-history{max-height:450px}
+.account-modal button:focus-visible,.account-modal input:focus-visible,.account-modal select:focus-visible{outline:2px solid #bdadff;outline-offset:3px}
+@media(max-width:720px){.account-profile-hero{flex-wrap:wrap}.account-profile-identity{flex-basis:calc(100% - 82px)}.account-signout{margin-left:auto}.account-song-list{grid-template-columns:1fr}.account-dashboard-tab{font-size:.79rem;padding:11px 5px}}
+@media(max-width:460px){.account-profile-hero{padding:13px;gap:10px}.account-avatar{width:45px;height:45px;flex-basis:45px}.account-profile-identity{flex-basis:calc(100% - 55px)}.account-summary>div{padding:9px}.account-summary small{font-size:.55rem}.account-dashboard-tab{font-size:.72rem}.account-scan-line{align-items:stretch}}
+
+/* v1.2.3 · cloud preferences and actionable account song history */
+.account-sync-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:22px;padding:18px 20px;border:1px solid #52478166;border-radius:12px;background:rgba(101,86,180,.075)}
+.account-sync-panel strong{display:block;font-size:1rem;font-weight:600;color:#eae6ff}
+.account-sync-panel p{margin:7px 0 0;color:#b9b1d0;line-height:1.5}
+.account-sync-panel button{flex-shrink:0}
+.account-history-song{appearance:none;border:0;background:transparent;color:#b5a8ff;padding:4px 0;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
+.account-history-song:hover{color:#fff}
+.account-history-song:focus-visible{outline:2px solid #ae9bff;outline-offset:3px}
+.account-history-song:disabled{opacity:.6;cursor:wait}
+.account-history-local{display:block;color:#9790aa;margin-top:3px;font-size:.76rem}
+@media(max-width:700px){.account-sync-panel{flex-direction:column;align-items:stretch}}
+
+/* v1.2.4 · Clear, accessible registration validation without changing the theme. */
+.account-security-help{margin:0 0 8px;color:#aba4c4;line-height:1.55}
+.account-password-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:7px 12px;padding:12px 14px;background:rgba(115,97,180,.095);border:1px solid #53466c;border-radius:10px;font-size:.81rem;color:#c2bad3}
+.account-password-rules span{display:block}
+.account-password-rules .passed,#accountPasswordMatch.passed{color:#8ed9b0}
+.account-auth-form input:focus-visible,.account-edit-name input:focus-visible{outline:2px solid #ae9aff;outline-offset:2px}
+/* Mis mejores partidas: orden, posición y Full Combos (dorado) */
+.history-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.history-sort{display:flex;align-items:center;gap:8px;color:#a29cb8;font-size:.78rem}
+.history-sort select{min-height:34px;padding:4px 28px 4px 10px;border:1px solid rgba(184,176,225,.28);border-radius:10px;background:#12182a;color:#e9e5f8;font:inherit;cursor:pointer}
+.history-sort select:focus-visible{outline:2px solid #bdadff;outline-offset:3px}
+.account-history .history-rank{white-space:nowrap;color:#d6d2e7;font-weight:500}
+.account-history .history-rank[data-state="loading"]{color:#6f6a84}
+.account-history .history-rank[data-state="none"],.account-history .history-rank[data-state="error"],.account-history .history-rank[data-state="local"]{color:#6f6a84}
+.account-history tr.history-fc td:first-child{box-shadow:inset 3px 0 0 #f3ce69}
+.account-history tr.history-fc .account-history-song{color:#f3ce69}
+.account-history tr.history-fc .account-history-song:hover{color:#ffe28a}
+.account-history td.history-fc-acc{color:#f3ce69;font-weight:600}
+

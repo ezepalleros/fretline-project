@@ -1,0 +1,207 @@
+/* Multiplayer screens use the pre-existing Reflect Notes palette. */
+.multi-entry{margin:30px 0;padding:25px;border:1px solid #7f78b66a;background:#131025b8;border-radius:16px}
+.multi-entry h2,.multi-shell h2{margin:6px 0 12px}
+.multi-actions,.multi-inline{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.multi-entry input,.multi-shell input,.multi-shell select{max-width:300px}
+.multi-shell{padding:20px 0 40px;max-width:1100px;margin:auto}
+.multi-card{border:1px solid #726e9e69;background:#151329bd;border-radius:14px;padding:20px;margin:14px 0}
+.multi-card h3{margin:0 0 12px;font-size:1.1rem}
+.multi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.multi-choice{border:1px solid #706b965c;padding:15px;min-height:135px;border-radius:10px;background:#100e20;display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:left;color:inherit;cursor:pointer}
+.multi-choice[aria-pressed="true"]{border-color:#b0a0ff;background:#242043}
+.multi-choice strong{font-size:1.04rem;line-height:1.2}
+.multi-choice span,.multi-muted{font-size:.82rem;color:#b9b6d0}
+.multi-choice .votes{margin-top:auto;color:#e0d5ff}
+.multi-members{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.multi-member{border:1px solid #79709064;padding:12px 14px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.multi-member.self{border-color:#c4b4fc}
+.multi-code{font-size:clamp(1.5rem,4vw,2.4rem);font-weight:800;letter-spacing:.18em}
+.multi-scoreboard{width:100%;border-collapse:collapse}
+.multi-scoreboard th,.multi-scoreboard td{padding:9px;border-bottom:1px solid #625d8580;text-align:left}
+.multi-scoreboard td:last-child,.multi-scoreboard th:last-child{text-align:right}
+.multi-error{color:#ffad8e;min-height:1.4em}
+.multi-status{font-size:.88rem;color:#ccc2ea}
+.multi-room-list{display:grid;gap:7px;max-height:270px;overflow:auto}
+.multi-room-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid #66617e6e}
+.multi-game-widget{margin-top:16px;border-top:1px solid #645e7e;padding-top:12px}
+.multi-game-widget button{margin-top:8px}
+.multi-countdown{font-size:2.6rem;font-weight:800;color:#ece2ff}
+.multi-tag{font-size:.7rem;color:#d4c2f6;letter-spacing:.08em;text-transform:uppercase}
+.multi-form label{display:inline-flex;flex-direction:column;gap:6px;margin-right:13px}
+.multi-form button{margin-top:10px}
+.multi-inline input{min-width:90px}
+.multi-choice:focus-visible,.multi-shell button:focus-visible{outline:2px solid #c7b8ff;outline-offset:3px}
+@media(max-width:620px){.multi-card{padding:14px}.multi-shell{padding:8px 0 24px}}
+
+/* Live cumulative three-song total; independent of each song's score HUD. */
+.multi-live-total{margin:10px 0 12px;padding:12px 14px;border:1px solid #9486ce7c;border-radius:10px;background:#1c1737;display:flex;flex-direction:column;gap:3px}
+.multi-live-total small{font-size:.7rem;color:#c1b8df;letter-spacing:.08em}
+.multi-live-total strong{font-size:clamp(1.35rem,3vw,2rem);font-variant-numeric:tabular-nums;color:#f5ecff}
+
+/* Multiplayer results stay on-screen for the shared seven-second window. */
+#results.online-results .results-actions{display:none!important}
+#results.online-results #multiResultsWidget{display:block}
+#results.online-results #multiResultsWidget[hidden]{display:none}
+.multi-intermission-clock{margin:12px 0;padding:12px 16px;border:1px solid #8772cf;border-radius:10px;background:#211a40;color:#e5d8ff;font-size:1rem;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.multi-intermission-self{background:rgba(132,112,234,.14)}
+#multiRoundScores{overflow-x:auto}
+#multiRoundScores .multi-scoreboard{font-size:.92rem}
+#multiRoundScores .multi-scoreboard td{font-variant-numeric:tabular-nums}
+
+/* Keep the intermission scoreboard immediately under the personal stats; the
+   optional public leaderboard form comes after it. */
+#results.online-results .results-shell{display:flex;flex-direction:column}
+#results.online-results #multiResultsWidget{order:1}
+#results.online-results .results-leaderboard{order:2}
+
+/* Presence notices do not cover notes or block the round result actions. */
+.multi-disconnect-notice{margin:10px 0;padding:10px 13px;border:1px solid #d4ad6e75;border-radius:8px;background:#2e2434;color:#f0d29a;font-size:.9rem}
+.multi-presence-warning{color:#ffcc82;margin-left:auto;white-space:nowrap}
+
+/* =====================================================================
+   Rediseño de la sala (v1.3.30). Mismos IDs y clases dinámicas de JS;
+   solo cambia el orden, el espaciado y el aspecto.
+   ===================================================================== */
+#multiplayer .multi-shell{max-width:1040px;padding:34px 0 56px}
+.multi-hero{margin:0 0 22px}
+.multi-hero h1{margin:6px 0 10px}
+.multi-hero-sub{margin:0;max-width:64ch;color:#b6abda;font-size:.95rem;line-height:1.6}
+#multiplayer .multi-card{margin:0 0 16px;padding:24px;border-radius:18px;border:1px solid rgba(170,151,240,.18);background:linear-gradient(180deg,rgba(22,16,56,.78),rgba(12,8,34,.78));box-shadow:0 18px 50px rgba(2,0,12,.35)}
+
+/* Campos de formulario (entrada y lobby) */
+.multi-field,#multiPhase .multi-form label{display:flex;flex-direction:column;gap:7px;margin:0;min-width:0;font-size:.8rem;font-weight:600;letter-spacing:.01em;color:#cfc6ee}
+.multi-optional{font-weight:400;color:#8f85b3}
+#multiplayer .multi-field input,#multiplayer .multi-field select,#multiPhase .multi-form select{
+  width:100%;max-width:none;min-width:0;height:44px;padding:0 14px;font-size:.95rem;font-weight:500;color:#f4f0ff;
+  background-color:#0a0620;border:1px solid rgba(168,157,230,.28);border-radius:11px;transition:border-color .12s,box-shadow .12s}
+#multiplayer select{appearance:none;-webkit-appearance:none;padding-right:38px!important;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b6abda' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+#multiplayer .multi-field input:hover,#multiplayer .multi-field select:hover,#multiPhase .multi-form select:hover{border-color:rgba(168,157,230,.5)}
+.multi-name-field{max-width:340px;margin-bottom:18px}
+
+/* Entrada: unirse / crear */
+.multi-panels{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+.multi-panel{display:flex;flex-direction:column;gap:16px;min-width:0;padding:18px;border-radius:14px;border:1px solid rgba(170,151,240,.16);background:rgba(9,5,30,.55)}
+.multi-panel-head{display:flex;gap:12px;align-items:flex-start}
+.multi-panel-head h3,.multi-public-head h3{margin:0;font-size:1.05rem;color:#f1eaff}
+.multi-panel-head p,.multi-public-head p{margin:3px 0 0;font-size:.8rem;line-height:1.5;color:#a99fcf}
+.multi-step{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;font-size:.85rem;font-weight:800;color:#e2dbff;background:linear-gradient(135deg,#4a3fb8,#2b2370)}
+.multi-join-row{display:flex;gap:10px;align-items:flex-end}
+.multi-code-field{flex:1 1 auto}
+#multiCode{text-transform:uppercase;letter-spacing:.2em;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#multiJoin{flex:none;height:44px;margin:0;padding:0 22px;white-space:nowrap}
+.multi-create-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.multi-create-btn{align-self:flex-start;height:44px;margin:0;padding:0 28px}
+.multi-public{margin-top:16px}
+.multi-public-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.multi-room-list{display:grid;gap:8px;max-height:300px;overflow:auto;font-size:.86rem;color:#a99fcf}
+.multi-room-list:empty{display:none}
+.multi-room-item{padding:11px 14px;border-radius:11px;border:1px solid rgba(170,151,240,.18);background:rgba(20,14,52,.6);color:#e8e1ff}
+
+/* Sala: cabecera, estado y jugadores */
+.multi-room-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px}
+.multi-room-codeblock .multi-code{margin-top:4px;font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:.2em;line-height:1.1;color:#f4f0ff}
+.multi-room-tools{display:flex;flex-wrap:wrap;gap:8px}
+.multi-leave:hover:not(:disabled){border-color:#ff7a9a;color:#ffc0cf}
+.multi-room-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:14px 0 18px;padding:12px 14px;border-radius:12px;border:1px solid rgba(170,151,240,.14);background:rgba(9,5,30,.55)}
+.multi-room-meta p{margin:0}
+#multiRoomStatus{flex:1 1 280px;font-weight:600;color:#e5dcff}
+.multi-members{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.multi-member{padding:12px 14px;border-radius:12px;border:1px solid rgba(170,151,240,.2);background:rgba(20,14,52,.7);font-weight:600;color:#f1eaff;overflow:hidden;text-overflow:ellipsis}
+.multi-member.self{border-color:#9382ff;background:rgba(80,70,228,.16)}
+.multi-phase{margin-top:22px;padding-top:20px;border-top:1px solid rgba(170,151,240,.16)}
+.multi-phase h3{margin:18px 0 12px;font-size:1.08rem;color:#f1eaff}
+.multi-state-flow{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-top:0}
+#multiPhase .multi-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px}
+#multiPhase .multi-form label{flex:1 1 180px;max-width:260px}
+#multiPhase .multi-form button{height:44px;margin:0;padding:0 24px}
+#multiPhase .multi-form .multi-muted{flex-basis:100%;margin:0}
+.multi-room-actions{margin-top:16px}
+
+/* Votación y resultados */
+.multi-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.multi-choice{min-height:120px;padding:16px;border-radius:14px;border:1px solid rgba(170,151,240,.22);background:linear-gradient(180deg,rgba(24,17,60,.85),rgba(12,8,34,.85));transition:border-color .12s,transform .12s,background .12s}
+.multi-choice:hover:not(:disabled){border-color:#9382ff;transform:translateY(-2px)}
+.multi-scoreboard{border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:12px;border:1px solid rgba(170,151,240,.18);background:rgba(9,5,30,.5)}
+.multi-scoreboard th{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a99fcf;background:rgba(40,30,90,.5)}
+.multi-scoreboard tr:last-child td{border-bottom:0}
+
+@media(max-width:820px){
+  .multi-panels{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  #multiplayer .multi-shell{padding:18px 0 36px}
+  #multiplayer .multi-card{padding:16px;border-radius:16px}
+  .multi-name-field{max-width:none}
+  .multi-create-grid{grid-template-columns:1fr}
+  .multi-create-btn{align-self:stretch}
+  .multi-join-row{flex-wrap:wrap}
+  .multi-code-field{flex-basis:100%}
+  #multiJoin{width:100%}
+  .multi-room-tools{width:100%}
+  .multi-room-tools button{flex:1 1 auto}
+  #multiPhase .multi-form label{max-width:none;flex-basis:100%}
+}
+
+.multi-panel-hint{margin:auto 0 0;padding-top:4px;font-size:.78rem;line-height:1.5;color:#8f85b3}
+
+/* =====================================================================
+   Selector de pack (v1.3.90): disparador en Crear/lobby y modal agrupado.
+   ===================================================================== */
+.multi-pack-field{grid-column:1 / -1}
+.multi-pack-trigger{width:100%;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 9px;text-align:left;
+  color:#f4f0ff;background-color:#0a0620;border:1px solid rgba(168,157,230,.28);border-radius:11px;cursor:pointer}
+.multi-pack-trigger:hover:not(:disabled){border-color:rgba(168,157,230,.5);background-color:#0a0620}
+.multi-pack-trigger:focus-visible{outline:2px solid #c7b8ff;outline-offset:3px}
+.multi-pack-trigger-art{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:9px;overflow:hidden;
+  background:rgba(80,70,228,.18);border:1px solid rgba(170,151,240,.25)}
+.multi-pack-trigger-art img{width:100%;height:100%;object-fit:cover;display:block}
+.multi-pack-art-badge{font-size:1.25rem;font-weight:800;color:#cfc2ff}
+.multi-pack-trigger-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.multi-pack-trigger-text strong{font-size:.98rem;font-weight:700;color:#f4f0ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.multi-pack-trigger-text small{font-size:.78rem;color:#a99fcf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.multi-pack-trigger-chevron{flex:none;color:#b6abda;font-size:.85rem}
+.multi-pack-trigger.is-warning small{color:#ffcc82}
+
+.multi-pack-panel{width:min(100%,780px);max-height:92vh;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+#multiPackSearch{width:100%;max-width:none;height:44px;padding:0 14px;font-size:.95rem;color:#f4f0ff;
+  background-color:#0a0620;border:1px solid rgba(168,157,230,.28);border-radius:11px}
+#multiPackSearch:focus-visible{outline:2px solid #c7b8ff;outline-offset:2px}
+#multiPackEmpty{margin:0;color:#a99fcf;font-size:.9rem}
+#multiPackResults{display:grid;gap:18px;overflow:auto;padding-right:4px;min-height:0}
+.multi-pack-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(170,151,240,.18);padding-top:12px}
+.multi-pack-summary{margin:0;color:#b9abec;font-size:.82rem}
+.multi-pack-footer-actions{display:flex;gap:8px}
+#multiPackConfirm:disabled{opacity:.45;cursor:default}
+.pack-group h3{margin:0 0 10px;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#b9abec}
+.pack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.pack-genre{border:1px solid rgba(170,151,240,.16);border-radius:12px;padding:10px 12px;background:rgba(9,5,30,.4)}
+.pack-genre+.pack-genre{margin-top:10px}
+.pack-genre summary{cursor:pointer;font-size:.86rem;font-weight:700;color:#e5dcff}
+.pack-genre[open] summary{margin-bottom:10px}
+.pack-card{display:flex;align-items:center;gap:10px;padding:9px;border-radius:11px;text-align:left;color:#f1eaff;
+  border:1px solid rgba(170,151,240,.2);background:linear-gradient(180deg,rgba(24,17,60,.85),rgba(12,8,34,.85));cursor:pointer}
+.pack-card:hover:not(:disabled){border-color:#9382ff;background:linear-gradient(180deg,rgba(35,26,84,.9),rgba(16,11,44,.9))}
+.pack-card:focus-visible{outline:2px solid #c7b8ff;outline-offset:2px}
+.pack-card[aria-pressed="true"]{border-color:#b0a0ff;background:#242043}
+.pack-card:disabled{opacity:.45;cursor:default}
+.pack-card-art{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:8px;overflow:hidden;
+  background:rgba(80,70,228,.18);border:1px solid rgba(170,151,240,.22)}
+.pack-card-art img{width:100%;height:100%;object-fit:cover;display:block}
+.pack-card-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.pack-card-text strong{font-size:.9rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pack-card-text small{font-size:.74rem;color:#a99fcf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pack-card-state{flex:none;font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d8ccff}
+.pack-card-chip{gap:8px;padding:8px 10px}
+.pack-card-chip .pack-card-art{width:26px;height:26px;border-radius:7px}
+.pack-card-chip .multi-pack-art-badge{font-size:.85rem}
+.pack-card-chip .pack-card-text strong{font-size:.82rem}
+@media(max-width:620px){
+  .pack-grid{grid-template-columns:1fr}
+  .multi-pack-panel{padding:16px;max-height:96vh}
+  .multi-pack-trigger-art{width:42px;height:42px}
+  .multi-pack-footer{align-items:stretch}
+  .multi-pack-footer-actions{width:100%}
+  .multi-pack-footer-actions button{flex:1 1 auto}
+}

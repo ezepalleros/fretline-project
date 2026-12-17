@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script src="js/scroll-restore.js?v=1.3.70-security-headers"></script>
+<script src="js/theme.js?v=1.0.0-theme-toggle"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#100820">
+<title data-i18n="page.title">FRETLINE — local + Chorus Encore rhythm demo</title>
+<link rel="stylesheet" href="css/base.css?v=1.3.109-footer-layout">
+<link rel="stylesheet" href="css/gameplay.css?v=1.3.123-multiplayer-firefox">
+<link rel="stylesheet" href="css/dialogs.css?v=1.3.35">
+<link rel="stylesheet" href="css/theme-reflect-notes.css?v=1.3.123-multiplayer-firefox">
+<link rel="stylesheet" href="css/leaderboard.css?v=1.3.46-account-publish">
+<link rel="stylesheet" href="css/sfx.css?v=1.3.71-credits-visual">
+<link rel="stylesheet" href="css/multiplayer.css?v=1.3.93-multipack">
+<link rel="stylesheet" href="css/multi-score-progress.css?v=1.3.123-multiplayer-firefox">
+<link rel="stylesheet" href="css/accounts.css?v=1.3.71-google-icon">
+<link rel="stylesheet" href="css/feedback.css?v=1.3.92-favorites">
+<link rel="stylesheet" href="css/visual-refresh.css?v=1.3.118-rajdhani-bbox">
+<link rel="stylesheet" href="css/theme-light.css?v=1.3.96-game-carousel">
+<link rel="stylesheet" href="css/sync-calibration.css?v=1.3.98-sync-calibration">
+</head>
+<body>
+<div class="app">
+<div class="header-shell">
+  <header class="topbar">
+    <div class="brand-lockup">
+      <button type="button" id="brandHome" class="brand brand-home" aria-label="FRETLINE — Go to home" title="Go to home" data-i18n-attr="aria-label:brand.aria;title:brand.title"><img class="brand-logo" src="assets/icons/icon-64.png" srcset="assets/icons/icon-128.png 2x" width="30" height="30" alt="" decoding="async">FRET<b>LINE</b></button>
+      <button type="button" id="versionLink" class="version-link" title="View change history" data-i18n-attr="title:version.title" data-i18n="header.version">Version</button>
+    </div>
+    <button type="button" id="navToggle" class="small ghost nav-toggle" aria-controls="mainNav" aria-expanded="false" aria-label="Open main menu" data-i18n-attr="aria-label:nav.menuOpen">☰ <span data-i18n="nav.menu">Menu</span></button>
+    <nav id="mainNav" class="main-nav" aria-label="Main navigation" data-i18n-attr="aria-label:nav.aria">
+      <button type="button" id="navHome" class="nav-item" aria-current="page" data-i18n="nav.home">Home</button>
+      <button type="button" id="navSetlist" class="nav-item" data-i18n="nav.setlist">Setlist</button>
+      <button type="button" id="navMultiplayer" class="nav-item" data-i18n="nav.multiplayer">Multiplayer</button>
+      <button type="button" id="navProfile" class="nav-item" data-i18n="nav.profile">Profile</button>
+    </nav>
+    <button type="button" id="accountOpen" hidden data-i18n="header.accountOpen">♙ Log in / Sign up</button>
+  </header>
+  <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Light mode" title="Switch between light and dark theme" data-i18n-attr="aria-label:theme.toggle;title:theme.toggleTitle"><span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-icon theme-toggle-sun">☀</span><span class="theme-toggle-icon theme-toggle-moon">☾</span><span class="theme-toggle-thumb"></span></span></button>
+  <button type="button" class="small ghost settings-gear" id="settingsBtn" aria-label="Settings" title="Settings" data-i18n-attr="aria-label:settings.label;title:settings.label">⚙</button>
+</div>
+<main>
+<section class="screen" id="start">
+  <div class="hero home-hero">
+    <div class="hero-text">
+      <h1><span data-i18n="home.heroLine1">CHASE</span><br><span data-i18n="home.heroLine2">THE </span><em data-i18n="home.heroBeat">BEAT.</em></h1>
+    </div>
+    <section class="home-news" aria-labelledby="homeNewsHeading">
+      <div class="home-news-top">
+        <div><div class="eyebrow" data-i18n="news.eyebrow">FRETLINE / NEWS</div><h2 id="homeNewsHeading" data-i18n="news.heading">Latest updates</h2></div>
+        <span class="home-news-tag" data-i18n="home.tag">RELEASES</span>
+      </div>
+      <div id="homeNewsStatus" class="home-news-empty" role="status" aria-live="polite" data-i18n="news.status">Changelog not connected yet.</div>
+      <div id="homeNewsEntries" class="home-news-entries" aria-label="Latest Fretline releases" data-i18n-attr="aria-label:news.entriesAria"></div>
+    </section>
+  </div>
+   <div id="homeChorusSlot"><section class="search-panel home-chorus-main" id="chorusPanel" aria-labelledby="chorusHeading">
+     <div class="search-header"><div><h2 id="chorusHeading" data-i18n="search.heading">Search Chorus Encore</h2></div></div>
+     <form id="chorusForm" class="search-form"><input id="chorusQuery" type="search" maxlength="120" placeholder="Song, artist or charter — press Enter" aria-label="Search Chorus Encore" data-i18n-attr="placeholder:search.placeholder;aria-label:search.aria" autocomplete="off"><span class="badge" style="align-self:center" data-i18n="search.enter">PRESS ENTER ↵</span></form>
+      <div class="local-secondary" id="dropZone" title="Formats: .chart or .mid + audio .wav, .ogg, .opus or .mp3; song.ini optional. Extract ZIP files first." data-i18n-attr="title:search.localTitle">
+        <span data-i18n="search.localLead">Or load a local song</span>
+        <button type="button" class="small ghost" id="chooseFiles" data-i18n="search.files">Files</button>
+        <button type="button" class="small ghost" id="chooseFolder" data-i18n="search.folder">Folder</button>
+        <input class="file-input" id="filePicker" type="file" multiple accept=".chart,.mid,.ini,.ogg,.opus,.mp3,.wav">
+        <input class="file-input" id="folderPicker" type="file" multiple webkitdirectory directory>
+      </div>
+      <div class="chorus-advanced-bar" id="chorusAdvancedBar">
+        <button type="button" class="small ghost chorus-advanced-toggle" id="chorusAdvancedToggle" aria-expanded="false" aria-controls="chorusAdvancedPanel"><span class="chorus-advanced-icon" aria-hidden="true">?</span><span data-i18n="search.advanced">Advanced search</span><span class="chorus-advanced-caret" aria-hidden="true">?</span></button>
+      </div>
+      <div class="chorus-advanced-panel" id="chorusAdvancedPanel" hidden>
+        <div class="chorus-advanced-head"><span class="eyebrow" data-i18n="search.filterHeading">Chorus Encore filters</span></div>
+        <div class="chorus-advanced-grid">
+          <label class="chorus-adv-field" for="chorusAdvName"><span class="chorus-adv-label" data-i18n="search.filterName">Name</span><input id="chorusAdvName" type="text" maxlength="90" autocomplete="off" placeholder="Song title" data-i18n-attr="placeholder:search.filterNamePlaceholder"></label>
+          <label class="chorus-adv-field" for="chorusAdvArtist"><span class="chorus-adv-label" data-i18n="search.filterArtist">Artist</span><input id="chorusAdvArtist" type="text" maxlength="90" autocomplete="off" placeholder="Band or performer" data-i18n-attr="placeholder:search.filterArtistPlaceholder"></label>
+          <label class="chorus-adv-field" for="chorusAdvAlbum"><span class="chorus-adv-label" data-i18n="search.filterAlbum">Album</span><input id="chorusAdvAlbum" type="text" maxlength="90" autocomplete="off" placeholder="Record" data-i18n-attr="placeholder:search.filterAlbumPlaceholder"></label>
+          <label class="chorus-adv-field" for="chorusAdvGenre"><span class="chorus-adv-label" data-i18n="search.filterGenre">Genre</span><input id="chorusAdvGenre" type="text" maxlength="70" autocomplete="off" placeholder="Music genre" data-i18n-attr="placeholder:search.filterGenrePlaceholder"></label>
+          <label class="chorus-adv-field" for="chorusAdvYear"><span class="chorus-adv-label" data-i18n="search.filterYear">Year</span><input id="chorusAdvYear" type="text" maxlength="16" autocomplete="off" placeholder="Year" data-i18n-attr="placeholder:search.filterYear"></label>
+          <label class="chorus-adv-field" for="chorusAdvCharter"><span class="chorus-adv-label" data-i18n="search.filterCharter">Charter</span><input id="chorusAdvCharter" type="text" maxlength="90" autocomplete="off" placeholder="Chart author" data-i18n-attr="placeholder:search.filterCharterPlaceholder"></label>
+        </div>
+        <div class="chorus-advanced-actions">
+          <button type="button" class="small ghost" id="chorusAdvancedClear" data-i18n="search.clearFilters">Clear filters</button>
+          <button type="button" class="small primary" id="chorusAdvancedApply" data-i18n="search.applyFilters">Apply filters</button>
+        </div>
+      </div>
+      <div class="setlist-chorus-advanced" id="setlistChorusAdvanced" hidden>
+        <div class="setlist-chorus-advanced-bar" id="setlistChorusAdvancedBar">
+          <button type="button" class="small ghost setlist-chorus-advanced-toggle" id="setlistChorusAdvancedToggle" aria-expanded="false" aria-controls="setlistChorusAdvancedPanel"><span class="setlist-chorus-advanced-icon" aria-hidden="true">⚙</span><span data-i18n="setlist.chorusAdvanced">Advanced search</span><span class="setlist-chorus-advanced-caret" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="setlist-chorus-advanced-panel" id="setlistChorusAdvancedPanel" hidden>
+          <div class="setlist-chorus-advanced-head"><span class="eyebrow" data-i18n="setlist.chorusAdvancedHeading">Chorus Encore filters</span></div>
+          <div class="setlist-chorus-advanced-grid">
+            <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvName" data-i18n="search.filterName">Name</label><input id="setlistChorusAdvName" type="text" maxlength="90" autocomplete="off" placeholder="Song title" data-i18n-attr="placeholder:search.filterNamePlaceholder"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvNameExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvNameExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
+            <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvArtist" data-i18n="search.filterArtist">Artist</label><input id="setlistChorusAdvArtist" type="text" maxlength="90" autocomplete="off" placeholder="Band or performer" data-i18n-attr="placeholder:search.filterArtistPlaceholder"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvArtistExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvArtistExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
+            <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvAlbum" data-i18n="search.filterAlbum">Album</label><input id="setlistChorusAdvAlbum" type="text" maxlength="90" autocomplete="off" placeholder="Record" data-i18n-attr="placeholder:search.filterAlbumPlaceholder"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvAlbumExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvAlbumExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
+            <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvGenre" data-i18n="search.filterGenre">Genre</label><input id="setlistChorusAdvGenre" type="text" maxlength="70" autocomplete="off" placeholder="Music genre" data-i18n-attr="placeholder:search.filterGenrePlaceholder"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvGenreExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvGenreExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
+            <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvYear" data-i18n="search.filterYear">Year</label><input id="setlistChorusAdvYear" type="text" maxlength="16" autocomplete="off" placeholder="Year" data-i18n-attr="placeholder:search.filterYear"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvYearExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvYearExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
+            <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvCharter" data-i18n="search.filterCharter">Charter</label><input id="setlistChorusAdvCharter" type="text" maxlength="90" autocomplete="off" placeholder="Chart author" data-i18n-attr="placeholder:search.filterCharterPlaceholder"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvCharterExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvCharterExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
+          </div>
+          <div class="setlist-chorus-advanced-actions">
+            <button type="button" class="small ghost" id="setlistChorusAdvancedClear" data-i18n="search.clearFilters">Clear filters</button>
+            <button type="button" class="small primary" id="setlistChorusAdvancedApply" data-i18n="search.applyFilters">Apply filters</button>
+          </div>
+        </div>
+      </div>
+<div id="localReadySlot" class="local-ready-slot"></div>
+     <div class="search-count" id="chorusCount" role="status" aria-live="polite" data-i18n="search.count">You haven't searched Chorus Encore yet.</div>
+     <div class="search-error" id="chorusError" role="alert" aria-live="polite"></div>
+     <div class="search-results" id="chorusResults" aria-label="Chorus Encore search results" data-i18n-attr="aria-label:search.resultsAria"></div>
+     <div class="search-footer"><button class="small" id="chorusMore" hidden data-i18n="search.more">Load more results</button></div>
+
+
+   </section></div>
+
+  <section class="home-featured" aria-labelledby="featuredHeading">
+    <div class="featured-heading"><div><div class="eyebrow" data-i18n="featured.eyebrow">CHORUS ENCORE</div><h2 id="featuredHeading" data-i18n="featured.heading">Latest charts</h2></div>
+      <button type="button" class="small ghost featured-refresh" id="featuredRefresh" data-i18n="featured.refresh">↻ Refresh</button>
+    </div>
+    <div id="featuredStatus" class="featured-status" role="status" aria-live="polite" data-i18n="featured.status">Fetching the latest charts…</div>
+    <div id="featuredCards" class="featured-grid" aria-label="Latest Chorus Encore charts" data-i18n-attr="aria-label:featured.cardsAria"></div>
+  </section>
+  <div id="readyDetachedSlot" hidden>
+  <div class="song-card" id="songCard" hidden><div><strong id="loadedTitle"></strong><div class="sub" id="loadedInfo"></div><div class="difficulty-mode" id="difficultyRow"><div class="eyebrow" data-i18n="song.guitarDifficulty">Guitar difficulty</div><div class="difficulty-grid" id="difficultyChoices" role="group" aria-label="Choose guitar difficulty" data-i18n-attr="aria-label:song.difficultyAria"></div><span class="tiny" id="difficultyCount" aria-live="polite"></span></div><div class="audio-mode" id="audioModeRow" hidden><label for="audioMode" data-i18n="song.audioSource">Audio source</label><select id="audioMode"><option value="full" data-i18n="song.audioFull">Full band: backing + instrument stems</option><option value="song" data-i18n="song.audioSong">song.* only (backing track)</option></select></div></div><div class="song-actions"><button class="primary" id="playBtn" data-i18n="song.play">PLAY →</button><button type="button" class="small ghost" id="readyLeaderboardToggle" aria-controls="readyLeaderboard" aria-expanded="false" data-i18n="song.viewLeaderboard">View leaderboard</button></div></div>
+  <section class="leaderboard-card" id="readyLeaderboard" hidden aria-label="Leaderboard for this song" data-i18n-attr="aria-label:leaderboard.songAria">
+    <div class="leaderboard-head"><div><div class="eyebrow" data-i18n="leaderboard.eyebrow">LEADERBOARD</div><h2 data-i18n="leaderboard.bestScores">Top scores</h2><p data-i18n="leaderboard.intro">Guitar · ranking by difficulty · gold names mark an FC (100%).</p></div><button class="small ghost" type="button" id="leaderboardRefresh" data-i18n="leaderboard.refresh">↻ Refresh</button></div>
+    <div class="leaderboard-tabs" id="readyLeaderboardDifficulties" role="group" aria-label="Leaderboard difficulty" data-i18n-attr="aria-label:leaderboard.difficultyAria"></div>
+    <div class="leaderboard-rows" id="readyLeaderboardRows" role="status" aria-live="polite"></div>
+  </section>
+  </div>
+  <section class="multi-entry" aria-label="FRETLINE multiplayer" data-i18n-attr="aria-label:multi.entryAria">
+  <div class="eyebrow" data-i18n="multi.eyebrow">ONLINE · PRIVATE AND PUBLIC ROOMS</div>
+  <h2 data-i18n="multi.heading">FRETLINE MULTIPLAYER</h2>
+  <p data-i18n="multi.desc">Compete live with friends or in public rooms (up to 6 players).</p>
+  <div class="multi-actions"><button type="button" class="primary" id="multiOpen" data-i18n="multi.open">Go to Multiplayer</button></div>
+</section>
+   <div class="notice" id="loadStatus" role="alert" aria-live="assertive" hidden></div>
+</section>
+<section class="screen setlist-page" id="setlist" hidden aria-labelledby="setlistHeading">
+  <div class="setlist-heading"><div><div class="eyebrow" data-i18n="setlist.eyebrow">FRETLINE / CATALOG</div><h1 id="setlistHeading" data-i18n="setlist.heading">SETLIST.</h1><p data-i18n="setlist.intro">Browse games, bands and genres. Game titles are a historical repertoire; only charts confirmed on Chorus can be loaded.</p></div><button type="button" class="small ghost" id="setlistBack" data-i18n="setlist.back">Back to home</button></div>
+  <div id="setlistChorusSlot" aria-label="Shared Chorus Encore search" data-i18n-attr="aria-label:setlist.chorusAria"></div>
+  <section class="setlist-browser" aria-label="Browse songs" data-i18n-attr="aria-label:setlist.browserAria">
+    <nav class="setlist-tabs" aria-label="Setlist categories" data-i18n-attr="aria-label:setlist.tabsAria">
+      <button type="button" class="setlist-tab" id="setlistGames" aria-pressed="true" data-i18n="setlist.tabGames">Games</button>
+      <button type="button" class="setlist-tab" id="setlistBands" aria-pressed="false" data-i18n="setlist.tabBands">Bands</button>
+      <button type="button" class="setlist-tab" id="setlistGenres" aria-pressed="false" data-i18n="setlist.tabGenres">Genres</button>
+      <button type="button" class="setlist-tab" id="setlistMyLists" aria-pressed="false" data-i18n="setlist.tabMyLists">My lists</button>
+    </nav>
+    <div id="setlistGameChips" class="setlist-chips setlist-game-chips" aria-label="Game catalog" data-i18n-attr="aria-label:setlist.gamesAria">
+    </div>
+    <div id="setlistGameShowcase" class="setlist-game-showcase" hidden aria-label="Selected game" data-i18n-attr="aria-label:setlist.games.showcaseAria"></div>
+    <div id="setlistOtParts" class="setlist-chips setlist-gh3-chips" aria-label="Guitar Hero On Tour releases" data-i18n-attr="aria-label:setlist.otPartsAria" hidden></div>
+    <div id="setlistOtSelectors" class="setlist-ot-selectors" hidden>
+      <label for="setlistOtRegion"><span data-i18n="setlist.otRegion">Regional edition</span><select id="setlistOtRegion" aria-label="Select On Tour regional edition" data-i18n-attr="aria-label:setlist.otRegionAria"></select></label>
+      <label for="setlistOtTier"><span data-i18n="setlist.otTier">Level or stage</span><select id="setlistOtTier" aria-label="Select On Tour level or stage" data-i18n-attr="aria-label:setlist.otTierAria"></select></label>
+    </div>
+    <div id="setlistGhotdParts" class="setlist-chips setlist-gh3-chips" aria-label="Guitar Hero On Tour: Decades sections" data-i18n-attr="aria-label:setlist.ghotdPartsAria" hidden></div>
+    <div id="setlistGhotdSelector" class="setlist-wt-selector" hidden><label for="setlistGhotdTier"><span data-i18n="setlist.ghotdTier">Level or pack</span></label><select id="setlistGhotdTier" aria-label="Choose Guitar Hero On Tour: Decades level or pack" data-i18n-attr="aria-label:setlist.ghotdTierAria"></select></div>
+    <div id="setlistGhotmhParts" class="setlist-chips setlist-gh3-chips" aria-label="Guitar Hero On Tour: Modern Hits sections" data-i18n-attr="aria-label:setlist.ghotmhPartsAria" hidden></div>
+    <div id="setlistGhotmhSelector" class="setlist-wt-selector" hidden><label for="setlistGhotmhTier"><span data-i18n="setlist.ghotmhTier">Level or pack</span></label><select id="setlistGhotmhTier" aria-label="Choose Guitar Hero On Tour: Modern Hits level or pack" data-i18n-attr="aria-label:setlist.ghotmhTierAria"></select></div>
+    <div id="setlistRbParts" class="setlist-chips setlist-gh3-chips" aria-label="Rock Band sections" data-i18n-attr="aria-label:setlist.rbPartsAria" hidden></div>
+    <div id="setlistRbSelector" class="setlist-wt-selector" hidden><label for="setlistRbTier"><span data-i18n="setlist.rbTier">Level or pack</span></label><select id="setlistRbTier" aria-label="Choose Rock Band level or pack" data-i18n-attr="aria-label:setlist.rbTierAria"></select></div>
+    <div id="setlistRb2Parts" class="setlist-chips setlist-gh3-chips" aria-label="Rock Band 2 sections" data-i18n-attr="aria-label:setlist.rb2PartsAria" hidden></div>
+    <div id="setlistRb2Selector" class="setlist-wt-selector" hidden><label for="setlistRb2Tier"><span data-i18n="setlist.rb2Tier">Level or pack</span></label><select id="setlistRb2Tier" aria-label="Choose Rock Band 2 level or pack" data-i18n-attr="aria-label:setlist.rb2TierAria"></select></div>
+    <div id="setlistRb3Parts" class="setlist-chips setlist-gh3-chips" aria-label="Rock Band 3 sections" data-i18n-attr="aria-label:setlist.rb3PartsAria" hidden></div>
+    <div id="setlistRb3Selector" class="setlist-wt-selector" hidden><label for="setlistRb3Tier"><span data-i18n="setlist.rb3Tier">Level or pack</span></label><select id="setlistRb3Tier" aria-label="Choose Rock Band 3 level or pack" data-i18n-attr="aria-label:setlist.rb3TierAria"></select></div>
+    <div id="setlistRb4Parts" class="setlist-chips setlist-gh3-chips" aria-label="Rock Band 4 sections" data-i18n-attr="aria-label:setlist.rb4PartsAria" hidden></div>
+    <div id="setlistRb4Selector" class="setlist-wt-selector" hidden><label for="setlistRb4Tier"><span data-i18n="setlist.rb4Tier">Level or pack</span></label><select id="setlistRb4Tier" aria-label="Choose Rock Band 4 level or pack" data-i18n-attr="aria-label:setlist.rb4TierAria"></select></div>
+    <div id="setlistGhLiveParts" class="setlist-chips setlist-gh3-chips" aria-label="Guitar Hero Live and GHTV sections" data-i18n-attr="aria-label:setlist.ghLivePartsAria" hidden></div>
+    <div id="setlistGhLiveSelector" class="setlist-wt-selector" hidden><label for="setlistGhLiveGroup"><span data-i18n="setlist.ghLiveGroup">Stage or program</span></label><select id="setlistGhLiveGroup" aria-label="Choose GHTV disc stage or program" data-i18n-attr="aria-label:setlist.ghLiveGroupAria"></select></div>
+    <div id="setlistBandHeroParts" class="setlist-chips setlist-gh3-chips" aria-label="Band Hero sections" data-i18n-attr="aria-label:setlist.bandHeroPartsAria" hidden></div>
+    <div id="setlistBandHeroSelector" class="setlist-wt-selector" hidden><label for="setlistBandHeroVenue"><span data-i18n="setlist.bandHeroVenue">Band Hero stage</span></label><select id="setlistBandHeroVenue" aria-label="Choose Band Hero stage" data-i18n-attr="aria-label:setlist.bandHeroVenueAria"></select></div>
+    <div id="setlistWorParts" class="setlist-chips setlist-gh3-chips" aria-label="Warriors of Rock disc and DLC" data-i18n-attr="aria-label:setlist.worPartsAria" hidden></div>
+    <div id="setlistWorSelector" class="setlist-wt-selector" hidden><label for="setlistWorGroup"><span data-i18n="setlist.worGroup">Chapter or pack</span></label><select id="setlistWorGroup" aria-label="Choose Quest chapter or Warriors of Rock pack" data-i18n-attr="aria-label:setlist.worGroupAria"></select></div>
+    <div id="setlistGh5Parts" class="setlist-chips setlist-gh3-chips" aria-label="Guitar Hero 5 disc and DLC" data-i18n-attr="aria-label:setlist.gh5PartsAria" hidden></div>
+    <div id="setlistGh5Selector" class="setlist-wt-selector" hidden><label for="setlistGh5Group"><span data-i18n="setlist.gh5Group">Stage or pack</span></label><select id="setlistGh5Group" aria-label="Choose Guitar Hero 5 stage or pack" data-i18n-attr="aria-label:setlist.gh5GroupAria"></select></div>
+    <div id="setlistWtChips" class="setlist-chips setlist-gh3-chips" aria-label="World Tour career and downloadable content" data-i18n-attr="aria-label:setlist.wtChipsAria" hidden></div>
+    <div id="setlistWtVenueWrap" class="setlist-wt-selector" hidden><label for="setlistWtVenue"><span data-i18n="setlist.wtVenue">Stage or pack</span></label><select id="setlistWtVenue" aria-label="Choose World Tour stage or pack" data-i18n-attr="aria-label:setlist.wtVenueAria"></select></div>
+    <div id="setlistGh80Chips" class="setlist-chips setlist-gh3-chips" aria-label="Guitar Hero Encore: Rocks the 80s sections" data-i18n-attr="aria-label:setlist.gh80PartsAria" hidden></div>
+    <div id="setlistGh80Selector" class="setlist-wt-selector" hidden><label for="setlistGh80Venue"><span data-i18n="setlist.gh80Venue">Level or stage</span></label><select id="setlistGh80Venue" aria-label="Choose Guitar Hero Encore: Rocks the 80s level" data-i18n-attr="aria-label:setlist.gh80VenueAria"></select></div>
+    <div id="setlistGh1Chips" class="setlist-chips setlist-gh3-chips" aria-label="Guitar Hero I sections" data-i18n-attr="aria-label:setlist.gh1PartsAria" hidden></div>
+    <div id="setlistGh1Selector" class="setlist-wt-selector" hidden><label for="setlistGh1Venue"><span data-i18n="setlist.gh1Venue">Level or pack</span></label><select id="setlistGh1Venue" aria-label="Choose Guitar Hero I level or pack" data-i18n-attr="aria-label:setlist.gh1VenueAria"></select></div>
+    <div id="setlistGh2Chips" class="setlist-chips setlist-gh3-chips" aria-label="Guitar Hero II sections" data-i18n-attr="aria-label:setlist.gh2PartsAria" hidden></div>
+    <div id="setlistGh2Selector" class="setlist-wt-selector" hidden><label for="setlistGh2Venue"><span data-i18n="setlist.gh2Venue">Level or pack</span></label><select id="setlistGh2Venue" aria-label="Choose Guitar Hero II level or pack" data-i18n-attr="aria-label:setlist.gh2VenueAria"></select></div>
+    <div id="setlistGh3Chips" class="setlist-chips setlist-gh3-chips" aria-label="Guitar Hero III sections" data-i18n-attr="aria-label:setlist.gh3PartsAria" hidden></div>
+    <div id="setlistGh3Selector" class="setlist-wt-selector" hidden><label for="setlistGh3Venue"><span data-i18n="setlist.gh3Venue">Level or pack</span></label><select id="setlistGh3Venue" aria-label="Choose Guitar Hero III level or pack" data-i18n-attr="aria-label:setlist.gh3VenueAria"></select></div>
+    <div class="setlist-library-tools" id="setlistLibraryTools">
+      <label class="setlist-filter-label" for="setlistFilterText"><span data-i18n="setlist.filterLabel">Filter repertoire</span> <input id="setlistFilterText" type="search" autocomplete="off" placeholder="Song or band…" data-i18n-attr="placeholder:setlist.filterPlaceholder"></label>
+      <label class="setlist-filter-check"><input id="setlistOnlyResolved" type="checkbox"> <span data-i18n="setlist.onlyResolved">Confirmed charts only</span></label>
+    </div>
+    <div id="setlistBandDirectory" class="setlist-band-directory" aria-label="Band directory" data-i18n-attr="aria-label:setlist.bands.directoryAria" hidden>
+      <div class="setlist-band-toolbar">
+        <div id="setlistBandIndex" class="setlist-band-index" role="group" aria-label="Alphabetical index" data-i18n-attr="aria-label:setlist.bands.indexAria"></div>
+        <label class="setlist-band-sort" for="setlistBandSort"><span data-i18n="setlist.bands.sortLabel">Sort</span><select id="setlistBandSort"><option value="songs" data-i18n="setlist.bands.sortSongs">Most songs</option><option value="az" data-i18n="setlist.bands.sortAz">A–Z</option></select></label>
+      </div>
+      <div id="setlistBandChips" class="setlist-band-grid" aria-label="Repertoire bands" data-i18n-attr="aria-label:setlist.bandChipsAria" hidden></div>
+    </div>
+    <div id="setlistBandProfile" class="setlist-band-profile" aria-label="Band profile" data-i18n-attr="aria-label:setlist.bands.profileAria" hidden>
+      <button type="button" class="setlist-band-back" id="setlistBandBack"><span class="setlist-band-back-arrow" aria-hidden="true">←</span><span data-i18n="setlist.all.bands">All bands</span></button>
+      <div id="setlistBandProfileHero" class="setlist-band-profile-hero"></div>
+      <div id="setlistBandProfileStats" class="setlist-band-profile-stats"></div>
+      <div id="setlistBandAlbumChips" class="setlist-band-albums" aria-label="Albums by the selected band" data-i18n-attr="aria-label:setlist.bandAlbumChipsAria" hidden></div>
+    </div>
+    <div id="setlistGenrePanel" class="setlist-genre-panel" hidden>
+      <div id="setlistGenreChips" class="setlist-genre-grid" role="group" aria-label="Genres" data-i18n-attr="aria-label:setlist.genreChipsAria"></div>
+      <div id="setlistGenreSubbar" class="setlist-genre-subbar">
+        <span class="setlist-genre-sublabel"><span class="setlist-genre-sublabel-dot" aria-hidden="true"></span><span data-i18n="setlist.subgenreChipsAria">Subgenres</span></span>
+        <div id="setlistSubgenreChips" class="setlist-chips setlist-subgenre-chips" role="group" aria-label="Subgenres" data-i18n-attr="aria-label:setlist.subgenreChipsAria"></div>
+        <button type="button" class="small ghost setlist-genre-reroll" id="setlistGenreReroll" aria-label="Reroll" data-i18n-attr="aria-label:setlist.genreReroll">
+          <svg class="setlist-reroll-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h3.4l9.2 10H20"/><path d="M4 17h3.4l9.2-10H20"/><path d="M17.2 4.2 20.4 7l-3.2 2.8"/><path d="M17.2 14.2 20.4 17l-3.2 2.8"/></svg>
+          <span data-i18n="setlist.genreReroll">Reroll</span>
+        </button>
+      </div>
+    </div>
+    <div id="setlistListChips" class="setlist-chips setlist-list-picker" aria-label="Saved lists" data-i18n-attr="aria-label:setlist.listChipsAria" hidden></div>
+    <div id="setlistListTools" class="setlist-library-tools setlist-list-tools" hidden>
+      <p class="tiny setlist-list-help"><span data-i18n="setlist.listHelpFavorites">Favorites is always available. Use the list icon on any song to add it to Favorites or another list.</span> <span id="setlistListHelpGuest" data-i18n="setlist.listHelpGuest" hidden>Log in to create more lists.</span></p>
+      <label class="setlist-filter-label" for="setlistListFilter"><span data-i18n="setlist.listFilterLabel">Filter this list</span> <input id="setlistListFilter" type="search" autocomplete="off" placeholder="Song or band…" data-i18n-attr="placeholder:setlist.filterPlaceholder"></label>
+    </div>
+    <div id="setlistStatus" class="setlist-status" role="status" aria-live="polite" hidden></div>
+    <div id="setlistCards" class="setlist-cards" aria-label="Setlist songs" data-i18n-attr="aria-label:setlist.cardsAria"></div>
+    <div class="setlist-footer"><button type="button" class="small ghost" id="setlistMore" hidden data-i18n="setlist.more">Show more songs</button></div>
+  </section>
+</section>
+<section class="screen nav-placeholder" id="changelog" hidden aria-labelledby="changelogHeading">
+  <div class="eyebrow" data-i18n="changelog.eyebrow">FRETLINE / VERSIONS</div>
+  <h1 id="changelogHeading" data-i18n="changelog.heading">CHANGES.</h1>
+  <p data-i18n="changelog.intro">Release history from official GitHub Releases.</p>
+  <div id="changelogStatus" class="changelog-state" role="status" aria-live="polite" data-i18n="news.status">Changelog not connected yet.</div>
+  <p id="changelogCurrentNote" class="changelog-current-note" role="status"></p>
+  <div id="changelogEntries" class="changelog-entries" aria-label="Releases and version notes" data-i18n-attr="aria-label:changelog.entriesAria"></div>
+  <div class="changelog-actions"><a id="changelogRepository" href="https://github.com/" target="_blank" rel="noopener noreferrer" hidden data-i18n="changelog.repository">View all releases on GitHub</a><button type="button" class="small ghost" id="changelogBack" data-i18n="setlist.back">Back to home</button></div>
+</section>
+<section class="screen" id="game" hidden><div class="game-layout"><div class="play-column"><div class="stage" id="stage">
+<span id="judgement"></span>
+<div id="multiScoreProgress" class="multi-score-progress" aria-label="Online score progress" data-i18n-attr="aria-label:game.scoreProgressAria" hidden>
+  <div class="multi-score-rail" id="multiScoreRail" aria-hidden="true"></div>
+  <div class="multi-score-players" id="multiScorePlayers" aria-live="off"></div>
+</div><canvas id="gameBoardBackdrop" aria-hidden="true"></canvas><canvas id="gameCanvas" aria-label="Falling note highway" data-i18n-attr="aria-label:game.canvasAria"></canvas><div id="battleAmpStatic" class="battle-amp-static" hidden aria-hidden="true"></div><div id="battleBrokenMark" class="battle-crack" hidden aria-hidden="true"></div><div id="battleDoubleIndicator" class="battle-double-indicator" hidden aria-live="off"></div><div id="battleEffectIcon" class="battle-effect-icon" hidden aria-live="off"></div><div id="battleIncoming" class="battle-incoming" hidden aria-live="polite"></div><div class="stage-multiplier" aria-hidden="true"><span id="stageMultiplier">×1</span></div><div class="stage-score" aria-hidden="true"><div class="stage-score-label" data-i18n="game.score">Score</div><div class="stage-score-value" id="stageScore">0</div><div class="stage-streak"><span class="stage-streak-item"><small data-i18n="game.streak">Streak</small><b id="stageStreak">0</b></span><span class="stage-streak-item"><small data-i18n="game.best">Best</small><b id="stageBestStreak">0</b></span></div></div><div class="stage-gauges" aria-hidden="true"><div class="side-gauge left meter-wrap" id="meterWrap"><div class="gauge-title" data-i18n="game.rock">Rock</div><div class="gauge-shell"><div class="gauge-track rock-track"><div id="meterFill" class="gauge-fill rock-fill"></div></div></div><div class="gauge-value" id="meterText">50%</div></div><div class="side-gauge right star-widget" id="starWidget"><div class="gauge-title" data-i18n="game.star">Star</div><div class="gauge-shell"><div class="gauge-track star-track-v"><div id="starFill" class="gauge-fill star-fill-v"></div><span class="side-threshold"></span></div></div><div class="gauge-value"><span id="starValue" class="star-value">0%</span></div></div></div><div class="stage-pause" id="pauseLayer" hidden><div class="pause-card"><div class="eyebrow" data-i18n="game.pauseEyebrow">PAUSE MENU</div><h2 data-i18n="game.pauseHeading">PAUSED</h2><p class="tiny" data-i18n="game.pauseIntro">Switch difficulty without leaving the run, or customize your keys.</p>
+<div class="difficulty-mode"><div class="eyebrow" data-i18n="pause.guitarDifficulty">Guitar difficulty</div><div class="difficulty-grid" id="pauseDifficultyChoices" role="group" aria-label="Difficulty during pause" data-i18n-attr="aria-label:pause.difficultyAria"></div><span class="tiny" id="pauseDifficultyHint" data-i18n="pause.hint">Changing it restarts the song and score.</span></div>
+<div class="buttons"><button class="primary" id="resumeBtn" data-i18n="pause.resume">Resume (P)</button><button id="pauseApplyDifficulty" hidden data-i18n="pause.apply">Apply and restart</button><button id="pauseRestart" data-i18n="pause.restart">Restart (R)</button><button class="ghost" id="pauseControls" data-i18n="pause.controls">⌨ Keys</button><button class="ghost" id="pauseBack" data-i18n="pause.back">Choose song</button></div></div></div></div><div class="game-help" id="hudKeymap" aria-label="Controls during the run" data-i18n-attr="aria-label:game.keymapAria"></div></div><aside class="hud"><div class="metadata"><div class="hud-cover" id="hudCoverWrap" hidden><img id="hudCover" alt=""></div><span class="stat-title" data-i18n="game.nowPlaying">Now playing</span><strong id="hudTitle">—</strong><small id="hudArtist"></small><small id="hudDifficulty" data-i18n="game.hudDifficulty">Hard · Hit window ±92 ms</small></div><section id="battleSandboxHud" class="battle-sandbox-hud" hidden aria-label="Battle" data-i18n-attr="aria-label:game.battleHudAria"><strong id="battleSandboxTitle"></strong><small id="battleSandboxHint"></small><div id="battleSandboxSlots" class="battle-sandbox-slots" aria-label="Three stored attacks" data-i18n-attr="aria-label:game.sandboxSlotsAria"></div><small id="battleSandboxStatus"></small><div id="battleSandboxEffects" class="battle-active-effects" aria-live="polite"></div></section><section class="game-leaderboard"><div class="stat-title" data-i18n="game.leaderboard">Leaderboard</div><div id="gameLeaderboardRows" class="leaderboard-rows game-leaderboard-rows" aria-live="polite"></div></section><div class="progress"><div id="songProgress"></div></div>
+<div id="multiGameWidget" class="multi-game-widget" hidden><div class="eyebrow" data-i18n="game.onlineEyebrow">ONLINE RUN</div><p id="multiGameStatus"></p><p class="tiny" id="multiGameRound"></p><div class="multi-live-total"><small data-i18n="game.totalLabel">TOTAL SCORE · 3 ROUNDS</small><strong id="multiGameTotal">0</strong></div><div id="multiBattleWidget" class="multi-battle-widget" hidden><div class="battle-meter-title"><strong id="multiBattleEnemyName" data-i18n="game.rival">Rival</strong><span id="multiBattleEnemyValue">50%</span></div><div class="battle-meter-track"><span id="multiBattleEnemyMeter"></span></div><div class="battle-meter-title"><strong data-i18n="game.you">You</strong><span id="multiBattleMeValue">50%</span></div><div class="battle-meter-track"><span id="multiBattleMeMeter"></span></div></div><button type="button" class="small ghost" id="multiGameExit" data-i18n="multi.leaveRoom">Leave room</button></div>
+</aside></div></section>
+<section class="screen" id="multiplayer" hidden>
+ <div class="multi-shell">
+  <header class="multi-hero">
+   <div class="eyebrow" data-i18n="multi.eyebrowOnline">FRETLINE / ONLINE</div><h1 data-i18n="multi.headingRoom">THE ROOM.</h1>
+   <p class="multi-hero-sub" data-i18n="multi.heroIntro">Play three songs with up to 6 people, voting on the repertoire together.</p>
+  </header>
+  <div class="multi-card multi-entrance" id="multiEntrance">
+   <label class="multi-field multi-name-field"><span><span data-i18n="multi.nickname">Your nickname</span> <span class="multi-optional" data-i18n="multi.optional">(optional)</span></span><input id="multiName" maxlength="22" placeholder="Guest" data-i18n-attr="placeholder:multi.nicknamePlaceholder" autocomplete="nickname"></label>
+   <div class="multi-panels">
+    <section class="multi-panel" aria-labelledby="multiJoinTitle">
+     <div class="multi-panel-head"><span class="multi-step">1</span><div><h3 id="multiJoinTitle" data-i18n="multi.joinTitle">Join a room</h3></div></div>
+     <div class="multi-join-row">
+      <label class="multi-field multi-code-field"><span data-i18n="multi.codeLabel">Room code</span><input id="multiCode" maxlength="7" placeholder="ABCD234" autocapitalize="characters" autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:multi.codePlaceholder"></label>
+      <button type="button" id="multiJoin" class="primary" data-i18n="multi.join">Join</button>
+     </div>
+    </section>
+    <section class="multi-panel" aria-labelledby="multiCreateTitle">
+     <div class="multi-panel-head"><span class="multi-step">2</span><div><h3 id="multiCreateTitle" data-i18n="multi.createTitle">Create a room</h3></div></div>
+     <div class="multi-create-grid">
+      <div class="multi-field multi-pack-field">
+       <span data-i18n="multi.pack">Pack</span>
+       <button type="button" class="multi-pack-trigger" id="multiPackButton" aria-haspopup="dialog" aria-controls="multiPackModal" aria-label="Change pack" data-i18n-attr="aria-label:multi.packPicker.open">
+        <span class="multi-pack-trigger-art" id="multiPackArt" aria-hidden="true"></span>
+        <span class="multi-pack-trigger-text"><strong id="multiPackName">Guitar mix</strong><small id="multiPackMeta">Chorus</small></span>
+        <span class="multi-pack-trigger-chevron" aria-hidden="true">▾</span>
+       </button>
+       <select id="multiPack" hidden><option value="mix" data-i18n="multi.packMix">Guitar mix</option><option value="rock" data-i18n="multi.packRock">Rock & Hard Rock</option><option value="metal" data-i18n="multi.packMetal">Metal Mayhem</option><option value="alternative" data-i18n="multi.packAlternative">Alternative / Indie</option><option value="legacy" data-i18n="multi.packLegacy">Guitar Hero Legacy</option></select>
+       <label class="multi-field" id="multiCustomListBox" hidden><span data-i18n="multi.customList">Custom list</span><select id="multiCustomList" hidden></select></label>
+      </div>
+      <label class="multi-field"><span data-i18n="multi.mode">Mode</span><select id="multiMode"><option value="normal" data-i18n="multi.modeNormal">Normal</option><option value="battle" data-i18n="multi.modeBattle">Battle (2 players)</option></select></label>
+      <label class="multi-field"><span data-i18n="multi.difficulty">Difficulty</span><select id="multiDifficulty"><option value="Easy" data-i18n="difficulty.easy">Easy</option><option value="Medium" data-i18n="difficulty.medium">Medium</option><option value="Hard" selected data-i18n="difficulty.hard">Hard</option><option value="Expert" data-i18n="difficulty.expert">Expert</option></select></label>
+      <label class="multi-field"><span data-i18n="multi.visibility">Visibility</span><select id="multiVisibility"><option value="private" data-i18n="multi.private">Private (code only)</option><option value="public" data-i18n="multi.public">Public (listed in search)</option></select></label>
+     </div>
+     <button type="button" class="primary multi-create-btn" id="multiCreate" data-i18n="multi.create">Create room</button>
+    </section>
+   </div>
+   <section class="multi-panel multi-public" aria-labelledby="multiPublicTitle">
+    <div class="multi-public-head"><div><h3 id="multiPublicTitle" data-i18n="multi.publicTitle">Public rooms</h3></div><button type="button" id="multiSearch" class="small ghost" data-i18n="multi.searchPublic">Search public rooms</button></div>
+    <div id="multiRoomList" class="multi-room-list"></div>
+   </section>
+  </div>
+  <div class="multi-card multi-room" id="multiRoomCard" hidden>
+    <div class="multi-room-head">
+     <div class="multi-room-codeblock"><div class="eyebrow" data-i18n="multi.roomCode">ROOM CODE</div><div id="multiRoomCode" class="multi-code">—</div></div>
+     <div class="multi-room-tools"><button type="button" id="multiCopy" class="small ghost" data-i18n="multi.copyLink">Copy link</button><button type="button" id="multiRefreshRoom" class="small ghost" data-i18n="multi.refresh">Refresh</button><button type="button" id="multiLeave" class="small ghost multi-leave" data-i18n="multi.leaveRoom">Leave room</button></div>
+    </div>
+    <div class="multi-room-meta"><p id="multiRoomStatus" class="multi-status"></p><p class="multi-connection" id="multiConnection" role="status" aria-live="polite" data-i18n="multi.syncing">◌ Syncing with Firebase…</p><p id="multiRoomCapacity" class="multi-muted"></p></div>
+    <div class="multi-members" id="multiMembers"></div>
+    <div id="multiPhase" class="multi-phase"></div>
+    <div class="multi-actions multi-room-actions"><button type="button" class="small ghost" id="multiNextRound" hidden data-i18n="multi.nextRound">Next round</button></div>
+  </div>
+  <p class="multi-status" id="multiNotice" role="status" aria-live="polite"></p>
+ </div>
+</section>
+<section class="screen" id="calibration" hidden>
+  <div class="sync-cal" id="syncCal" hidden>
+    <header class="sync-cal-head">
+      <div class="eyebrow" data-i18n="cal.sync.eyebrow">SYNC CALIBRATION</div>
+      <ol class="sync-steps" id="syncSteps" aria-label="Sync calibration steps" data-i18n-attr="aria-label:cal.sync.stepsAria">
+        <li data-sync-step="intro"><b>1</b><span data-i18n="cal.sync.intro">Intro</span></li>
+        <li data-sync-step="audio"><b>2</b><span data-i18n="cal.sync.audio">Audio</span></li>
+        <li data-sync-step="video"><b>3</b><span data-i18n="cal.sync.video">Video</span></li>
+        <li data-sync-step="summary"><b>4</b><span data-i18n="cal.sync.summary">Result</span></li>
+      </ol>
+    </header>
+    <h2 id="syncTitle" data-i18n="cal.sync.introTitle">Sync your audio and video</h2>
+    <p class="sync-intro" id="syncDescription" data-i18n="cal.sync.introDescription">Two quick tests: first tap along with what you hear, then tap when the ball touches the line. We will apply both offsets together.</p>
+    <div class="sync-stage" id="syncStage">
+      <canvas id="syncCanvas" role="img" aria-label="Sync calibration animation" data-i18n-attr="aria-label:cal.sync.canvasAria"></canvas>
+      <div class="sync-stage-hud">
+        <span class="sync-stage-live" id="syncPreviewBadge" hidden data-i18n="cal.sync.preview">PREVIEW</span>
+        <div class="sync-progress-wrap">
+          <progress id="syncProgress" max="8" value="0"></progress>
+          <span id="syncProgressText">0 / 8</span>
+        </div>
+      </div>
+    </div>
+    <div class="sync-guide">
+      <p class="sync-hint" id="syncHint"></p>
+      <div class="notice" id="syncMessage" role="status" aria-live="polite"></div>
+    </div>
+    <div class="sync-actions">
+      <div class="sync-actions-primary">
+        <button type="button" class="primary" id="syncStart" data-i18n="cal.sync.start">Start calibration</button>
+        <button type="button" class="sync-tap" id="syncTap" hidden aria-label="Tap to the beat ({keys}, click or touch)" data-i18n-attr="aria-label:cal.sync.tapAria">
+          <span class="sync-tap-label" data-i18n="cal.sync.tap">TAP</span>
+          <span class="sync-tap-keys" id="syncTapKeys"></span>
+        </button>
+        <button type="button" class="primary" id="syncSave" hidden data-i18n="cal.sync.save">Save and apply</button>
+        <button type="button" id="syncTest" hidden data-i18n="cal.sync.test">Test sync</button>
+        <button type="button" id="syncRedo" hidden data-i18n="cal.sync.redo">Redo</button>
+      </div>
+      <div class="sync-actions-secondary">
+        <button type="button" class="small ghost" id="syncSkip" hidden></button>
+        <button type="button" class="small ghost" id="syncBack"></button>
+      </div>
+    </div>
+    <div class="sync-summary" id="syncSummary" hidden>
+      <div class="sync-summary-row"><span data-i18n="cal.sync.audioOffset">Audio offset</span><strong id="syncAudioOffset">0 ms</strong></div>
+      <div class="sync-summary-row"><span data-i18n="cal.sync.videoOffset">Video offset</span><strong id="syncVideoOffset">0 ms</strong></div>
+    </div>
+  </div>
+  <div class="cal-shell" id="calShell">
+    <div class="eyebrow" id="calStep" data-i18n="cal.step1">Step 1 of 3 · Gamepad</div>
+    <h2 id="calTitle" data-i18n="cal.title1">Step 1 · Your gamepad</h2>
+    <p class="cal-intro" id="calDescription"></p>
+    <div class="cal-stage"><canvas id="calCanvas"></canvas></div>
+    <aside class="cal-guide" aria-live="polite">
+      <ol class="cal-steps" id="calSteps">
+        <li data-phase="input"><b>1</b><span data-i18n="cal.input">Gamepad</span></li>
+        <li data-phase="visual"><b>2</b><span data-i18n="cal.visual">Screen</span></li>
+        <li data-phase="audio"><b>3</b><span data-i18n="cal.audio">Sound</span></li>
+      </ol>
+      <p class="cal-scope" id="calScope"></p>
+      <p class="cal-hint" id="calHint"></p>
+      <div class="cal-readout"><span class="tiny" data-i18n="cal.current">Current offset</span><strong class="stat-title" id="calCount">0 ms</strong></div>
+      <p class="cal-progress" id="calProgress" hidden></p>
+      <div class="tap-dots" id="tapDots"></div>
+      <div class="notice" id="calMessage"></div>
+    </aside>
+    <div class="cal-buttons">
+      <div class="stepper"><button class="small" id="calOffsetMinus" type="button" aria-label="Subtract 5 milliseconds" data-i18n-attr="aria-label:cal.minus5Aria" data-i18n="cal.minus5">−5 ms</button><button class="small" id="calOffsetPlus" type="button" aria-label="Add 5 milliseconds" data-i18n-attr="aria-label:cal.plus5Aria" data-i18n="cal.plus5">+5 ms</button><button class="small" id="calZero" type="button" data-i18n="cal.zero">Set to 0</button></div>
+      <button class="primary" id="calAccept" data-i18n="cal.save">Save offset</button>
+      <button id="calRetry" data-i18n="cal.retry">Start over</button>
+      <button class="ghost" id="calCancel" data-i18n="cal.cancel">Go back without saving</button>
+      <button id="calTap" hidden data-i18n="cal.tap">TAP (or {keys})</button>
+    </div>
+  </div>
+</section>
+<section class="screen" id="results" hidden><div class="results-shell"><div class="eyebrow" id="resultSubtitle" data-i18n="results.subtitle">RUN COMPLETE</div><h1 id="resultTitle" data-i18n="results.heading">NICE RUN.</h1><p id="resultSong"></p><div class="result-grid"><div class="result-stat"><div class="stat-title" data-i18n="game.score">Score</div><div class="value" id="resultScore">0</div></div><div class="result-stat"><div class="stat-title" data-i18n="results.maxCombo">Max combo</div><div class="value" id="resultMaxCombo">0</div></div><div class="result-stat"><div class="stat-title" data-i18n="results.accuracy">Accuracy</div><div class="value" id="resultAccuracy">0%</div><div class="tiny" id="resultCounts" aria-label="Notes hit" data-i18n-attr="aria-label:results.notesHit"></div></div></div><div class="tiny" id="resultTiers"></div><section class="result-stars" id="resultStarsPanel" aria-label="Stars for this run" data-i18n-attr="aria-label:results.starsAria"><div class="result-stars-icons" id="resultStars" aria-live="polite"></div><div class="result-stars-summary" id="resultStarInfo"></div></section>
+<p class="result-tip" id="timingTip" hidden></p><div class="actions results-actions"><button class="primary" id="retryBtn" data-i18n="results.retry">Play again (R)</button><button id="resultsDifficulty" data-i18n="results.changeDifficulty">Change difficulty</button></div>
+<section class="leaderboard-card results-leaderboard" aria-label="Leaderboard and score publishing" data-i18n-attr="aria-label:results.leaderboardAria">
+  <div class="eyebrow" data-i18n="leaderboard.eyebrow">LEADERBOARD</div><h2 id="leaderboardHeading" data-i18n="results.publishHeading">Want to publish your score?</h2><p id="leaderboardIntro" data-i18n="results.publishIntro">Optional. Pick a nickname; you can change it for each run. It will be remembered in a cookie when your browser allows it.</p>
+  <div class="leaderboard-submit-row"><label class="leaderboard-nickname" id="leaderboardNicknameLabel"><span data-i18n="results.nicknameLabel">Nickname</span> <input id="leaderboardNickname" type="text" maxlength="22" placeholder="Your nickname" autocomplete="nickname" aria-label="Nickname for published score" data-i18n-attr="placeholder:results.nicknamePlaceholder;aria-label:results.nicknameAria"></label><span id="leaderboardPublishAs" class="leaderboard-publish-as" hidden aria-live="polite"></span><button type="button" class="primary" id="leaderboardSubmit" data-i18n="results.publish">Publish score</button></div>
+  <div class="leaderboard-submit-message" id="leaderboardSubmitMessage" role="status" aria-live="polite"></div>
+  <h3 class="leaderboard-subheading" data-i18n="results.bestHere">Top scores for this difficulty</h3><div id="resultLeaderboardRows" class="leaderboard-rows" aria-live="polite"></div>
+</section>
+<div id="multiResultsWidget" class="multi-card" hidden><div class="eyebrow" data-i18n="results.roundEyebrow">MULTIPLAYER ROUND</div><h3 data-i18n="results.roundScore">Round scoreboard</h3><div id="multiResultsCountdown" class="multi-intermission-clock" role="timer" aria-live="off"></div><p id="multiDisconnectNotice" class="multi-disconnect-notice" role="status" aria-live="polite" hidden></p><div id="multiRoundScores" aria-live="polite"></div><p id="multiResultStatus" data-i18n="results.waiting">Waiting for results…</p><div class="multi-live-total"><small data-i18n="results.sessionTotal">SESSION TOTAL</small><strong id="multiResultsTotal">0</strong></div><div class="multi-actions"><button type="button" id="multiRetryResult" class="small ghost" data-i18n="results.resend">Resend result</button><button type="button" id="multiResultsExit" class="small ghost" data-i18n="multi.leaveRoom">Leave room</button><button type="button" id="multiResultsRoom" class="small" hidden data-i18n="results.viewRoom">View room and leaderboard</button></div></div>
+</div></section>
+</main>
+<footer class="site-footer" role="contentinfo">
+  <div class="site-footer-inner">
+    <div class="site-footer-info">
+      <div class="site-footer-byline">
+        <p class="site-footer-copy" data-i18n="footer.copy">© 2026 Fretline</p>
+        <span aria-hidden="true">·</span>
+        <p class="site-footer-developer" data-i18n="footer.developedBy">Developed by ElequiWeb</p>
+      </div>
+      <p class="site-footer-note" data-i18n="footer.note">FRETLINE is an independent, non-commercial fan project and is not affiliated with, endorsed, sponsored, or approved by Activision Publishing, Inc., Microsoft, RedOctane, Neversoft, Vicarious Visions, Harmonix Music Systems, Inc., Epic Games, Inc., or MTV Games. Guitar Hero®, Band Hero®, Rock Band®, and all related titles, logos, and artwork are trademarks of their respective owners.</p>
+    </div>
+    <div class="site-footer-actions">
+      <button type="button" id="creditsOpen" class="small ghost" data-i18n="footer.credits">Credits</button>
+      <div class="site-footer-lang">
+        <span class="site-footer-lang-label" id="languageLabel" data-i18n="footer.language">Language</span>
+        <div class="lang-picker" id="languagePicker">
+          <button type="button" class="lang-picker-toggle" id="languageSelect" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="languageLabel languageSelectLabel">
+            <img class="lang-picker-flag" id="languageSelectFlag" src="assets/flags/english.png" alt="" width="20" height="20" decoding="async">
+            <span class="lang-picker-name" id="languageSelectLabel">English</span>
+            <span class="lang-picker-caret" aria-hidden="true"></span>
+          </button>
+          <ul class="lang-picker-menu" id="languageMenu" role="listbox" aria-labelledby="languageLabel" hidden></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+</div>
+<div id="uiToastStack" class="ui-toast-stack" aria-live="polite" aria-atomic="false"></div>
+<div class="modal" id="settingsModal" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="settingsHeading"><div class="panel-head"><h2 id="settingsHeading" data-i18n="settings.heading">Settings</h2><button class="small ghost" id="closeSettings" aria-label="Close settings" data-i18n-attr="aria-label:settings.close">✕</button></div><section id="controlsSection" class="settings-controls-first"><div class="eyebrow" data-i18n="settings.customizeControls">Customize controls</div><section class="settings-quick-controls" aria-label="Configured keys" data-i18n-attr="aria-label:settings.keysAria" data-ui-revision="s3a-textos-controles-2">
+  <div class="controls" id="startKeyLegend" aria-label="Configured keys" data-i18n-attr="aria-label:settings.keysAria"></div>
+</section><div id="keyBindings" class="keybind-grid" role="group" aria-label="Key assignments" data-i18n-attr="aria-label:settings.keyBindingsAria"></div><div class="keybind-feedback" id="keyBindMessage" role="status" aria-live="polite"></div><button type="button" class="small settings-reset-danger" id="resetKeys" aria-label="Reset keys to defaults" data-i18n-attr="aria-label:settings.resetKeysAria" data-i18n="settings.reset">Reset</button>
+</section>
+<section id="padSection"><div class="eyebrow" data-i18n="settings.padEyebrow">Gamepad or guitar</div><p class="tiny" style="margin-top:8px" data-i18n="settings.padIntro">Works with any gamepad or guitar your browser recognizes (Xbox, PlayStation, Switch, USB guitars…).</p><div class="keybind-feedback" id="padStatus" role="status" aria-live="polite"></div><div id="padBindings" class="keybind-grid" role="group" aria-label="Gamepad assignments" data-i18n-attr="aria-label:settings.padBindingsAria"></div><div class="keybind-feedback" id="padBindMessage" role="status" aria-live="polite"></div><button type="button" class="small settings-reset-danger" id="resetPad" aria-label="Reset gamepad bindings" data-i18n-attr="aria-label:settings.resetPadAria" data-i18n="settings.reset">Reset</button></section>
+<div class="eyebrow" data-i18n="settings.sfxEyebrow">Sound effects</div><div class="setting sfx-toggle-setting"><div><strong data-i18n="settings.gameSounds">Game sounds</strong><p data-i18n="settings.gameSoundsDesc">Turn effects on or mute them without changing the music.</p></div><button type="button" class="small ghost" id="sfxToggle" aria-pressed="true" aria-label="Mute sound effects" data-i18n-attr="aria-label:settings.muteSfx" data-i18n="settings.sfxOn">♪ SFX ON</button></div><div class="setting sfx-volume-setting"><div><strong data-i18n="settings.sfxVolume">Effects volume</strong><p data-i18n="settings.sfxVolumeDesc">Controls only applause, guitar and star power cues.</p></div><div class="sfx-volume-control"><input id="sfxVolume" type="range" min="0" max="100" step="5" value="70" aria-label="Sound effects volume" aria-controls="sfxVolumeValue" data-i18n-attr="aria-label:settings.sfxVolumeAria"><output id="sfxVolumeValue" for="sfxVolume">70%</output></div></div><div class="setting sfx-volume-setting"><div><strong data-i18n="settings.musicVolume">Music volume</strong><p data-i18n="settings.musicVolumeDesc">Adjusts song volume without changing effects or calibration clicks.</p></div><div class="sfx-volume-control"><input id="musicVolume" type="range" min="0" max="100" step="5" value="100" aria-label="Music volume" aria-controls="musicVolumeValue" data-i18n-attr="aria-label:settings.musicVolumeAria"><output id="musicVolumeValue" for="musicVolume">100%</output></div></div><div class="setting"><div><strong data-i18n="settings.starPowerFx">Star Power effect</strong><p data-i18n="settings.starPowerFxDesc">Applies a GH3-style stereo chorus and brightness boost to the music while Star Power is active. Off by default.</p></div><input type="checkbox" id="starPowerEffectsCheck" aria-label="Star Power effect" data-i18n-attr="aria-label:settings.starPowerFx"></div><div class="eyebrow" style="margin-top:20px" data-i18n="settings.syncEyebrow">Sync</div><div class="setting"><div><strong data-i18n="settings.audio">Sound</strong><p data-i18n="settings.audioDesc">Adjusts when the music plays relative to the notes. If sound is early or late, start here.</p></div><div class="stepper"><button class="small" id="audioMinus" aria-label="Subtract 5 milliseconds from sound" data-i18n-attr="aria-label:settings.audioMinus">−</button><span class="amount" id="audioAmount">0 ms</span><button class="small" id="audioPlus" aria-label="Add 5 milliseconds to sound" data-i18n-attr="aria-label:settings.audioPlus">+</button></div></div><div class="setting"><div><strong data-i18n="settings.visual">Screen</strong><p data-i18n="settings.visualDesc">Moves only where notes appear. It does not change when your strums are judged.</p></div><div class="stepper"><button class="small" id="visualMinus" aria-label="Subtract 5 milliseconds from screen" data-i18n-attr="aria-label:settings.visualMinus">−</button><span class="amount" id="visualAmount">0 ms</span><button class="small" id="visualPlus" aria-label="Add 5 milliseconds to screen" data-i18n-attr="aria-label:settings.visualPlus">+</button></div></div><div class="setting"><div><strong data-i18n="settings.input">Input</strong><p data-i18n="settings.inputDesc">Corrects keyboard or gamepad latency. Affects only your presses.</p></div><div class="stepper"><button class="small" id="inputMinus" aria-label="Subtract 5 milliseconds from input" data-i18n-attr="aria-label:settings.inputMinus">−</button><span class="amount" id="inputAmount">0 ms</span><button class="small" id="inputPlus" aria-label="Add 5 milliseconds to input" data-i18n-attr="aria-label:settings.inputPlus">+</button></div></div><div class="settings-calibration-actions"><button class="primary" id="calibrateBoth" data-i18n="settings.calibrateBoth">Sync calibration (audio + video)</button><button id="calibrateInput" data-i18n="settings.calibrateInput">Gamepad only</button><button id="calibrateVisual" data-i18n="settings.calibrateVisual">Screen only</button><button id="calibrateAudio" data-i18n="settings.calibrateAudio">Sound only</button><button class="ghost" id="resetOffsets" data-i18n="settings.resetOffsets">Reset offsets to 0</button></div><div class="eyebrow" style="margin-top:20px" data-i18n="settings.gameplayEyebrow">Gameplay</div><div class="setting"><div><strong data-i18n="settings.noFail">No fail</strong><p data-i18n="settings.noFailDesc">Disables the rock meter and prevents failing the song.</p></div><input type="checkbox" id="noFailCheck" aria-label="No fail" data-i18n-attr="aria-label:settings.noFail"></div>
+<div class="setting"><div><strong data-i18n="settings.openNotes">Open notes</strong><p data-i18n="settings.openNotesDesc">Off by default. With this option off, white bars disappear and count as neither hits nor misses. During a run the change applies after a restart.</p></div><input type="checkbox" id="openNotesCheck" aria-label="Enable open notes" data-i18n-attr="aria-label:settings.openNotesAria"></div>
+<div class="setting"><div><strong data-i18n="settings.flexChords">Flexible chords</strong><p data-i18n="settings.flexChordsDesc">Lets you complete chords by pressing their keys quickly (up to 115 ms apart), without requiring every key to be held at the same instant. It does not invent presses: every key must reach the browser.</p></div><input type="checkbox" id="flexChordsCheck" aria-label="Allow chords with quick consecutive presses" data-i18n-attr="aria-label:settings.flexChordsAria"></div>
+
+<div class="setting"><div><strong data-i18n="settings.noteStreak">Note streaks</strong><p data-i18n="settings.noteStreakDesc">Shows a “NOTE STREAK” banner at 50 and 100 consecutive notes, then every 100 (200, 300… 1000, 1100…).</p></div><input type="checkbox" id="noteStreakCheck" aria-label="Show note streaks" data-i18n-attr="aria-label:settings.noteStreakAria" checked></div>
+<div class="setting"><div><strong data-i18n="settings.judgementText">Hit feedback</strong><p data-i18n="settings.judgementTextDesc">Off: nothing appears. Words: PERFECT, GREAT, GOOD or MISS. Timing (ms): the timing error in milliseconds in each word's color; misses still show MISS.</p></div><select id="judgementTextMode" aria-label="Hit feedback" data-i18n-attr="aria-label:settings.judgementText"><option value="off" data-i18n="settings.judgementOff">Off</option><option value="words" data-i18n="settings.judgementWords">Words</option><option value="ms" data-i18n="settings.judgementMs">Timing (ms)</option></select></div>
+<div class="setting"><div><strong data-i18n="settings.judgementPosition">Judgement position</strong><p data-i18n="settings.judgementPositionDesc">Choose where hit feedback appears. Side panel keeps the highway clear; Over the highway shows it above the notes.</p></div><select id="judgementPositionMode" aria-label="Judgement position" data-i18n-attr="aria-label:settings.judgementPosition"><option value="side" data-i18n="settings.judgementPosSide">Side panel</option><option value="guitar" data-i18n="settings.judgementPosGuitar">Over the highway</option></select></div>
+
+<div class="notice" id="settingsNotice" role="status"></div><p class="tiny"><span data-i18n="settings.storageNote">Settings are saved in a cookie and, once signed in, also in your Firebase account. Songs are cleared when you close the page. </span><span id="cookieStatus" role="status"></span></p>
+</div></div>
+<div class="modal" id="multiPackModal" hidden>
+ <div class="panel multi-pack-panel" role="dialog" aria-modal="true" aria-labelledby="multiPackTitle">
+  <div class="panel-head"><h2 id="multiPackTitle" data-i18n="multi.packPicker.title">Choose a pack</h2><button type="button" class="small ghost" id="multiPackClose" aria-label="Close pack selector" data-i18n-attr="aria-label:multi.packPicker.close">✕</button></div>
+  <input id="multiPackSearch" type="search" placeholder="Search packs" data-i18n-attr="placeholder:multi.packPicker.search" autocomplete="off">
+  <p id="multiPackEmpty" data-i18n="multi.packPicker.noResults" hidden>No packs match your search</p>
+  <div id="multiPackResults"></div>
+  <div class="multi-pack-footer">
+   <p id="multiPackSelectionSummary" class="multi-pack-summary" role="status" aria-live="polite"></p>
+   <div class="multi-pack-footer-actions">
+    <button type="button" class="small ghost" id="multiPackClear" data-i18n="multi.packPicker.clear">Clear</button>
+    <button type="button" class="primary" id="multiPackConfirm" data-i18n="multi.packPicker.confirm" disabled>Confirm</button>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="modal" id="creditsModal" hidden>
+  <div class="panel credits-panel" role="dialog" aria-modal="true" aria-labelledby="creditsHeading">
+    <div class="panel-head"><h2 id="creditsHeading" data-i18n="credits.heading">Credits</h2><button type="button" class="small ghost" id="creditsClose" aria-label="Close credits" data-i18n-attr="aria-label:credits.close">✕</button></div>
+    <section class="credits-section credits-section-sfx">
+      <h3 class="credits-section-title"><img class="credits-icon" src="assets/icons/freesoundicon.png" alt="" width="30" height="30" decoding="async" aria-hidden="true"><span data-i18n="credits.soundHeading">Sound effects</span></h3>
+      <p class="credits-intro"><span data-i18n="credits.introPre">Sound effects used from </span><a href="https://freesound.org/" target="_blank" rel="noopener noreferrer">freesound.org</a><span data-i18n="credits.introPost">. Some recordings may have been trimmed, converted to MP3 or edited for the game.</span></p>
+      <ul class="credits-list">
+        <li><strong>Distortion Guitar Power Chord E.wav</strong><span><span data-i18n="credits.by">by </span>tosha73 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · <a href="https://freesound.org/s/533847/" target="_blank" rel="noopener noreferrer" data-i18n="credits.source">Source on Freesound</a></span></li>
+        <li><strong>boo 01.wav</strong><span><span data-i18n="credits.by">by </span>tim.kahn · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · <a href="https://freesound.org/s/336997/" target="_blank" rel="noopener noreferrer" data-i18n="credits.source">Source on Freesound</a></span></li>
+        <li><strong>Concert Applause 1</strong><span><span data-i18n="credits.by">by </span>ultradust · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · <a href="https://freesound.org/s/166434/" target="_blank" rel="noopener noreferrer" data-i18n="credits.source">Source on Freesound</a></span></li>
+        <li><strong>Power Down.wav</strong><span><span data-i18n="credits.by">by </span>DrMrSir · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · <a href="https://freesound.org/s/529558/" target="_blank" rel="noopener noreferrer" data-i18n="credits.source">Source on Freesound</a></span></li>
+      </ul>
+    </section>
+    <section class="credits-section credits-section-emoji">
+      <h3 class="credits-section-title"><img class="credits-icon" src="assets/icons/openmojicon.png" alt="" width="30" height="30" decoding="async" aria-hidden="true"><span data-i18n="credits.emojiHeading">Emojis & Icons</span></h3>
+      <p class="credits-intro credits-openmoji"><span data-i18n="credits.openmojiPre">All emojis designed by </span><a href="https://openmoji.org/" target="_blank" rel="noopener noreferrer">OpenMoji</a><span data-i18n="credits.openmojiPost"> — the open-source emoji and icon project. License: </span><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>
+    </section>
+    <section class="credits-section">
+      <h3 class="credits-section-title"><img class="credits-icon" src="assets/icons/chorusencore.png" alt="" width="30" height="30" decoding="async" aria-hidden="true"><a href="https://www.enchor.us/" target="_blank" rel="noopener noreferrer">Chorus Encore</a></h3>
+      <p class="credits-intro" data-i18n="credits.chorusEncoreDesc">Song charts, setlists, and metadata provided by community charters via Chorus Encore.</p>
+    </section>
+    <section class="credits-section">
+      <h3 class="credits-section-title"><img class="credits-icon" src="assets/icons/launchbox.png" alt="" width="30" height="30" decoding="async" aria-hidden="true"><a href="https://gamesdb.launchbox-app.com/" target="_blank" rel="noopener noreferrer">LaunchBox Games Database</a></h3>
+      <p class="credits-intro" data-i18n="credits.launchBoxDesc">Game box art and cover imagery sourced from LaunchBox Games Database.</p>
+    </section>
+  </div>
+</div>
+
+<div class="modal account-modal" id="accountModal" hidden>
+ <div class="panel account-panel" role="dialog" aria-modal="true" aria-labelledby="accountHeading">
+  <div class="panel-head"><h2 id="accountHeading" data-i18n="account.heading">FRETLINE ACCOUNT</h2><button id="accountClose" type="button" class="small ghost" aria-label="Close account" data-i18n-attr="aria-label:account.close">✕</button></div>
+  <p id="accountStatus" class="tiny account-notice" role="status" aria-live="polite" data-i18n="account.status">Sign in to save your lists and history. As a guest you can keep playing.</p>
+  <div id="accountGuest" class="account-gate">
+   <div class="account-tabs" role="tablist" aria-label="Account access" data-i18n-attr="aria-label:account.gateAria">
+    <button type="button" class="account-tab" id="accountModeLogin" aria-selected="true" role="tab" aria-controls="accountLoginForm" data-i18n="account.loginTab">Log in</button>
+    <button type="button" class="account-tab" id="accountModeRegister" aria-selected="false" role="tab" aria-controls="accountRegisterForm" data-i18n="account.registerTab">Create account</button>
+   </div>
+   <form id="accountLoginForm" class="account-auth-form" autocomplete="on">
+    <h3 data-i18n="account.welcome">Welcome back</h3><p data-i18n="account.welcomeDesc">Sign in to recover your profile, scores and lists.</p>
+    <label><span data-i18n="account.email">Email</span><input id="accountLoginEmail" name="email" type="email" autocomplete="email" required placeholder="you@email.com" data-i18n-attr="placeholder:account.emailPlaceholder"></label>
+    <label><span data-i18n="account.password">Password</span><input id="accountLoginPassword" name="password" type="password" autocomplete="current-password" required placeholder="Your password" data-i18n-attr="placeholder:account.passwordPlaceholder"></label>
+    <button type="submit" class="primary account-submit" id="accountSignIn" data-i18n="account.loginTab">Log in</button>
+    <button type="button" id="accountReset" class="small ghost account-link-action" data-i18n="account.forgot">Forgot your password?</button>
+   </form>
+   <form id="accountRegisterForm" class="account-auth-form" autocomplete="on" hidden>
+    <h3 data-i18n="account.create">Create your account</h3><p data-i18n="account.createDesc">Register for free and save your song lists.</p>
+    <label><span data-i18n="account.publicNickname">Public nickname</span><input id="accountRegisterName" name="nickname" type="text" minlength="3" maxlength="20" autocomplete="nickname" required placeholder="e.g. Rocker_27" aria-describedby="accountNicknameHelp" data-i18n-attr="placeholder:account.nicknameExample"></label>
+    <p id="accountNicknameHelp" class="tiny account-security-help" data-i18n="account.nicknameHelp">3 to 20 characters: letters, numbers, single spaces, hyphens or _. No reserved names or insults.</p>
+    <label><span data-i18n="account.email">Email</span><input id="accountRegisterEmail" name="email" type="email" autocomplete="email" required placeholder="you@email.com" data-i18n-attr="placeholder:account.emailPlaceholder"></label>
+    <label><span data-i18n="account.password">Password</span><input id="accountRegisterPassword" name="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Create a strong password" aria-describedby="accountPasswordRules" data-i18n-attr="placeholder:account.passwordStrong"></label>
+    <div id="accountPasswordRules" class="account-password-rules" aria-label="Password requirements" data-i18n-attr="aria-label:account.passwordRulesAria"><span></span><span></span><span></span><span></span><span></span></div>
+    <label><span data-i18n="account.confirmPassword">Confirm password</span><input id="accountRegisterConfirm" name="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required placeholder="Repeat your password" data-i18n-attr="placeholder:account.confirmPlaceholder"></label>
+    <p id="accountPasswordMatch" class="tiny account-security-help" role="status" aria-live="polite" data-i18n="account.confirmHelp">Repeat the same password to confirm it.</p>
+    <button type="submit" class="primary account-submit" id="accountSignUp" data-i18n="account.signUp">Create free account</button>
+   </form>
+   <div class="account-divider"><span data-i18n="account.orContinue">or continue with</span></div>
+   <button id="accountGoogle" type="button" class="account-google"><img class="google-symbol" src="assets/icons/googleicon.jpg" alt="" width="20" height="20" decoding="async" aria-hidden="true"> Google</button>
+   <p class="tiny account-privacy" data-i18n="account.privacy">You can also keep playing without an account. Songs stay in memory and are never uploaded to Firebase.</p>
+  </div>
+  <div id="accountSession" hidden>
+   <div class="account-profile-hero">
+    <div class="account-avatar" aria-hidden="true">♬</div>
+    <div class="account-profile-identity"><span class="account-overline" data-i18n="account.profileOverline">PLAYER PROFILE · REGISTERED ACCOUNT ✅</span><div class="account-profile-name" id="accountDisplayName" data-i18n="account.myProfile">My profile</div><span id="accountEmail" class="account-profile-email"></span></div>
+    <button type="button" class="small ghost account-signout" id="accountSignOut" data-i18n="account.signOut">Log out</button>
+   </div>
+   <div class="account-summary" aria-label="Account summary" data-i18n-attr="aria-label:account.summaryAria">
+    <div><span id="accountSummaryLists">0</span><small data-i18n="account.summaryLists">LISTS</small></div>
+    <div><span id="accountSummarySongs">0</span><small data-i18n="account.summarySongs">SAVED SONGS</small></div>
+    <div><span id="accountSummaryScores">—</span><small data-i18n="account.summaryScores">FCs (100%)</small></div>
+   </div>
+   <div class="account-dashboard-tabs" role="tablist" aria-label="Account sections" data-i18n-attr="aria-label:account.tabsAria">
+    <button type="button" data-account-tab="profile" class="account-dashboard-tab" role="tab" aria-selected="true" aria-controls="accountProfilePanel" data-i18n="account.tabProfile">◈ My profile</button>
+    <button type="button" data-account-tab="lists" class="account-dashboard-tab" role="tab" aria-selected="false" aria-controls="accountListsPanel" data-i18n="account.tabLists">♫ My lists</button>
+    <button type="button" data-account-tab="history" class="account-dashboard-tab" role="tab" aria-selected="false" aria-controls="accountHistoryPanel" data-i18n="account.tabHistory">▤ My scores</button>
+   </div>
+   <section id="accountProfilePanel" class="account-dashboard-page" data-account-panel="profile" role="tabpanel">
+    <div class="account-section-heading"><span class="account-overline" data-i18n="account.identity">IDENTITY</span><h3 data-i18n="account.nameHeading">Your name in FRETLINE</h3></div>
+    <div class="account-grid account-edit-name"><label><span data-i18n="account.nameLabel">Nickname (rooms and leaderboards)</span><input id="accountName" type="text" minlength="3" maxlength="20" autocomplete="nickname" placeholder="Your nickname" data-i18n-attr="placeholder:results.nicknamePlaceholder"></label><button type="button" class="primary" id="accountSaveName" data-i18n="account.saveName">Save name</button></div>
+    <div class="account-sync-panel"><div><strong data-i18n="account.synced">Synced settings</strong><p id="accountPreferencesStatus" class="tiny" role="status" aria-live="polite" data-i18n="account.preferencesStatus">Restoring settings…</p></div></div>
+   </section>
+   <section id="accountHistoryPanel" class="account-dashboard-page" data-account-panel="history" role="tabpanel" hidden>
+    <div class="account-heading-row"><div><span class="account-overline" data-i18n="account.stats">STATISTICS</span><h3 data-i18n="account.bestRuns">My best runs</h3></div><div class="history-controls"><label class="history-sort"><span data-i18n="multi.difficulty">Difficulty</span><select id="accountHistoryDifficulty"><option value="any" selected data-i18n="account.all">All</option><option value="Easy" data-i18n="difficulty.easy">Easy</option><option value="Medium" data-i18n="difficulty.medium">Medium</option><option value="Hard" data-i18n="difficulty.hard">Hard</option><option value="Expert" data-i18n="difficulty.expert">Expert</option></select></label><label class="history-sort"><span data-i18n="account.sortBy">Sort by</span><select id="accountHistorySort"><option value="recent" selected data-i18n="account.recent">Most recent</option><option value="score" data-i18n="account.topScore">Highest score</option><option value="accuracy" data-i18n="account.topAccuracy">Highest hit %</option></select></label><button type="button" id="accountRefreshHistory" class="small ghost" data-i18n="leaderboard.refresh">↻ Refresh</button></div></div>
+    <div id="accountHistory" class="account-history" data-i18n="account.historyLoading">Loading history…</div>
+   </section>
+  </div>
+  <section id="accountListsPanel" class="account-dashboard-page" data-account-panel="lists" role="tabpanel" hidden>
+   <div class="account-heading-row"><div><span class="account-overline" data-i18n="account.listsOverline">CHORUS ENCORE · ONLINE</span><h3 data-i18n="account.listsHeading">My song lists</h3></div><span class="account-counter" id="accountListCount" data-i18n="account.listCounter">0 / 12 LISTS</span></div>
+   <p class="account-help"><span data-i18n="account.listsHelpA">Create a pack from filters. FRETLINE will search and automatically save up to 80 compatible songs. You can choose the list when creating an online room. You can also add individual songs with the </span><strong data-i18n="setlist.listIcon">list icon</strong><span data-i18n="account.listsHelpB"> on any Chorus Encore or catalog chart.</span></p>
+   <div class="account-list-create">
+    <div class="account-creator-header"><div><span class="account-overline" data-i18n="account.configure">01 / CONFIGURE</span><h4 data-i18n="account.createList">Create a new list</h4></div><span class="account-mini-limit" data-i18n="account.listLimit">Up to 24 pages · 80 songs</span></div>
+    <label class="account-list-title"><span data-i18n="account.listName">List name</span><input id="accountListName" maxlength="40" placeholder="e.g. Nineties alternative rock" data-i18n-attr="placeholder:account.listNamePlaceholder"></label>
+    <div class="account-filter-head" aria-hidden="true"><span data-i18n="account.filterBy">Search by</span><span data-i18n="account.exact">Exact</span><span data-i18n="account.exclude">Exclude</span></div>
+    <div id="accountChorusFilters" class="account-filter-list">
+     <div class="account-filter-row" data-field="name"><label><span data-i18n="account.fieldName">Name</span><input type="text" data-filter="name" maxlength="90" placeholder="Song" data-i18n-attr="placeholder:account.fieldNamePlaceholder"></label><label class="account-filter-check"><input type="checkbox" data-mode="exact" data-field="name" aria-label="Exact name" data-i18n-attr="aria-label:account.exactName"></label><label class="account-filter-check"><input type="checkbox" data-mode="exclude" data-field="name" aria-label="Exclude name" data-i18n-attr="aria-label:account.excludeName"></label></div>
+     <div class="account-filter-row" data-field="artist"><label><span data-i18n="search.filterArtist">Artist</span><input type="text" data-filter="artist" maxlength="90" placeholder="Artist" data-i18n-attr="placeholder:account.fieldArtistPlaceholder"></label><label class="account-filter-check"><input type="checkbox" data-mode="exact" data-field="artist" aria-label="Exact artist" data-i18n-attr="aria-label:account.exactArtist"></label><label class="account-filter-check"><input type="checkbox" data-mode="exclude" data-field="artist" aria-label="Exclude artist" data-i18n-attr="aria-label:account.excludeArtist"></label></div>
+     <div class="account-filter-row" data-field="album"><label><span data-i18n="search.filterAlbum">Album</span><input type="text" data-filter="album" maxlength="90" placeholder="Album" data-i18n-attr="placeholder:account.fieldAlbumPlaceholder"></label><label class="account-filter-check"><input type="checkbox" data-mode="exact" data-field="album" aria-label="Exact album" data-i18n-attr="aria-label:account.exactAlbum"></label><label class="account-filter-check"><input type="checkbox" data-mode="exclude" data-field="album" aria-label="Exclude album" data-i18n-attr="aria-label:account.excludeAlbum"></label></div>
+     <div class="account-filter-row" data-field="genre"><label><span data-i18n="search.filterGenre">Genre</span><input type="text" data-filter="genre" maxlength="70" placeholder="Genre" data-i18n-attr="placeholder:account.fieldGenrePlaceholder"></label><label class="account-filter-check"><input type="checkbox" data-mode="exact" data-field="genre" aria-label="Exact genre" data-i18n-attr="aria-label:account.exactGenre"></label><label class="account-filter-check"><input type="checkbox" data-mode="exclude" data-field="genre" aria-label="Exclude genre" data-i18n-attr="aria-label:account.excludeGenre"></label></div>
+     <div class="account-filter-row" data-field="year"><label><span data-i18n="search.filterYear">Year</span><input type="text" data-filter="year" maxlength="16" placeholder="Year" data-i18n-attr="placeholder:search.filterYear"></label><label class="account-filter-check"><input type="checkbox" data-mode="exact" data-field="year" aria-label="Exact year" data-i18n-attr="aria-label:account.exactYear"></label><label class="account-filter-check"><input type="checkbox" data-mode="exclude" data-field="year" aria-label="Exclude year" data-i18n-attr="aria-label:account.excludeYear"></label></div>
+     <div class="account-filter-row" data-field="charter"><label><span data-i18n="search.filterCharter">Charter</span><input type="text" data-filter="charter" maxlength="90" placeholder="Charter" data-i18n-attr="placeholder:search.filterCharter"></label><label class="account-filter-check"><input type="checkbox" data-mode="exact" data-field="charter" aria-label="Exact charter" data-i18n-attr="aria-label:account.exactCharter"></label><label class="account-filter-check"><input type="checkbox" data-mode="exclude" data-field="charter" aria-label="Exclude charter" data-i18n-attr="aria-label:account.excludeCharter"></label></div>
+    </div>
+    <div class="account-list-actions"><button type="button" id="accountCreateList" class="primary" data-i18n="account.createAndFill">Create and fill automatically</button><span class="tiny" data-i18n="account.searchStarts">Search starts when you press this button.</span></div>
+    <div class="account-scan-progress" id="accountScanBox" hidden>
+      <div class="account-scan-line"><span id="accountScanLabel" data-i18n="account.scanning">Searching Chorus…</span><button type="button" id="accountCancelFill" class="small ghost" data-i18n="account.cancelSearch">Cancel search</button></div>
+      <progress id="accountScanMeter" max="24" value="0" aria-label="Chorus pages queried" data-i18n-attr="aria-label:account.pagesAria"></progress>
+    </div>
+    <p id="accountListProgress" role="status" aria-live="polite" class="tiny"></p>
+   </div>
+   <div class="account-library">
+    <div class="account-creator-header"><div><span class="account-overline" data-i18n="account.library">02 / LIBRARY</span><h4 data-i18n="account.savedLists">Your saved lists</h4></div></div>
+    <div class="account-grid account-library-controls"><label><span data-i18n="account.chooseList">Choose list</span><select id="accountListSelect"></select></label><button type="button" id="accountFillList" class="small ghost" data-i18n="account.findMore">↻ Find more songs</button><button type="button" id="accountDeleteList" class="small ghost account-delete" data-i18n="account.deleteList">Delete list</button></div>
+    <p id="accountListInfo" class="tiny"></p><div id="accountListSongs" class="account-song-list"></div>
+   </div>
+  </section>
+ </div>
+</div>
+<script src="js/core.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/scroll-lock.js?v=1.3.36"></script>
+<script src="js/feedback.js?v=1.3.65-i18n"></script>
+<script src="js/lang/en.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/lang/es.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/lang/pt.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/i18n.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/preferences.js?v=1.3.111-launch-cleanup"></script>
+<script src="js/sfx.js?v=1.3.65-i18n"></script>
+<script src="js/chart-parser.js?v=1.3.55-base-gameplay-feel"></script>
+<script src="js/midi-parser.js?v=1.3.55-base-gameplay-feel"></script>
+<script src="js/song-ini.js"></script>
+<script src="js/tempo-map.js?v=1.3.109-performance"></script>
+<script src="js/audio.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/clock.js?v=1.3.111-launch-cleanup"></script>
+<script src="js/battle.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/battle-sandbox.js?v=1.3.123-multiplayer-firefox"></script>
+<script src="js/rendering.js?v=1.3.123-multiplayer-firefox"></script>
+<script src="js/judgement.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/stem-mix.js?v=1.3.111-launch-cleanup"></script>
+<script src="js/song-loader.js?v=1.3.111-launch-cleanup"></script>
+<script src="js/difficulty.js?v=1.3.65-i18n"></script>
+<script src="js/controls.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/calibration.js?v=1.3.98-sync-calibration"></script>
+<script src="js/sng-reader.js?v=1.3.29"></script>
+<script src="js/chorus.js?v=1.3.66-setlist-chorus-advanced"></script>
+<script src="js/leaderboard.js?v=1.3.118-room-auth"></script>
+<script src="js/changelog.js?v=1.3.70-security-headers"></script>
+<script src="js/events.js?v=1.3.114-judgement-position"></script>
+<script src="js/gh-legacy-setlist.js?v=1.0.6"></script>
+<script src="js/multiplayer-catalog.js?v=1.3.111-launch-cleanup"></script>
+<script src="js/featured.js?v=1.3.67-textos-eliminados"></script>
+<script src="js/accounts.js?v=1.3.111-launch-cleanup"></script>
+<script src="js/battle-transport-firebase.js?v=1.3.123-multiplayer-firefox"></script>
+<script src="js/multiplayer.js?v=1.3.123-multiplayer-firefox"></script>
+<script src="js/catalog-loader.js?v=1.3.111-launch-cleanup"></script>
+<script src="js/setlist.js?v=1.3.117-guitar-hero-scroll"></script>
+<script src="js/vendor/joypad.min.js?v=2.3.5"></script>
+<script src="js/gamepad.js?v=1.3.111-launch-cleanup"></script>
+<script src="js/keyboard-events.js?v=1.3.119-gameplay-performance"></script>
+</body>
+</html>

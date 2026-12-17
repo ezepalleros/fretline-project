@@ -1,0 +1,28 @@
+/* FRETLINE · sfx.css — sound toggle and credits only. */
+#sfxToggle{white-space:nowrap;min-width:112px;flex-shrink:0}
+.sfx-toggle-setting{gap:16px}
+#sfxToggle[aria-pressed="false"]{opacity:.72}
+#creditsOpen{white-space:nowrap}
+#creditsModal .panel{width:min(100%,660px)}
+#creditsModal .credits-panel{display:grid;gap:16px}
+#creditsModal .panel-head{margin-bottom:0}
+#creditsModal .credits-section{display:grid;gap:12px;padding:18px;border:1px solid var(--line,#35405b);border-radius:14px;background:rgba(255,255,255,.025)}
+#creditsModal .credits-section-title{display:flex;align-items:center;gap:11px;margin:0;font-size:1.04rem;letter-spacing:.02em}
+#creditsModal .credits-icon{flex:0 0 auto;width:30px;height:30px;border-radius:9px;object-fit:cover;background:#0b0726;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+#creditsModal .credits-intro{margin:0 0 14px}
+#creditsModal .credits-section .credits-intro{margin:0}
+#creditsModal .credits-list{list-style:none;margin:0;padding:0}
+#creditsModal .credits-list li{border-top:1px solid var(--line,#35405b);padding:13px 0;display:grid;gap:5px}
+#creditsModal .credits-list li:first-child{border-top:0;padding-top:0}
+#creditsModal .credits-list li:last-child{padding-bottom:0}
+#creditsModal .credits-list strong{color:var(--text,#edf2ff);font-size:.97rem}
+#creditsModal .credits-list span{color:var(--muted,#a1afc5);font-size:.85rem}
+#creditsModal a{color:var(--cyan,#67e9ed);text-decoration:underline;text-underline-offset:3px}
+#creditsModal a:focus-visible,#creditsOpen:focus-visible,#sfxToggle:focus-visible{outline:2px solid var(--cyan,#67e9ed);outline-offset:3px}
+
+/* SFX volume: part of Settings, styled in the current theme. */
+.sfx-volume-control{display:flex;align-items:center;gap:13px;min-width:205px;max-width:280px;width:100%}
+.sfx-volume-control input[type="range"]{flex:1;min-width:90px;accent-color:var(--cyan,#9382ff);cursor:pointer}
+.sfx-volume-control output{width:44px;text-align:right;font-size:.9rem;font-weight:700;color:var(--text,#f4f0ff);font-variant-numeric:tabular-nums}
+.sfx-volume-control input[type="range"]:focus-visible{outline:2px solid var(--cyan,#9382ff);outline-offset:5px}
+@media(max-width:560px){.sfx-volume-setting{flex-wrap:wrap}.sfx-volume-control{max-width:100%;min-width:0}}

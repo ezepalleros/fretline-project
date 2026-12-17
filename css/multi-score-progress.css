@@ -1,0 +1,32 @@
+/* Live score tracker embedded in the TOP EDGE of the online highway.
+   Visual overlay only: no changes to the note canvas or its audio clock. */
+.stage .multi-score-progress{
+  position:absolute;top:0;left:0;right:0;z-index:5;
+  padding:4px 14px 5px;
+  background:linear-gradient(180deg,rgba(8,9,25,.94) 0%,rgba(8,9,25,.73) 78%,rgba(8,9,25,0) 100%);
+  color:#f4efff;font-size:11px;pointer-events:none;
+}
+.stage .multi-score-progress[hidden]{display:none!important}
+.multi-score-head{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:.065em;color:#d2c8e8}
+.multi-score-limit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%;text-align:right;font-variant-numeric:tabular-nums}
+.multi-score-rail{position:relative;height:7px;margin:5px 2px 5px;background:#3c3558;border:1px solid #8576af;border-radius:3px}
+.multi-score-marker{position:absolute;top:-5px;left:0;height:15px;width:100%;transition:transform .35s linear}
+.multi-score-marker::before{content:"";position:absolute;left:0;top:0;width:4px;height:100%;transform:translateX(-50%);background:var(--marker-color);border:1px solid #0b0916;border-radius:2px;box-shadow:0 0 0 1px var(--marker-color)}
+.multi-score-players{display:flex;flex-wrap:wrap;justify-content:flex-start;column-gap:14px;row-gap:2px;line-height:1.2;min-height:15px}
+.multi-score-player{display:flex;gap:5px;align-items:center;min-width:0;max-width:45%;color:#e9e2fa;white-space:nowrap}
+.multi-score-player .dot{display:inline-block;width:7px;height:7px;flex:0 0 7px;background:var(--marker-color)}
+.multi-score-player .name{max-width:85px;overflow:hidden;text-overflow:ellipsis}
+.multi-score-player .points{font-variant-numeric:tabular-nums;color:#fff}
+.multi-score-player.self .name{text-decoration:underline;text-underline-offset:2px}
+@media(max-width:680px){.stage .multi-score-progress{padding:4px 8px}.multi-score-players{column-gap:8px}.multi-score-player{max-width:48%;font-size:10px}.multi-score-player .name{max-width:55px}}
+
+/* The existing right-hand song score moves below the online ruler. */
+.stage .multi-score-progress:not([hidden]) ~ .stage-score{top:63px}
+@media(max-width:680px){.stage .multi-score-progress:not([hidden]) ~ .stage-score{top:78px}}
+
+/* v1.2.8: score track sits flush against the top game border. */
+.stage .multi-score-progress{padding-top:0}
+.stage .multi-score-rail{height:12px;margin:0 2px 7px;border-radius:0 0 3px 3px}
+.stage .multi-score-marker{top:-2px;height:16px}
+.stage .multi-score-progress:not([hidden]) ~ .stage-score{top:53px}
+@media(max-width:680px){.stage .multi-score-progress:not([hidden]) ~ .stage-score{top:65px}}

@@ -1,0 +1,118 @@
+/* Gameplay */
+.game-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;margin-top:20px}.stage{position:relative;border:1px solid #465273;border-radius:15px;background:radial-gradient(ellipse at center bottom,#202940,#0b1120 75%);overflow:hidden;height:min(78vh,780px);min-height:480px}.stage canvas{display:block;width:100%;height:100%}.hud{background:#151d30e8;border:1px solid #3d4b6c;border-radius:15px;padding:20px;display:flex;flex-direction:column;gap:15px}.hud .metadata{border-bottom:1px solid #33415c;padding-bottom:16px}.hud .metadata strong{font-size:1.1rem;display:block;line-height:1.3}.hud .metadata small{display:block;color:var(--muted);margin-top:5px}.stat-title{font-size:.68rem;text-transform:uppercase;letter-spacing:.15em;font-weight:800;color:#92a9c2}.score{font-size:clamp(1.9rem,3vw,2.65rem);line-height:1.1;font-weight:950;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.value{font-size:1.45rem;font-weight:850;font-variant-numeric:tabular-nums}.meter-track{height:15px;overflow:hidden;background:linear-gradient(90deg,#c84967 0 28%,#d6ad64 28% 62%,#56c78c 62% 100%);border-radius:5px;position:relative;border:1px solid #8893a7}.meter-needle{position:absolute;top:-3px;bottom:-3px;width:4px;background:#fff;box-shadow:0 0 7px #fff;left:50%}.meter-value{font-size:.77rem;color:var(--muted);margin-top:8px}.meter-wrap.red{animation:pulse .6s infinite alternate}@keyframes pulse{to{filter:brightness(1.55)}}.judgement{font-size:1.55rem;font-weight:950;min-height:1.75em;letter-spacing:.08em;color:var(--cyan)}.judgement.good{color:var(--amber)}.judgement.great{color:#8fbbff}.judgement.perfect{color:#78f5db}.judgement.miss{color:#fa859f}.separator{height:1px;background:#34425f}.keymap{font-size:.85rem;color:#9cacc3;line-height:1.75}.tiny{font-size:.75rem;line-height:1.5;color:var(--muted)}.stage-pause{position:absolute;inset:0;background:#090e1dcf;display:flex;align-items:center;justify-content:center;z-index:3}.pause-card{text-align:center;width:min(100%,540px);max-width:540px;padding:15px}.stage-pause{padding:14px;overflow:auto;align-items:flex-start;justify-content:center}.pause-card h2{font-size:2.3rem;margin-bottom:6px}.pause-card .difficulty-mode{text-align:left;margin:14px 0}.pause-card .difficulty-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pause-card .buttons button{padding:9px 11px;font-size:.86rem}@media(max-width:580px){.pause-card .difficulty-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.pause-card h2{font-size:3rem}.pause-card .buttons{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}.debug{position:absolute;left:12px;top:12px;color:#baffda;background:#06100ed9;border:1px solid #337864a8;border-radius:7px;padding:9px 12px;font:12px/1.55 ui-monospace,Consolas,monospace;pointer-events:none;white-space:pre;z-index:2}.badge{display:inline-block;padding:5px 9px;border:1px solid #5f748c;border-radius:6px;font-size:.73rem;color:#b9d2e3;letter-spacing:.08em;text-transform:uppercase}.progress{height:4px;background:#26334d;overflow:hidden;border-radius:3px}.progress>div{height:100%;width:0;background:var(--cyan);transition:width .06s}
+/* Poder estrella: medidor celeste con señal de activación al 50 %. */
+.star-widget{border:1px solid #536596;border-radius:10px;padding:12px;background:#111d36}
+/* Static glow avoids repainting a large blurred box-shadow every frame. */
+.star-widget.active{border-color:#90f5ff;box-shadow:inset 0 0 15px #46c6ed25,0 0 10px #46c6ed18}
+.star-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:9px}
+.star-value{font-size:.77rem;font-weight:850;color:#9deafb;font-variant-numeric:tabular-nums}
+.star-track{height:14px;border-radius:6px;background:#0a1024;border:1px solid #526a92;position:relative;overflow:hidden}
+.star-fill{height:100%;width:0;background:linear-gradient(90deg,#3455ae,#56d9ff,#b6f9ff);transition:width .07s linear}
+.star-threshold{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fafbff88}
+.star-widget .tiny{margin-top:8px}
+/* Stage-side Guitar Flash inspired gauges. They live on top of the highway,
+   so the gameplay HUD can stay compact while Rock and Star Power remain
+   visible next to the guitar. */
+.stage-gauges{position:absolute;inset:0;pointer-events:none;z-index:1}
+/* The score stays in the far-right, top-side margin of the highway; never above the spawn point. */
+.stage-score{position:absolute;top:14px;right:14px;z-index:1;pointer-events:none;min-width:126px;padding:7px 12px 9px;border-radius:12px;background:linear-gradient(180deg,#13213ac9,#0c1223c4);border:1px solid #6a7da166;box-shadow:0 8px 22px #0007,inset 0 1px 0 #ffffff22;text-align:center;backdrop-filter:blur(3px)}
+.stage-score-label{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;font-weight:900;color:#9bb5d5}
+.stage-score-value{font-size:clamp(1.15rem,2.6vw,2rem);line-height:1.05;font-weight:950;letter-spacing:-.06em;color:#eef6ff;text-shadow:0 2px 12px #000;font-variant-numeric:tabular-nums}
+.side-gauge{position:absolute;bottom:70px;width:92px;display:flex;flex-direction:column;align-items:center;gap:8px;filter:drop-shadow(0 8px 20px #0009)}
+.side-gauge.left{left:16px;transform:skewY(7deg)}
+.side-gauge.right{right:16px;transform:skewY(-7deg)}
+.stage .meter-wrap,.stage .star-widget{background:none;border:none;padding:0;box-shadow:none}
+.stage .gauge-title{font-size:.68rem;text-transform:uppercase;letter-spacing:.18em;font-weight:900;color:#d7e5f8;text-shadow:0 1px 3px #000}
+.stage .gauge-shell{position:relative;width:36px;height:250px;padding:5px;border-radius:18px;background:linear-gradient(180deg,#48546d,#1a2437);border:1px solid #8ca0c0;box-shadow:inset 0 0 0 1px #ffffff20,0 4px 14px #0008}
+.stage .gauge-track{position:relative;width:100%;height:100%;overflow:hidden;border-radius:13px;border:1px solid #435b7d;background:#080f1d;box-shadow:inset 0 0 16px #000a}
+.stage .rock-track{background:linear-gradient(180deg,#0f2f1d 0 26%,#2e3b1b 26% 56%,#45211f 56% 100%)}
+.stage .star-track-v{background:linear-gradient(180deg,#192d53,#09101d)}
+.stage .gauge-fill{position:absolute;left:0;right:0;bottom:0;border-radius:9px 9px 12px 12px;box-shadow:inset 0 1px 0 #ffffff3d}
+.stage .rock-fill{height:50%;background:linear-gradient(180deg,#7dffb9 0%,#50ca89 25%,#d7cf73 55%,#d88068 78%,#b94467 100%)}
+.stage .star-fill-v{height:0%;background:linear-gradient(180deg,#effcff 0%,#7de8ff 32%,#4b9bff 68%,#3246b1 100%)}
+.stage .side-threshold{position:absolute;left:5px;right:5px;bottom:50%;height:2px;background:#fafdff99;box-shadow:0 0 8px #fff6}
+.stage .gauge-shell::after{content:"";position:absolute;left:8px;right:18px;top:10px;bottom:10px;border-radius:14px;background:linear-gradient(180deg,#ffffff38,#ffffff07 36%,transparent 37%);pointer-events:none}
+.stage .gauge-value{min-height:2.2em;text-align:center;font-size:.76rem;line-height:1.2;font-weight:900;color:#edf6ff;text-shadow:0 1px 3px #000}
+.stage .gauge-foot{max-width:86px;text-align:center;color:#d5e8f6cc;text-shadow:0 1px 2px #000;line-height:1.28}
+.stage .star-widget.active .gauge-shell{border-color:#aef6ff;box-shadow:inset 0 0 0 1px #e6ffff2f,0 0 15px #5fecff44,0 4px 14px #0008}
+.stage .meter-wrap.red .gauge-shell{animation:pulse .6s infinite alternate}
+.stage .meter-wrap.flawless .gauge-shell{border-color:#f4d46a;box-shadow:inset 0 0 0 1px #fff5b566,0 0 0 2px #b5851940,0 0 18px #f0ce5e66,0 4px 14px #0008}
+.stage .meter-wrap.flawless .gauge-title,.stage .meter-wrap.flawless .gauge-value{color:#ffe8a3}
+.stage .meter-wrap.flawless .gauge-track{border-color:#f2d273}
+@media(max-width:850px){.side-gauge{width:80px;bottom:62px}.stage .gauge-shell{height:214px;width:32px}.stage .gauge-foot{max-width:74px}}
+@media(max-width:560px){.side-gauge{width:68px;bottom:56px}.side-gauge.left{left:10px}.side-gauge.right{right:10px}.stage .gauge-shell{height:180px;width:28px}.stage .gauge-title{font-size:.6rem}.stage .gauge-value{font-size:.68rem}.stage .gauge-foot{display:none}}
+@media(max-width:560px){.stage-score{top:9px;right:8px;min-width:100px;padding:5px 8px 7px}.stage-score-label{font-size:.56rem}.stage-score-value{font-size:1.05rem}}
+
+
+/* v1.0.9 · Keep the rock and star meters on the same baseline.
+   Without the star footer, both columns have identical sections and heights.
+   Setting explicit title/value sizes prevents text wrapping from shifting a meter. */
+.stage-gauges .side-gauge{justify-content:flex-end;}
+.stage-gauges .side-gauge .gauge-title{height:1.3em;line-height:1.3;white-space:nowrap;}
+.stage-gauges .side-gauge .gauge-shell{flex-shrink:0;}
+.stage-gauges .side-gauge .gauge-value{height:2.2em;min-height:2.2em;display:flex;align-items:flex-start;justify-content:center;white-space:nowrap;}
+.stage-gauges .side-gauge .gauge-value .star-value{font-size:inherit;font-weight:inherit;color:inherit;}
+
+/* Rendimiento: la autopista fija va detrás de las notas en un canvas propio.
+   No captura clics y mantiene las dimensiones CSS originales del juego. */
+.stage > #gameBoardBackdrop,.stage > #gameCanvas{
+  position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;
+}
+
+.play-column{display:flex;flex-direction:column;gap:16px;min-width:0}
+.hud-cover{width:min(100%,180px);aspect-ratio:1/1;border-radius:18px;overflow:hidden;border:1px solid #425277;background:radial-gradient(circle at 28% 24%,rgba(178,154,255,.26),rgba(7,10,24,.95));box-shadow:0 18px 36px rgba(0,0,0,.24),inset 0 0 0 1px rgba(255,255,255,.03)}
+.hud-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.hud .metadata{display:flex;flex-direction:column;gap:5px}
+#stage #judgement{
+  position:absolute;z-index:2;
+  left:var(--judgement-x,0px);top:var(--judgement-y,0px);
+  translate:-100% -50%;transform-origin:right center;
+  pointer-events:none;text-align:right;white-space:nowrap;
+  font-family:system-ui,sans-serif;font-weight:900;font-variant-numeric:tabular-nums;
+  font-size:clamp(.625rem,calc(var(--judgement-room,80px) / var(--judgement-length,8) / .74),1.25rem);
+  line-height:1.1;text-shadow:0 1px 3px #080b19,0 0 6px currentColor;
+}
+#stage:not([data-judgement-position="side"]) #judgement,
+#stage[data-judgement-mode="off"] #judgement,
+#stage #judgement:empty{display:none}
+#stage #judgement.perfect{color:#89ffe1}
+#stage #judgement.great{color:#b9d5ff}
+#stage #judgement.good{color:#ffd78c}
+#stage #judgement.miss{color:#ff7799}
+.game-help{background:#151d30e8;border:1px solid #3d4b6c;border-radius:15px;padding:15px 17px;display:grid;gap:10px}
+.game-help-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.game-help-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.15em;font-weight:800;color:#92a9c2}
+.game-help-keys{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.game-help-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid rgba(154,171,205,.2);border-radius:999px;background:rgba(10,14,31,.64);color:#d9def0}
+.game-help-kbd{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:32px;padding:0 10px;border-radius:9px;border:1px solid rgba(154,171,205,.22);background:linear-gradient(180deg,#21143f,#120a28);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);font:700 .82rem/1 inherit;color:#eef2ff}
+.game-help-kbd.green{color:#5af19d}
+.game-help-kbd.red{color:#ff7e91}
+.game-help-kbd.yellow{color:#ffe387}
+.game-help-kbd.blue{color:#87c7ff}
+.game-help-kbd.orange{color:#ffb180}
+.game-help-text{font-size:.82rem;color:#aeb7d3}
+.game-help-pill{padding:8px 12px;font-size:.82rem;color:#c5cde4}
+@media(max-width:850px){.play-column{gap:12px}.game-help{padding:14px}.judgement-panel{min-height:98px}.hud-cover{width:min(100%,150px)}}
+@media(max-width:560px){.game-help-row{align-items:flex-start}.game-help-chip{padding:6px 9px}.game-help-kbd{min-width:30px;height:30px;padding:0 8px}}
+
+.game-leaderboard{display:grid;gap:8px}.game-leaderboard-rows{max-height:230px;overflow:auto;padding-right:4px}.game-leaderboard-rows .leaderboard-table{font-size:.82rem}.game-leaderboard-rows .leaderboard-table td,.game-leaderboard-rows .leaderboard-table th{padding:6px 6px}.game-leaderboard-rows .leaderboard-empty{margin:0;font-size:.8rem}
+/* Racha de notas debajo del score: actual y más larga */
+.stage-streak{display:flex;justify-content:center;align-items:baseline;gap:14px;margin-top:5px;padding-top:5px;border-top:1px solid #ffffff1a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stage-streak-item{display:flex;align-items:baseline;gap:5px}
+.stage-streak small{font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#9bb5d5}
+.stage-streak b{font-size:.86rem;font-weight:700;color:#eef6ff;letter-spacing:-.02em}
+.stage-streak-item.on-best b{color:#f3ce69}
+/* Keep software compositors from repainting blurred decoration with every canvas frame. */
+#game .stage{contain:layout paint}
+body:has(#game:not([hidden])) .header-shell,
+body:has(#game:not([hidden])) .header-shell *,
+#game:not([hidden]),
+#game:not([hidden]) *{
+  filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+#game .stage .meter-wrap.red .gauge-shell{animation:none}
+@media(max-width:560px){.stage-streak{gap:10px;margin-top:3px;padding-top:3px}.stage-streak small{font-size:.5rem;letter-spacing:.1em}.stage-streak b{font-size:.76rem}}
+
