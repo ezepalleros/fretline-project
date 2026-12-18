@@ -16,7 +16,7 @@ const I18n=(()=>{
   // call are validated by regex in tools/i18n-selftest.js and need no reserve.
   const RESERVED=[
     'nav.menuClose',
-    'changelog.notConnected',
+    'changelog.loading',
     'settings.keysReset',
     'chorus.errorGeneric','chorus.opSearch','chorus.opDownload',
     'chorus.queryHintSetlist','chorus.queryHint',

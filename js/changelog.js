@@ -1,77 +1,112 @@
 'use strict';
-// FRETLINE · changelog.js — GitHub Releases opcional; script clásico, sin SDK ni almacenamiento.
-// Para conectar el historial, reemplazar '' por 'propietario/repositorio'.
-const FRETLINE_CHANGELOG_CONFIG = Object.freeze({repo: ''});
+// FRETLINE · Changelog: Markdown version notes served from Changelogs/.
+// index.json lists public release versions and dates. Each version has one .md file.
 
 const Changelog = (() => {
-  const pattern = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]+$/;
-  const repository = FRETLINE_CHANGELOG_CONFIG.repo;
-  let status = 'sin-conectar';
-  let messageKey = 'changelog.notConnected';
-  let messageVars = {};
+  const directory = 'Changelogs/';
+  const versionPattern = /^\d+\.\d+(?:\.\d+)?$/;
+  let status = 'cargando';
+  let messageKey = 'changelog.loading';
   let entries = [];
-  let request = null; // Incluso ante errores: nunca más de una petición por sesión.
-  function setMessage(key,vars){messageKey = key;messageVars = vars || {};}
-  function visibleMessage(){return I18n.t(messageKey,messageVars);}
+  let request = null;
+
+  function setMessage(key){messageKey = key;}
+  function visibleMessage(){return I18n.t(messageKey);}
   function applyI18nChangelog(){render();}
 
-  function releasesURL(){
-    return pattern.test(repository) ? 'https://github.com/' + repository + '/releases' : '';
+  function formatDate(date){
+    const locales = {en:'en-US', es:'es-AR', pt:'pt-BR'};
+    return new Intl.DateTimeFormat(locales[I18n.get()] || 'en-US', {
+      year:'numeric', month:'short', day:'numeric', timeZone:'UTC'
+    }).format(new Date(date));
   }
-  function latest(count){
-    const n = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
-    return entries.slice(0, n).map(entry => ({...entry}));
-  }
-  function getStatus(){return {status, message: visibleMessage(), repo: repository, releasesURL: releasesURL()};}
 
-  function normalize(data){
-    if(!Array.isArray(data))throw new Error('JSON inválido');
-    return data.slice(0, 10).map(item => {
-      if(!item || typeof item !== 'object' || Array.isArray(item) ||
-         typeof item.tag_name !== 'string' || !/^v\d+\.\d+\.\d+$/.test(item.tag_name) ||
-         typeof item.name !== 'string' || typeof item.published_at !== 'string' ||
-         !Number.isFinite(Date.parse(item.published_at)) ||
-         (item.body !== null && typeof item.body !== 'string'))throw new Error('JSON inválido');
-      return {
-        tag: item.tag_name,
-        title: item.name.trim() || item.tag_name,
-        publishedAt: item.published_at,
-        body: item.body || '',
-        url: releasesURL() + '/tag/' + encodeURIComponent(item.tag_name)
-      };
-    }).sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  function parseNotes(markdown, tag){
+    const normalized = markdown.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const sections = normalized.split(/^<!--[ \t]*lang:[ \t]*(en|es|pt)[ \t]*-->[ \t]*$/gm);
+    const translations = {};
+    function parseSection(text){
+      const trimmed = text.trim();
+      const heading = /^#\s+([^\n]+)(?:\n|$)/.exec(trimmed);
+      const title = heading ? heading[1].trim() : tag;
+      const body = heading ? trimmed.slice(heading[0].length).trim() : trimmed;
+      const summary = body.split(/\n\s*\n/, 1)[0].replace(/\s+/g, ' ')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
+      return {title, summary, body};
+    }
+    if(sections.length === 1){
+      translations.en = parseSection(normalized);
+    }else{
+      for(let i=1; i<sections.length; i+=2){
+        if(translations[sections[i]])throw new SyntaxError('Duplicate changelog language');
+        translations[sections[i]] = parseSection(sections[i+1]);
+      }
+    }
+    return translations;
   }
+
+  function localized(entry){
+    const notes = entry.translations[I18n.get()] || entry.translations.en ||
+      Object.values(entry.translations)[0];
+    return {tag:entry.tag, publishedAt:entry.publishedAt, ...notes};
+  }
+
+  function latest(count = entries.length){
+    const n = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+    return entries.slice(0, n).map(localized);
+  }
+  function getStatus(){return {status, message:visibleMessage()};}
+
+  function normalizeIndex(data){
+    if(!data || !Array.isArray(data.releases))throw new SyntaxError('Invalid changelog index');
+    const seen = new Set();
+    return data.releases.map(item => {
+      if(!item || typeof item.version !== 'string' || !versionPattern.test(item.version) ||
+         seen.has(item.version) || typeof item.date !== 'string' ||
+         !/^\d{4}-\d{2}-\d{2}$/.test(item.date))throw new SyntaxError('Invalid release metadata');
+      const date = new Date(item.date + 'T00:00:00Z');
+      if(!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== item.date)
+        throw new SyntaxError('Invalid release date');
+      seen.add(item.version);
+      return {tag:'v'+item.version, publishedAt:date.toISOString()};
+    }).sort((a,b) => b.publishedAt.localeCompare(a.publishedAt) ||
+      b.tag.localeCompare(a.tag, 'en', {numeric:true}));
+  }
+
   function load(){
-    if(repository === '')return Promise.resolve([]);
-    if(!pattern.test(repository)){
-      status = 'error';setMessage('changelog.badRepo');
+    if(request)return request;
+    if(typeof location !== 'undefined' && location.protocol === 'file:'){
+      status = 'error';setMessage('changelog.localServer');
       return Promise.resolve([]);
     }
-    if(request)return request;
-    status = 'cargando'; setMessage('changelog.loading');
+    status = 'cargando';setMessage('changelog.loading');
     request = (async () => {
       try{
-        const response = await fetch('https://api.github.com/repos/' + repository + '/releases?per_page=10');
-        if(response.status === 404)throw new Error('404');
-        if(response.status === 403 || response.status === 429)throw new Error('limite');
-        if(!response.ok)throw new Error('HTTP ' + response.status);
-        entries = normalize(await response.json());
+        const response = await fetch(directory+'index.json', {cache:'no-cache'});
+        if(!response.ok)throw new Error('HTTP '+response.status);
+        const releases = normalizeIndex(await response.json());
+        entries = await Promise.all(releases.map(async entry => {
+          const note = await fetch(directory+entry.tag+'.md', {cache:'no-cache'});
+          if(!note.ok)throw new Error('HTTP '+note.status);
+          return {...entry, translations:parseNotes(await note.text(), entry.tag)};
+        }));
         status = entries.length ? 'listo' : 'vacio';
         if(!entries.length)setMessage('changelog.empty');
       }catch(error){
         status = 'error';entries = [];
-        if(error.message === '404')setMessage('changelog.error404');
-        else if(error.message === 'limite')setMessage('changelog.errorRate');
-        else if(error.name === 'SyntaxError' || error.message === 'JSON inválido')setMessage('changelog.errorJson');
-        else if(typeof navigator !== 'undefined' && navigator.onLine === false)setMessage('changelog.errorOffline');
+        if(typeof navigator !== 'undefined' && navigator.onLine === false)
+          setMessage('changelog.errorOffline');
+        else if(error instanceof SyntaxError)setMessage('changelog.errorJson');
         else setMessage('changelog.errorGeneric');
+        request = null;
       }
-      return latest(10);
+      return latest();
     })();
     return request;
   }
 
-  // Solo texto y nodos del DOM. El Markdown remoto NO se interpreta como HTML.
+  // Solo texto y nodos del DOM. El Markdown se representa sin interpretar HTML.
   function link(parent, label, url){
     try{
       const parsed = new URL(url);
@@ -104,7 +139,7 @@ const Changelog = (() => {
     parent.append(document.createTextNode(content.slice(offset)));
   }
   function notes(container, raw){
-    const lines = raw.slice(0, 30000).split(/\r?\n/);
+    const lines = raw.split(/\r?\n/);
     let paragraph = [], bullets = null;
     function flush(){
       if(paragraph.length){
@@ -130,58 +165,56 @@ const Changelog = (() => {
       }
     }
     flush();
-    if(raw.length > 30000){const p = document.createElement('p');p.textContent = I18n.t('changelog.notesTruncated');container.append(p);}
   }
   function render(){
     const output = document.getElementById('changelogEntries');
     const stateText = document.getElementById('changelogStatus');
-    const repoLink = document.getElementById('changelogRepository');
     const note = document.getElementById('changelogCurrentNote');
     output.replaceChildren();
     stateText.textContent = visibleMessage();
     stateText.hidden = status === 'listo';
-    const url = releasesURL();
-    repoLink.hidden = !url;
-    if(url)repoLink.href = url;
     note.textContent = '';
     if(status === 'vacio')note.textContent = I18n.t('changelog.currentUnreleased',{v:'v'+FRETLINE_VERSION});
     if(status !== 'listo')return;
-    const current = 'v' + FRETLINE_VERSION;
+    const current = 'v'+FRETLINE_VERSION;
     let found = false;
-    for(const entry of entries){
+    for(const entry of latest()){
       const article = document.createElement('article');
       article.className = 'changelog-release';
+      article.id = 'changelog-release-'+entry.tag;
       if(entry.tag === current){
-        found = true;article.classList.add('is-current');article.setAttribute('data-current-release', 'true');
+        found = true;article.classList.add('is-current');
+        article.setAttribute('data-current-release','true');
       }
       const head = document.createElement('div');head.className = 'changelog-release-head';
       const heading = document.createElement('h2');heading.textContent = entry.title;
       const meta = document.createElement('div');meta.className = 'changelog-release-meta';
       const tag = document.createElement('span');tag.textContent = entry.tag;meta.append(tag);
       const date = document.createElement('time');date.dateTime = entry.publishedAt;
-      date.textContent = new Intl.DateTimeFormat(I18n.get()==='es'?'es-AR':'en-US', {year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(entry.publishedAt));
-      meta.append(date);
-      if(entry.tag === current){const label = document.createElement('strong');label.textContent = I18n.t('changelog.current');meta.append(label);}
+      date.textContent = formatDate(entry.publishedAt);meta.append(date);
+      if(entry.tag === current){
+        const label = document.createElement('strong');label.textContent = I18n.t('changelog.current');meta.append(label);
+      }
       head.append(heading,meta);article.append(head);
       const body = document.createElement('div');body.className = 'changelog-notes';
       if(entry.body.trim())notes(body,entry.body);
       else {const p = document.createElement('p');p.textContent = I18n.t('changelog.noNotes');body.append(p);}
-      article.append(body);
-      const original = document.createElement('div');original.className = 'changelog-release-link';
-      link(original, I18n.t('changelog.viewRelease'), entry.url);
-      article.append(original);output.append(article);
+      article.append(body);output.append(article);
     }
     if(!found)note.textContent = I18n.t('changelog.currentMissing',{v:'v'+FRETLINE_VERSION});
-    return found ? output.querySelector('[data-current-release]') : null;
   }
-  async function open(){
+
+  async function open(targetTag){
     const pending = load();
-    render(); // Estado «cargando» visible antes de resolver la respuesta.
+    render();
     await pending;
     if(document.getElementById('changelog').hidden)return;
-    const current = render();
-    if(current)current.scrollIntoView({block:'center',behavior:'instant'});
+    render();
+    const target = targetTag || 'v'+FRETLINE_VERSION;
+    if(entries[0]?.tag !== target){
+      document.getElementById('changelog-release-'+target)?.scrollIntoView({block:'start',behavior:'instant'});
+    }
   }
   I18n.onChange(applyI18nChangelog);
-  return Object.freeze({config: FRETLINE_CHANGELOG_CONFIG, load, open, latest, getStatus, applyI18nChangelog});
+  return Object.freeze({load, open, latest, getStatus, formatDate, applyI18nChangelog});
 })();

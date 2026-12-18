@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/base.css?v=1.3.109-footer-layout">
 <link rel="stylesheet" href="css/gameplay.css?v=1.3.123-multiplayer-firefox">
 <link rel="stylesheet" href="css/dialogs.css?v=1.3.35">
-<link rel="stylesheet" href="css/theme-reflect-notes.css?v=1.3.123-multiplayer-firefox">
+<link rel="stylesheet" href="css/theme-reflect-notes.css?v=1.0-local-changelog">
 <link rel="stylesheet" href="css/leaderboard.css?v=1.3.46-account-publish">
 <link rel="stylesheet" href="css/sfx.css?v=1.3.71-credits-visual">
 <link rel="stylesheet" href="css/multiplayer.css?v=1.3.93-multipack">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="css/accounts.css?v=1.3.71-google-icon">
 <link rel="stylesheet" href="css/feedback.css?v=1.3.92-favorites">
 <link rel="stylesheet" href="css/visual-refresh.css?v=1.3.118-rajdhani-bbox">
-<link rel="stylesheet" href="css/theme-light.css?v=1.3.96-game-carousel">
+<link rel="stylesheet" href="css/theme-light.css?v=1.0-local-changelog">
 <link rel="stylesheet" href="css/sync-calibration.css?v=1.3.98-sync-calibration">
 </head>
 <body>
@@ -53,12 +53,12 @@
     <div class="hero-text">
       <h1><span data-i18n="home.heroLine1">CHASE</span><br><span data-i18n="home.heroLine2">THE </span><em data-i18n="home.heroBeat">BEAT.</em></h1>
     </div>
-    <section class="home-news" aria-labelledby="homeNewsHeading">
+    <section class="home-news" id="homeNewsPanel" aria-labelledby="homeNewsHeading">
       <div class="home-news-top">
         <div><div class="eyebrow" data-i18n="news.eyebrow">FRETLINE / NEWS</div><h2 id="homeNewsHeading" data-i18n="news.heading">Latest updates</h2></div>
-        <span class="home-news-tag" data-i18n="home.tag">RELEASES</span>
+        <button type="button" class="home-news-tag" aria-label="View in Changelog" data-i18n="home.tag" data-i18n-attr="aria-label:news.openChangelog">RELEASES</button>
       </div>
-      <div id="homeNewsStatus" class="home-news-empty" role="status" aria-live="polite" data-i18n="news.status">Changelog not connected yet.</div>
+      <div id="homeNewsStatus" class="home-news-empty" role="status" aria-live="polite" data-i18n="news.status">Loading release notes…</div>
       <div id="homeNewsEntries" class="home-news-entries" aria-label="Latest Fretline releases" data-i18n-attr="aria-label:news.entriesAria"></div>
     </section>
   </div>
@@ -231,11 +231,11 @@
 <section class="screen nav-placeholder" id="changelog" hidden aria-labelledby="changelogHeading">
   <div class="eyebrow" data-i18n="changelog.eyebrow">FRETLINE / VERSIONS</div>
   <h1 id="changelogHeading" data-i18n="changelog.heading">CHANGES.</h1>
-  <p data-i18n="changelog.intro">Release history from official GitHub Releases.</p>
-  <div id="changelogStatus" class="changelog-state" role="status" aria-live="polite" data-i18n="news.status">Changelog not connected yet.</div>
+  <p data-i18n="changelog.intro">Release history and updates for FRETLINE.</p>
+  <div id="changelogStatus" class="changelog-state" role="status" aria-live="polite" data-i18n="news.status">Loading release notes…</div>
   <p id="changelogCurrentNote" class="changelog-current-note" role="status"></p>
   <div id="changelogEntries" class="changelog-entries" aria-label="Releases and version notes" data-i18n-attr="aria-label:changelog.entriesAria"></div>
-  <div class="changelog-actions"><a id="changelogRepository" href="https://github.com/" target="_blank" rel="noopener noreferrer" hidden data-i18n="changelog.repository">View all releases on GitHub</a><button type="button" class="small ghost" id="changelogBack" data-i18n="setlist.back">Back to home</button></div>
+  <div class="changelog-actions"><button type="button" class="small ghost" id="changelogBack" data-i18n="setlist.back">Back to home</button></div>
 </section>
 <section class="screen" id="game" hidden><div class="game-layout"><div class="play-column"><div class="stage" id="stage">
 <span id="judgement"></span>
@@ -560,13 +560,13 @@
   </section>
  </div>
 </div>
-<script src="js/core.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/core.js?v=1.0-local-changelog"></script>
 <script src="js/scroll-lock.js?v=1.3.36"></script>
 <script src="js/feedback.js?v=1.3.65-i18n"></script>
-<script src="js/lang/en.js?v=1.3.119-gameplay-performance"></script>
-<script src="js/lang/es.js?v=1.3.119-gameplay-performance"></script>
-<script src="js/lang/pt.js?v=1.3.119-gameplay-performance"></script>
-<script src="js/i18n.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/lang/en.js?v=1.0-local-changelog"></script>
+<script src="js/lang/es.js?v=1.0-local-changelog"></script>
+<script src="js/lang/pt.js?v=1.0-local-changelog"></script>
+<script src="js/i18n.js?v=1.0-local-changelog"></script>
 <script src="js/firebase-config.js"></script>
 <script src="js/preferences.js?v=1.3.111-launch-cleanup"></script>
 <script src="js/sfx.js?v=1.3.65-i18n"></script>
@@ -588,8 +588,8 @@
 <script src="js/sng-reader.js?v=1.3.29"></script>
 <script src="js/chorus.js?v=1.3.66-setlist-chorus-advanced"></script>
 <script src="js/leaderboard.js?v=1.3.118-room-auth"></script>
-<script src="js/changelog.js?v=1.3.70-security-headers"></script>
-<script src="js/events.js?v=1.3.114-judgement-position"></script>
+<script src="js/changelog.js?v=1.0-local-changelog"></script>
+<script src="js/events.js?v=1.0-local-changelog"></script>
 <script src="js/gh-legacy-setlist.js?v=1.0.6"></script>
 <script src="js/multiplayer-catalog.js?v=1.3.124-multi-pack-filter"></script>
 <script src="js/featured.js?v=1.3.67-textos-eliminados"></script>

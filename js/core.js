@@ -1,6 +1,6 @@
 'use strict';
 // FRETLINE · core.js — classic script, shared global lexical scope.
-  const FRETLINE_VERSION='1.3.38'; // Versión visible: cambiar solo al publicar la versión final.
+  const FRETLINE_VERSION='1.0'; // Versión visible: cambiar solo al publicar la versión final.
   const $ = id => document.getElementById(id);
   // Text entry always takes precedence over game shortcuts (R/P/` and frets).
   // Check focus as well as the event target to cover synthetic/bubbled events.

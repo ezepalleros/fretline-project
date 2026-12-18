@@ -151,7 +151,7 @@
   }
   // Existing flows may return Home without using the header (e.g. leaving a room).
   new MutationObserver(markNavigation).observe(document.querySelector('main'),{attributes:true,attributeFilter:['hidden'],subtree:true});
-  async function navigateHeader(destination){
+  async function navigateHeader(destination, releaseTag){
     if(navBusy)return;
     // Clicking Multiplayer while already in its lobby does not abandon that room.
     if(destination==='multiplayer'&&state.screen==='multiplayer'){
@@ -181,7 +181,7 @@
       }else{
         screen(destination);
         if(destination==='setlist')Setlist.open();
-        if(destination==='changelog')void Changelog.open();
+        if(destination==='changelog')void Changelog.open(releaseTag).then(renderHomeNews);
       }
       closeMainNav();markNavigation();
     }finally{navBusy=false;}
@@ -194,8 +194,7 @@
   $('versionLink').addEventListener('click',()=>{void navigateHeader('changelog');});
   $('setlistBack').addEventListener('click',()=>{void navigateHeader('start');});
   $('changelogBack').addEventListener('click',()=>{void navigateHeader('start');});
-  // Las noticias leen la misma respuesta en memoria que la vista Changelog.
-  // No hay un fetch separado: Changelog.load() limita la consulta a una por sesión.
+  // Home shares the in-memory release list with the full changelog.
   function renderHomeNews(){
     const container=$('homeNewsEntries'),feedback=$('homeNewsStatus');
     const {status}=Changelog.getStatus();
@@ -203,29 +202,41 @@
     container.replaceChildren();
     if(status!=='listo'||!releases.length){
       feedback.hidden=false;
-      feedback.textContent=status==='sin-conectar'
-        ?I18n.t('news.notConnected')
-        :status==='cargando'
-          ?I18n.t('news.loading')
-          :status==='vacio'
-            ?I18n.t('news.empty')
-            :I18n.t('news.error');
+      feedback.textContent=status==='cargando'
+        ?I18n.t('news.loading')
+        :status==='vacio'
+          ?I18n.t('news.empty')
+          :I18n.t('news.error');
       return;
     }
     feedback.hidden=true;
     for(const release of releases){
-      const card=document.createElement('article');card.className='home-news-entry';
-      const title=document.createElement('h3');title.textContent=release.title;
+      const card=document.createElement('a');
+      card.className='home-news-entry';
+      card.href='#changelog-release-'+release.tag;
+      const title=document.createElement('h3');title.textContent=release.title;card.append(title);
+      if(release.summary){
+        const summary=document.createElement('p');summary.className='home-news-entry-summary';
+        summary.textContent=release.summary;card.append(summary);
+      }
       const meta=document.createElement('div');meta.className='home-news-entry-meta';
       const date=document.createElement('time');date.dateTime=release.publishedAt;
-      date.textContent=new Intl.DateTimeFormat(I18n.get()==='es'?'es-AR':'en-US', {year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(release.publishedAt));
+      date.textContent=Changelog.formatDate(release.publishedAt);
       const tag=document.createElement('span');tag.textContent=release.tag;
-      const action=document.createElement('a');action.href='#changelog';
+      const action=document.createElement('span');action.className='home-news-entry-action';
       action.textContent=I18n.t('news.openChangelog');
-      action.addEventListener('click',event=>{event.preventDefault();$('versionLink').click();});
-      meta.append(date,tag,action);card.append(title,meta);container.append(card);
+      meta.append(date,tag,action);card.append(meta);
+      card.addEventListener('click',event=>{
+        event.preventDefault();
+        void navigateHeader('changelog',release.tag);
+      });
+      container.append(card);
     }
   }
+  // The panel background and its header button open the full release history.
+  $('homeNewsPanel').addEventListener('click',event=>{
+    if(!event.target.closest('.home-news-entry'))void navigateHeader('changelog');
+  });
   renderHomeNews();
   if(state.screen==='start')void Changelog.load().then(renderHomeNews);
   $('resultsDifficulty').addEventListener('click',returnToDifficulty);

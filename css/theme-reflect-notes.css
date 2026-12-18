@@ -396,7 +396,7 @@ button.brand-home:focus-visible{outline:2px solid #9382ff;outline-offset:6px}
 .home-hero .hero-text h1{margin-bottom:24px}
 .home-hero .hero-text .lead{margin-bottom:0}
 .home-news{
-  min-width:0;display:flex;flex-direction:column;gap:18px;padding:27px;
+  min-width:0;display:flex;flex-direction:column;gap:18px;padding:27px;cursor:pointer;
   border:1px solid rgba(147,130,255,.29);border-radius:16px;
   background:linear-gradient(145deg,rgba(18,11,54,.65),rgba(6,3,23,.98) 80%);
   box-shadow:inset 0 0 24px rgba(255,255,255,.045);
@@ -405,11 +405,11 @@ button.brand-home:focus-visible{outline:2px solid #9382ff;outline-offset:6px}
 .home-news-top h2{font-size:1.55rem;line-height:1.2;margin:10px 0 0;font-weight:500;letter-spacing:-.035em}
 .home-news-tag{font-size:.63rem;letter-spacing:.13em;color:#b4a7df;border:1px solid rgba(147,130,255,.25);border-radius:24px;padding:6px 9px;white-space:nowrap}
 .home-news-entries{display:grid;gap:10px;min-width:0}
-.home-news-entry{border:1px solid rgba(147,130,255,.21);border-radius:12px;background:#0d0829;padding:13px 15px;min-width:0}
-.home-news-entry h3{font-size:1rem;line-height:1.35;margin:0 0 7px;font-weight:500;overflow-wrap:anywhere}
+.home-news-entry{display:block;color:inherit;text-decoration:none;cursor:pointer;border:1px solid rgba(147,130,255,.21);border-radius:12px;background:#0d0829;padding:13px 15px;min-width:0}
+.home-news-entry-summary{font-size:.88rem;line-height:1.55;margin:0 0 10px;color:#c8bedf;overflow-wrap:anywhere}.home-news-entry:focus-visible,.home-news-tag:focus-visible{outline:2px solid #bcaaff;outline-offset:3px}.home-news-entry h3{font-size:1rem;line-height:1.35;margin:0 0 7px;font-weight:500;overflow-wrap:anywhere}
 .home-news-entry-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#9e94bc;font-size:.76rem}
-.home-news-entry a{color:#c5b5ff;font-size:.79rem;text-decoration:underline;text-underline-offset:3px}
-.home-news-entry a:hover{color:#fff}
+.home-news-entry-action{color:#c5b5ff;font-size:.79rem;text-decoration:underline;text-underline-offset:3px}
+.home-news-entry:hover .home-news-entry-action{color:#fff}
 .home-news-empty{padding:23px 19px;background:#100b2d;border:1px solid rgba(147,130,255,.22);border-radius:12px;color:#bab2d1;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
 .home-news-empty[hidden]{display:none}
 /* La zona de archivos conserva el mismo id, contenido, botones y listeners de drag & drop. */
