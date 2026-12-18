@@ -1,171 +1,157 @@
 <div align="center">
 
-<a href="https://guitar-magestic.web.app">
-  <img src="assets/readme/banner.png" alt="FRETLINE — Chase the Beat" width="890">
-</a>
+<a href="https://guitar-magestic.web.app"><img src="assets/readme/banner.png" alt="FRETLINE — Chase the Beat" width="890"></a>
 
-# Five frets. Endless music.
+# FRETLINE
 
-**A free, browser-based guitar rhythm game built for music discovery, friendly competition, and the thrill of a full combo.**
+**Five frets. Endless music.**
 
-Inspired by the golden age of Guitar Hero and Rock Band, FRETLINE brings the five-lane rhythm experience to your keyboard or compatible guitar controller.
+A free guitar rhythm game that brings the spirit of Guitar Hero and Rock Band to your browser. Discover community charts, chase a full combo, build your ultimate setlist and take on your friends.
 
-<a href="https://guitar-magestic.web.app">
-  <img src="assets/readme/play-now.png" width="225" alt="Play FRETLINE now">
-</a>
+<a href="https://guitar-magestic.web.app"><img src="assets/readme/play-now.png" alt="Play FRETLINE now" width="225"></a>
 
-**Solo play · Online multiplayer · Battle mode**
+**Solo · Multiplayer · Battle · Custom setlists**
 
-English · Español · Português
+Keyboard & guitar controllers · English / Español / Português
 
-[Play online](https://guitar-magestic.web.app) · [GitHub](https://github.com/ezepalleros/fretline-project) · [Feedback & issues](https://github.com/ezepalleros/fretline-project/issues)
+[Gameplay](#gameplay) · [Song discovery](#song-discovery) · [Setlists](#setlists-and-artists) · [Multiplayer](#multiplayer) · [Battle](#battle-mode) · [Profiles](#scores-profiles-and-playlists) · [Settings](#make-it-your-own)
 
 </div>
 
 ---
 
-## Get in the groove
+## Gameplay
 
-Hit the notes, build your streak, and unleash Star Power. Every chord, sustain and perfectly timed press brings you closer to that elusive full combo. Choose from four guitar difficulties and make the highway your own.
+**Get into the rhythm, master the highway and push your score as high as it can go.** FRETLINE has five colored frets, chords, sustained notes, optional open notes, Star Power phrases, responsive hit feedback and a rock meter. Play any of the available Easy, Medium, Hard or Expert guitar tracks.
 
-![Midnight Circuit with a 50-note streak, perfect hit feedback and maximum multiplier](assets/readme/gameplay-local-demo.png)
+![The five-fret highway with a 50-note streak, perfect timing and the maximum multiplier](assets/readme/gameplay-local-demo.png)
 
-<details>
-<summary>See Star Power in action</summary>
+![Star Power active, a 60-note streak and an eight-times multiplier](assets/readme/gameplay-local-demo-star-power.png)
 
-<br>
+*Gameplay captures use an original local demonstration chart, Midnight Circuit.*
 
-![Star Power active at a 60-note streak with an eight-times multiplier](assets/readme/gameplay-local-demo-star-power.png)
+## Song discovery
 
-</details>
+**Your entire music taste in one place.** Search for community charts on [Chorus Encore](https://www.enchor.us/), discover newly added charts, choose a difficulty and go straight into a song. Advanced search gives you six independent filters, including exact matches and exclusions.
 
-## Find your next anthem
-
-Revisit the soundtracks that shaped rhythm gaming, discover new artists, or dig into your favorite band's discography. FRETLINE combines curated Guitar Hero, Rock Band and Band Hero setlists with the vast community chart library of [Chorus Encore](https://www.enchor.us/).
-
-![Game collection featuring Guitar Hero and Rock Band](assets/readme/setlist-games.png)
-
-- Explore songs by game, artist, album or genre.
-- Search community charts by song, artist or charter.
-- Bring compatible local charts and audio, and build your own favorites and playlists.
-
-<details>
-<summary>Explore the song library</summary>
-
-<br>
-
-**Chorus Encore search**
-
-![Runaway in Chorus Encore search, with chart details and available difficulties](assets/readme/chorus-search.png)
-
-**Curated game setlists**
-
-![Guitar Hero III repertoire with career and DLC filters](assets/readme/setlist-guitar-hero-iii.png)
-
-**Artists and albums**
-
-![Band directory with song counts and album filters](assets/readme/setlist-bands.png)
-
-![Buckethead album browsing and the Add to list menu](assets/readme/setlist-band-albums.png)
-
-**Genres**
-
-![Genre browser with rock subgenres and matching songs](assets/readme/setlist-genres.png)
-
-**Home and local songs**
-
-![FRETLINE home screen with a local release-note preview and song search](assets/readme/home-lobby.png)
+![The FRETLINE home screen, release-panel preview and Chorus Encore search](assets/readme/home-lobby.png)
 
 *Release-panel preview using local change notes and their file dates.*
 
-![La Grange loaded with available guitar difficulties](assets/readme/local-song-difficulty.png)
+![Chorus Encore search for Runaway with available guitar difficulties and chart details](assets/readme/chorus-search.png)
 
-</details>
+![Advanced Chorus Encore search with song, artist, album, genre, year and charter filters](assets/readme/advanced-search.png)
 
-## The stage is yours. Bring your friends.
+**Already have your own charts?** Load a folder or select compatible files directly. Charts can use `.chart` or `.mid` with OGG, Opus, MP3 or WAV audio, optional `song.ini` metadata and artwork. Compatible Chorus Encore `.sng` packages can contain multiple instrument stems.
 
-Jump into a public or private room and share the repertoire. Up to **six players** vote on songs and compete across **three rounds**, with live scores and a final ranking.
+![A loaded local song showing its audio information and four guitar difficulty options](assets/readme/local-song-difficulty.png)
 
-Want a duel? **Battle mode** puts two players head-to-head with attacks and gameplay effects.
+## Setlists and artists
+
+**Celebrate the games that defined a generation of rhythm gaming.** Browse curated Guitar Hero, Band Hero and Rock Band catalogs with game-specific filters, stages, career tiers, bonus songs and DLC where available.
+
+![Curated Guitar Hero and Rock Band game collection](assets/readme/setlist-games.png)
+
+![Guitar Hero III repertoire with career tiers, DLC filters and song cards](assets/readme/setlist-guitar-hero-iii.png)
+
+### Every artist, every era
+
+Browse bands alphabetically, search the repertoire, sort by song count, dive into specific albums and add your favorite charts to a playlist. The genre catalog also includes subgenres and a reroll option for discovering something different.
+
+![Band directory with artist filters and song and album counts](assets/readme/setlist-bands.png)
+
+![Buckethead repertoire with album navigation and the Add to list menu](assets/readme/setlist-band-albums.png)
+
+![Genre and subgenre exploration with matching community chart results](assets/readme/setlist-genres.png)
+
+## Multiplayer
+
+**The stage is yours. Bring your friends.** Create public or private rooms, share a room code and play up to **three songs with six players**. Choose the difficulty and repertoire together, vote between four chart candidates and skip to a new selection. The game prepares the selected song automatically and tracks round scores and cumulative rankings.
+
+![Multiplayer lobby with settings for joining and creating public or private rooms](assets/readme/multiplayer-lobby.png)
+
+![Multiplayer pack selector with quick mixes, game setlists and band catalogs](assets/readme/multiplayer-packs.png)
+
+![Four multiplayer song candidates and the skip option during voting](assets/readme/multiplayer-voting.png)
 
 ![Two-player multiplayer demonstration with a 51-note streak and live round scores](assets/readme/gameplay-multiplayer.png)
 
-*Local multiplayer demonstration with simulated room data and an actual gameplay streak.*
+*Local multiplayer demonstration with simulated room data and actual gameplay input.*
 
-<details>
-<summary>Take a look inside the multiplayer lobby</summary>
+## Battle mode
 
-<br>
+**Turn a friendly rivalry into a guitar duel.** Battle is a two-player competition where completing special phrases earns attacks. Store your attacks, fire them against your opponent, deal with their effects and keep your rock meter alive.
 
-![Public and private room options, game packs and difficulty selection](assets/readme/multiplayer-lobby.png)
+| Attack | Effect |
+| --- | --- |
+| **Amp Overload** | Interferes with the note highway through distortion and visual effects. |
+| **Broken String** | Temporarily disables a fret. Repair it by pressing its key repeatedly. |
+| **Double Notes** | Adds an extra fret to eligible upcoming notes. |
+| **Lefty Flip** | Reverses the visual direction of the fret lanes. |
 
-![Multiplayer song voting with four candidates and a skip option](assets/readme/multiplayer-voting.png)
+![Battle mode demonstration showing the active Broken String attack, attack inventory, streak and rival meters](assets/readme/battle-gameplay.png)
 
-</details>
+*Local Battle demonstration with a simulated rival attack, rendered by the game's Battle engine.*
 
-## Chase the perfect run
+## Scores, profiles and playlists
 
-Every song is another chance to beat your best. Review your precision, stars, longest combo and timing after each performance. Publish eligible scores to online chart leaderboards, or sign in to build your personal profile and song collections.
+**Make every run count.** Your performance report shows score, accuracy, longest combo, star rating, hit distribution and timing feedback. Eligible Chorus charts have difficulty-specific public leaderboards, while imported local songs have browser-local rankings.
 
-![Full combo results with 100 percent accuracy and five stars](assets/readme/results-full-combo.png)
+![Full combo results with 100 percent accuracy, five stars and timing feedback](assets/readme/results-full-combo.png)
 
-<details>
-<summary>Profiles, personal records and playlists</summary>
+### Build your player profile
 
-<br>
+Sign in to keep your best runs, full combos and registered scores in one place. Review your records by difficulty, sort them by recent performance, score or accuracy, and save your preferences.
 
-![Demo profile with best runs, accuracy, score and rank](assets/readme/profile-scores.png)
+![Demo Player profile showing full combos, best runs, difficulty filters and ranks](assets/readme/profile-scores.png)
 
 *Example profile and fictional score history for documentation.*
 
-![Create a custom song list with Chorus Encore filters](assets/readme/profile-create-list.png)
+### Make the ultimate setlist
 
-![Manage a saved song list](assets/readme/profile-saved-lists.png)
+Save individual songs as favorites, or create up to 12 custom song lists using Chorus Encore filters. A list can contain up to 80 compatible songs and can also be used as a multiplayer pack.
 
-</details>
+![Song-list creator with exact and exclude filters for artists, albums, genres, years and charters](assets/readme/profile-create-list.png)
 
-## Your game, your way
+![Saved playlist showing individual songs and management actions](assets/readme/profile-saved-lists.png)
 
-Play with five customizable keyboard frets, a gamepad, or a compatible guitar controller. Start on Easy, push yourself to Expert, and dial in your timing with independent audio, screen and input calibration.
+## Make it your own
 
-**No Fail · Flexible chords · Open notes · Custom hit feedback · Light and dark themes**
+**From your first chord to your toughest chart, play your way.** FRETLINE supports remappable keyboard controls, gamepads and compatible guitar controllers, independent audio and timing calibration, adjustable sound effects and music volume, flexible chords, open notes, note streaks and configurable judgement feedback.
 
-<details>
-<summary>Default controls and settings gallery</summary>
-
-<br>
+### Default keyboard controls
 
 | Green | Red | Yellow | Blue | Orange |
 | --- | --- | --- | --- | --- |
 | <kbd>A</kbd> | <kbd>S</kbd> | <kbd>J</kbd> | <kbd>K</kbd> | <kbd>L</kbd> |
 
-**Open note** <kbd>Q</kbd> · **Star Power** <kbd>Space</kbd> · **Pause** <kbd>P</kbd> · **Restart (solo)** <kbd>R</kbd>
+**Open note** <kbd>Q</kbd> · **Star Power / Battle attack** <kbd>Space</kbd> · **Pause** <kbd>P</kbd> · **Restart (solo)** <kbd>R</kbd>
 
-<p align="center">
-  <img src="assets/readme/settings-controls.png" alt="Default keyboard and controller mappings" width="660">
-</p>
+<p align="center"><img src="assets/readme/settings-controls.png" alt="Default keyboard and customizable controller mappings" width="684"></p>
 
 *Legacy fret labels were translated into English for this capture.*
 
-<p align="center">
-  <img src="assets/readme/settings-audio-sync.png" alt="Music and effects volumes and separate audio, screen and input calibration" width="660">
-</p>
+<p align="center"><img src="assets/readme/settings-audio-sync.png" alt="Music and effects volume controls with audio, screen and input synchronization calibration" width="684"></p>
 
-<p align="center">
-  <img src="assets/readme/settings-gameplay.png" alt="No Fail, open notes, flexible chords, note streaks and hit feedback" width="660">
-</p>
+<p align="center"><img src="assets/readme/settings-gameplay.png" alt="No Fail, open notes, flexible chords, note streaks, hit feedback and judgement position" width="684"></p>
 
-</details>
+### Your style and language
+
+Switch between dark and light themes, and choose **English**, **Español** or **Português** from the language selector.
+
+![Game catalog displayed in FRETLINE's light theme](assets/readme/light-theme.png)
 
 ---
 
 <div align="center">
 
-## Ready to play?
+## Ready to chase the beat?
 
-Pick a song, turn up the volume and see how far your streak can go.
+**Find your favorite song. Turn up the volume. Go for the full combo.**
 
-<a href="https://guitar-magestic.web.app"><img src="assets/readme/play-now.png" alt="Play FRETLINE now" width="225"></a>
+<a href="https://guitar-magestic.web.app"><img src="assets/readme/play-now.png" alt="Launch FRETLINE in your browser" width="225"></a>
+
+[GitHub](https://github.com/ezepalleros/fretline-project) · [Report an issue](https://github.com/ezepalleros/fretline-project/issues)
 
 </div>
 
@@ -173,14 +159,11 @@ Pick a song, turn up the volume and see how far your streak can go.
 
 ## About the project
 
-FRETLINE is an independent, non-commercial fan project developed by **ElequiWeb**. It is built with vanilla JavaScript, HTML, CSS, Web Audio and Firebase Realtime Database. Song charts and audio remain in memory during gameplay, with preferences, lists and scores handled separately.
+Developed by **ElequiWeb**, FRETLINE is an independent, non-commercial fan project built with HTML, CSS, vanilla JavaScript, Web Audio and Firebase Realtime Database, with no bundler or build step.
 
-<details>
-<summary><strong>For developers — local setup and supported formats</strong></summary>
+Song charts and audio stay in memory during gameplay. Browser preferences, saved lists and scores are handled separately. Scores are calculated client-side for casual online competition. Solo runs using No Fail are excluded from publishing.
 
-<br>
-
-Clone the source and serve the project directory using a static HTTP server.
+### Run from the source
 
 ```bash
 git clone https://github.com/ezepalleros/fretline-project.git
@@ -188,19 +171,7 @@ cd fretline-project
 python -m http.server 8000
 ```
 
-Visit [localhost:8000](http://localhost:8000/). Local gameplay also works by opening `index.html` directly. A local HTTP server is recommended for cookies and Web Crypto.
-
-- **Chart formats:** `.chart`, `.mid` and compatible Chorus Encore `.sng` packages.
-- **Audio:** OGG, Opus, MP3 and WAV, subject to browser support. Compatible packages can contain multiple instrument stems.
-- **Optional files:** `song.ini` metadata and album artwork.
-- **Architecture:** static HTML, CSS and ordered classic scripts, with no bundler or build step.
-- **Firebase:** online rooms, accounts and public rankings use Firebase Authentication and Realtime Database. Copy `js/firebase-config.example.js` to `js/firebase-config.js` and configure a public web API key and database URL for your own project. Enable the appropriate sign-in providers and configure secure database rules before using online features.
-
-Local songs remain playable without Firebase. Their scores are stored in browser-local rankings. Chorus scores are calculated client-side and online rankings are intended for casual play. Solo runs using No Fail are excluded from publishing.
-
-The catalog can include community chart matches and metadata with varying levels of accuracy or provenance.
-
-</details>
+Open [localhost:8000](http://localhost:8000/). Local gameplay can also run directly from `index.html`. For online features, configure Firebase Authentication and Realtime Database using the public checkout's `js/firebase-config.example.js` template and secure rules for your own project.
 
 ## Credits
 
@@ -209,10 +180,7 @@ The catalog can include community chart matches and metadata with varying levels
 - [OpenMoji](https://openmoji.org/) — icons and emoji under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - Rajdhani by Indian Type Foundry — [SIL Open Font License 1.1](assets/fonts/OFL.txt).
 
-<details>
-<summary>Sound effects</summary>
-
-<br>
+### Sound effects
 
 The following Freesound recordings are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Recordings may have been trimmed, edited or converted to MP3.
 
@@ -222,7 +190,5 @@ The following Freesound recordings are licensed under [CC BY 4.0](https://creati
 | [boo 01.wav](https://freesound.org/s/336997/) | tim.kahn |
 | [Concert Applause 1](https://freesound.org/s/166434/) | ultradust |
 | [Power Down.wav](https://freesound.org/s/529558/) | DrMrSir |
-
-</details>
 
 FRETLINE is not affiliated with, endorsed, sponsored, or approved by Activision Publishing, Inc., Microsoft, RedOctane, Neversoft, Vicarious Visions, Harmonix Music Systems, Inc., Epic Games, Inc., or MTV Games. Guitar Hero®, Band Hero®, Rock Band®, and all related titles, logos and artwork are trademarks of their respective owners.
