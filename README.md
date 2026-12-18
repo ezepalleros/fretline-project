@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://guitar-magestic.web.app"><img src="assets/readme/banner.png" alt="FRETLINE v1.0 home screen — Chase the Beat" width="890"></a>
+<a href="https://guitar-magestic.web.app"><img src="assets/readme/banner-clean.png" alt="FRETLINE v1.0 home screen — Chase the Beat" width="890"></a>
 
 # FRETLINE
 
@@ -52,8 +52,8 @@ Discover community charts, chase a full combo, build your ultimate setlist and t
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/readme/gameplay-local-demo.png" alt="Five-fret highway with a 50-note streak, perfect timing and the maximum multiplier"></td>
-    <td width="50%"><img src="assets/readme/gameplay-local-demo-star-power.png" alt="Star Power active, a 60-note streak and an eight-times multiplier"></td>
+    <td width="50%"><img src="assets/readme/gameplay-local-demo-clean.png" alt="Five-fret highway with a 50-note streak, perfect timing and the maximum multiplier"></td>
+    <td width="50%"><img src="assets/readme/gameplay-local-demo-star-power-clean.png" alt="Star Power active, a 60-note streak and an eight-times multiplier"></td>
   </tr>
   <tr>
     <td align="center"><sub>The five-fret highway at maximum multiplier</sub></td>
@@ -71,8 +71,8 @@ Discover community charts, chase a full combo, build your ultimate setlist and t
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/readme/home-lobby.png" alt="FRETLINE home screen with Chorus Encore search and latest charts"></td>
-    <td width="50%"><img src="assets/readme/chorus-search.png" alt="Chorus Encore search results with guitar difficulties and chart details"></td>
+    <td width="50%"><img src="assets/readme/home-lobby-clean.png" alt="FRETLINE home screen with Chorus Encore search and latest charts"></td>
+    <td width="50%"><img src="assets/readme/chorus-search-clean.png" alt="Chorus Encore search results with guitar difficulties and chart details"></td>
   </tr>
   <tr>
     <td align="center"><sub>Home screen and latest charts</sub></td>
@@ -80,14 +80,14 @@ Discover community charts, chase a full combo, build your ultimate setlist and t
   </tr>
 </table>
 
-<p align="center"><img src="assets/readme/advanced-search.png" alt="Advanced Chorus Encore search with six filters" width="720"></p>
+<p align="center"><img src="assets/readme/advanced-search-clean.png" alt="Advanced Chorus Encore search with six filters" width="720"></p>
 <p align="center"><sub>Advanced search with exact and exclude filters</sub></p>
 
 ### Play your own charts
 
 Load a folder or select compatible files directly. Charts can use `.chart` or `.mid` with OGG, Opus, MP3 or WAV audio, plus optional `song.ini` metadata and artwork. Compatible Chorus Encore `.sng` packages can contain multiple instrument stems.
 
-<p align="center"><img src="assets/readme/local-song-difficulty.png" alt="A loaded local song with audio information and four guitar difficulties" width="720"></p>
+<p align="center"><img src="assets/readme/local-song-difficulty-clean.png" alt="A loaded local song with audio information and four guitar difficulties" width="720"></p>
 
 ---
 
@@ -97,8 +97,8 @@ Load a folder or select compatible files directly. Charts can use `.chart` or `.
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/readme/setlist-games.png" alt="Curated Guitar Hero and Rock Band game collection"></td>
-    <td width="50%"><img src="assets/readme/setlist-guitar-hero-iii.png" alt="Guitar Hero III repertoire with career tiers, DLC filters and song cards"></td>
+    <td width="50%"><img src="assets/readme/setlist-games-clean.png" alt="Curated Guitar Hero and Rock Band game collection"></td>
+    <td width="50%"><img src="assets/readme/setlist-guitar-hero-iii-clean.png" alt="Guitar Hero III repertoire with career tiers, DLC filters and song cards"></td>
   </tr>
   <tr>
     <td align="center"><sub>Game collection</sub></td>
@@ -110,13 +110,13 @@ Load a folder or select compatible files directly. Charts can use `.chart` or `.
 
 Browse bands alphabetically, search the repertoire, sort by song count, dive into specific albums and add your favorite charts to a playlist. The genre catalog includes subgenres and a reroll option for discovering something different.
 
-<p align="center"><img src="assets/readme/setlist-bands.png" alt="Band directory with artist filters and song and album counts" width="890"></p>
+<p align="center"><img src="assets/readme/setlist-bands-clean.png" alt="Band directory with artist filters and song and album counts" width="890"></p>
 <p align="center"><sub>Band directory</sub></p>
 
-<p align="center"><img src="assets/readme/setlist-band-albums.png" alt="Buckethead repertoire with album navigation and song cards" width="890"></p>
+<p align="center"><img src="assets/readme/setlist-band-albums-clean.png" alt="Buckethead repertoire with album navigation and song cards" width="890"></p>
 <p align="center"><sub>Album navigation and songs</sub></p>
 
-<p align="center"><img src="assets/readme/setlist-genres.png" alt="Genre and subgenre exploration with matching community chart results" width="890"></p>
+<p align="center"><img src="assets/readme/setlist-genres-clean.png" alt="Genre and subgenre exploration with matching community chart results" width="890"></p>
 <p align="center"><sub>Genres and subgenres</sub></p>
 
 ---
@@ -127,16 +127,16 @@ Browse bands alphabetically, search the repertoire, sort by song count, dive int
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/readme/multiplayer-lobby.png" alt="Multiplayer lobby to join or create public or private rooms"></td>
-    <td width="50%"><img src="assets/readme/multiplayer-packs.png" alt="Pack selector with quick mixes, game setlists and band catalogs"></td>
+    <td width="50%"><img src="assets/readme/multiplayer-lobby-clean.png" alt="Multiplayer lobby to join or create public or private rooms"></td>
+    <td width="50%"><img src="assets/readme/multiplayer-packs-clean.png" alt="Pack selector with quick mixes, game setlists and band catalogs"></td>
   </tr>
   <tr>
     <td align="center"><sub>Lobby</sub></td>
     <td align="center"><sub>Pack selection</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="assets/readme/multiplayer-voting.png" alt="Four song candidates and the skip option during voting"></td>
-    <td width="50%"><img src="assets/readme/gameplay-multiplayer.png" alt="Online run on Visions with the live round score and multiplayer HUD"></td>
+    <td width="50%"><img src="assets/readme/multiplayer-voting-clean.png" alt="Four song candidates and the skip option during voting"></td>
+    <td width="50%"><img src="assets/readme/gameplay-multiplayer-clean.png" alt="Online run on Visions with the live round score and multiplayer HUD"></td>
   </tr>
   <tr>
     <td align="center"><sub>Song voting</sub></td>
@@ -159,7 +159,7 @@ Browse bands alphabetically, search the repertoire, sort by song count, dive int
 | **Double Notes** | Adds an extra fret to eligible upcoming notes. |
 | **Lefty Flip** | Reverses the visual direction of the fret lanes. |
 
-<p align="center"><img src="assets/readme/battle-mode.png" alt="Battle mode selected in the original room creation screen" width="720"></p>
+<p align="center"><img src="assets/readme/battle-mode-clean.png" alt="Battle mode selected in the original room creation screen" width="720"></p>
 <p align="center"><sub>Battle (2 players) selected in the room setup.</sub></p>
 
 ---
@@ -168,13 +168,13 @@ Browse bands alphabetically, search the repertoire, sort by song count, dive int
 
 **Make every run count.** Your performance report shows score, accuracy, longest combo, star rating, hit distribution and timing feedback. Eligible Chorus charts have public leaderboards per difficulty, while imported local songs get browser-local rankings.
 
-<p align="center"><img src="assets/readme/results-full-combo.png" alt="Full combo results with 100 percent accuracy, five stars and timing feedback" width="720"></p>
+<p align="center"><img src="assets/readme/results-full-combo-clean.png" alt="Full combo results with 100 percent accuracy, five stars and timing feedback" width="720"></p>
 
 ### Player profile
 
 Sign in to keep your best runs, full combos and registered scores in one place. Review your records by difficulty, sort by recent performance, score or accuracy, and save your preferences.
 
-<p align="center"><img src="assets/readme/profile-scores.png" alt="Player profile with full combos, best runs, difficulty filters and ranks" width="720"></p>
+<p align="center"><img src="assets/readme/profile-scores-clean.png" alt="Player profile with full combos, best runs, difficulty filters and ranks" width="720"></p>
 <p align="center"><sub>Original profile capture with identifying account details cropped.</sub></p>
 
 ### Custom setlists
@@ -183,8 +183,8 @@ Save individual songs as favorites, or create up to **12 custom song lists** usi
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/readme/profile-create-list.png" alt="Song-list creator with exact and exclude filters"></td>
-    <td width="50%"><img src="assets/readme/profile-saved-lists.png" alt="Saved playlist with individual songs and management actions"></td>
+    <td width="50%"><img src="assets/readme/profile-create-list-clean.png" alt="Song-list creator with exact and exclude filters"></td>
+    <td width="50%"><img src="assets/readme/profile-saved-lists-clean.png" alt="Saved playlist with individual songs and management actions"></td>
   </tr>
   <tr>
     <td align="center"><sub>List creator</sub></td>
@@ -211,20 +211,20 @@ Save individual songs as favorites, or create up to **12 custom song lists** usi
 | Pause | <kbd>P</kbd> |
 | Restart (solo) | <kbd>R</kbd> |
 
-<p align="center"><img src="assets/readme/settings-controls.png" alt="Keyboard and controller mappings" width="660"></p>
+<p align="center"><img src="assets/readme/settings-controls-clean.png" alt="Keyboard and controller mappings" width="660"></p>
 <p align="center"><sub>Controls</sub></p>
 
-<p align="center"><img src="assets/readme/settings-audio-sync.png" alt="Volume controls with audio, screen and input calibration" width="660"></p>
+<p align="center"><img src="assets/readme/settings-audio-sync-clean.png" alt="Volume controls with audio, screen and input calibration" width="660"></p>
 <p align="center"><sub>Audio and sync</sub></p>
 
-<p align="center"><img src="assets/readme/settings-gameplay.png" alt="No Fail, open notes, flexible chords, note streaks and judgement position" width="660"></p>
+<p align="center"><img src="assets/readme/settings-gameplay-clean.png" alt="No Fail, open notes, flexible chords, note streaks and judgement position" width="660"></p>
 <p align="center"><sub>Gameplay options</sub></p>
 
 ### Theme and language
 
 Switch between dark and light themes, and choose **English**, **Español** or **Português** from the language selector.
 
-<p align="center"><img src="assets/readme/light-theme.png" alt="Game catalog in FRETLINE's light theme" width="720"></p>
+<p align="center"><img src="assets/readme/light-theme-clean.png" alt="Game catalog in FRETLINE's light theme" width="720"></p>
 
 ---
 
