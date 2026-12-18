@@ -50,12 +50,8 @@ Discover community charts, chase a full combo, build your ultimate setlist and t
 **Get into the rhythm, master the highway and push your score as high as it can go.** Play any of the available Easy, Medium, Hard or Expert guitar tracks with responsive hit feedback and a live rock meter.
 
 <img src="assets/readme/gameplay-local-demo-clean.png" alt="Five-fret highway with a 50-note streak, perfect timing and the maximum multiplier" width="890">
-<p align="center"><sub>The five-fret highway at maximum multiplier</sub></p>
 
 <img src="assets/readme/gameplay-local-demo-star-power-clean.png" alt="Star Power active, a 60-note streak and an eight-times multiplier" width="890">
-<p align="center"><sub>Star Power active with an 8x multiplier</sub></p>
-
-<sub>Gameplay captures use an original local demonstration chart, *Midnight Circuit*.</sub>
 
 ---
 
@@ -66,10 +62,8 @@ Discover community charts, chase a full combo, build your ultimate setlist and t
 **Your entire music taste in one place.** Search community charts on [Chorus Encore](https://www.enchor.us/), discover newly added songs, pick a difficulty and jump straight in. Advanced search offers six independent filters (song, artist, album, genre, year and charter), including exact matches and exclusions.
 
 <img src="assets/readme/chorus-search-clean.png" alt="Chorus Encore search results with guitar difficulties and chart details" width="890">
-<p align="center"><sub>Chorus Encore search</sub></p>
 
 <p align="center"><img src="assets/readme/advanced-search-clean.png" alt="Advanced Chorus Encore search with six filters" width="890"></p>
-<p align="center"><sub>Advanced search with exact and exclude filters</sub></p>
 
 <details>
 <summary><b>Explore the home screen and latest charts</b></summary>
@@ -93,23 +87,18 @@ Load a folder or select compatible files directly. Charts can use `.chart` or `.
 **Celebrate the games that defined a generation of rhythm gaming.** Browse curated Guitar Hero, Band Hero and Rock Band catalogs with game-specific filters, stages, career tiers, bonus songs and DLC where available.
 
 <img src="assets/readme/setlist-games-clean.png" alt="Curated Guitar Hero and Rock Band game collection" width="890">
-<p align="center"><sub>Game collection</sub></p>
 
 <img src="assets/readme/setlist-guitar-hero-iii-clean.png" alt="Guitar Hero III repertoire with career tiers, DLC filters and song cards" width="890">
-<p align="center"><sub>Guitar Hero III with career tiers and DLC</sub></p>
 
 ### Every artist, every era
 
 Browse bands alphabetically, search the repertoire, sort by song count, dive into specific albums and add your favorite charts to a playlist. The genre catalog includes subgenres and a reroll option for discovering something different.
 
 <p align="center"><img src="assets/readme/setlist-bands-clean.png" alt="Band directory with artist filters and song and album counts" width="890"></p>
-<p align="center"><sub>Band directory</sub></p>
 
 <p align="center"><img src="assets/readme/setlist-band-albums-clean.png" alt="Buckethead repertoire with album navigation and song cards" width="890"></p>
-<p align="center"><sub>Album navigation and songs</sub></p>
 
 <p align="center"><img src="assets/readme/setlist-genres-clean.png" alt="Genre and subgenre exploration with matching community chart results" width="890"></p>
-<p align="center"><sub>Genres and subgenres</sub></p>
 
 ---
 
@@ -120,7 +109,6 @@ Browse bands alphabetically, search the repertoire, sort by song count, dive int
 **The stage is yours. Bring your friends.** Create public or private rooms, share a room code and play up to **three songs with six players**. Choose the difficulty and repertoire together, vote between four chart candidates, or skip to a new selection. The game prepares the chosen song automatically and tracks round scores and cumulative rankings.
 
 <img src="assets/readme/multiplayer-lobby-clean.png" alt="Multiplayer lobby to join or create public or private rooms" width="890">
-<p align="center"><sub>Public and private rooms</sub></p>
 
 ### Choose a pack and vote for the next song
 
@@ -128,9 +116,6 @@ Browse bands alphabetically, search the repertoire, sort by song count, dive int
 <img src="assets/readme/multiplayer-voting-clean.png" alt="Four song candidates and the skip option during voting" width="890">
 
 <img src="assets/readme/gameplay-multiplayer-clean.png" alt="Online run on Visions with the live round score and multiplayer HUD" width="890">
-<p align="center"><sub>Live round scores</sub></p>
-
-<sub>Original multiplayer voting and gameplay captures.</sub>
 
 ### Battle mode
 
@@ -144,7 +129,6 @@ Browse bands alphabetically, search the repertoire, sort by song count, dive int
 | **Lefty Flip** | Reverses the visual direction of the fret lanes. |
 
 <p align="center"><img src="assets/readme/battle-mode-clean.png" alt="Battle mode selected in the original room creation screen" width="720"></p>
-<p align="center"><sub>Battle (2 players) selected in the room setup.</sub></p>
 
 ---
 
@@ -169,16 +153,12 @@ Sign in to keep track of your progress and build a personal library. Review your
 | Preferences | Sync your account's control and gameplay preferences. |
 
 <p align="center"><img src="assets/readme/profile-scores-clean.png" alt="Player profile with full combos, best runs, difficulty filters and ranks" width="720"></p>
-<p align="center"><sub>Personal records, Full Combos and ranks</sub></p>
 
 ### Custom setlists
 
 Save individual songs as favorites, or create up to **12 custom song lists** using Chorus Encore filters. Each list holds up to **80 compatible songs** and can also be used as a multiplayer pack.
 
 <img src="assets/readme/profile-saved-lists-clean.png" alt="Saved playlist with individual songs and management actions" width="890">
-<p align="center"><sub>Saved song lists</sub></p>
-
-<p align="center"><sub>Create a list from six search filters</sub></p>
 
 <img src="assets/readme/profile-create-list-clean.png" alt="Song-list creator with exact and exclude filters" width="890">
 
@@ -188,32 +168,24 @@ Save individual songs as favorites, or create up to **12 custom song lists** usi
 
 <img src="assets/readme/banner-settings.png" alt="Settings — fine-tune the way you play" width="890">
 
-**From your first chord to your toughest chart, play your way.** FRETLINE supports remappable keyboard controls, gamepads and compatible guitar controllers, independent audio and timing calibration, adjustable music and effects volume, flexible chords, open notes, note streaks and configurable judgement feedback.
+**Play your way.** Fine-tune FRETLINE for your setup, from your first chord to your toughest chart.
 
-### Make FRETLINE your own
+- **Controls** — Remap your keyboard, gamepad or compatible guitar controller.
+- **Audio & sync** — Adjust music and effects volume, and calibrate sound, screen and input latency independently.
+- **Gameplay** — Customize No Fail, open notes, flexible chords, note streaks and hit judgement feedback.
+- **Appearance** — Switch between light and dark themes, with English, Spanish and Portuguese available.
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><b>Controls</b><br>Remap the five frets, open note and Star Power on your keyboard, gamepad or guitar.<br><br><a href="assets/readme/settings-controls-clean.png"><img src="assets/readme/settings-controls-clean.png" alt="Keyboard and controller mappings" width="420"></a></td>
-    <td width="50%" valign="top"><b>Audio &amp; sync</b><br>Set music and effect levels, then adjust sound, screen and input timing independently.<br><br><a href="assets/readme/settings-audio-sync-clean.png"><img src="assets/readme/settings-audio-sync-clean.png" alt="Volume controls with audio, screen and input calibration" width="420"></a></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><b>Gameplay options</b><br>Enable No Fail, open notes or flexible chords and choose how streaks and hit judgement appear.<br><br><a href="assets/readme/settings-gameplay-clean.png"><img src="assets/readme/settings-gameplay-clean.png" alt="No Fail, open notes, flexible chords, note streaks and judgement position" width="420"></a></td>
-    <td width="50%" valign="top"><b>Theme &amp; language</b><br>Switch between dark and light themes and choose English, Español or Português.<br><br><a href="assets/readme/light-theme-clean.png"><img src="assets/readme/light-theme-clean.png" alt="Game catalog in FRETLINE's light theme" width="420"></a><br><br>
-      <b>Default keyboard controls</b>
-      <table>
-        <tr><th>Action</th><th>Key</th></tr>
-        <tr><td>🟢 Green · 🔴 Red · 🟡 Yellow · 🔵 Blue · 🟠 Orange</td><td><kbd>A</kbd> <kbd>S</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></td></tr>
-        <tr><td>Open note</td><td><kbd>Q</kbd></td></tr>
-        <tr><td>Star Power / Battle attack</td><td><kbd>Space</kbd></td></tr>
-        <tr><td>Pause</td><td><kbd>P</kbd></td></tr>
-        <tr><td>Restart (solo)</td><td><kbd>R</kbd></td></tr>
-      </table>
-    </td>
-  </tr>
-</table>
+### Default keyboard controls
 
-<sub>Select any screenshot to see it at its original resolution.</sub>
+| 🟢 Green | 🔴 Red | 🟡 Yellow | 🔵 Blue | 🟠 Orange |
+| :---: | :---: | :---: | :---: | :---: |
+| <kbd>A</kbd> | <kbd>S</kbd> | <kbd>J</kbd> | <kbd>K</kbd> | <kbd>L</kbd> |
+
+| Open note | Star Power / Battle attack | Pause | Restart (solo) |
+| :---: | :---: | :---: | :---: |
+| <kbd>Q</kbd> | <kbd>Space</kbd> | <kbd>P</kbd> | <kbd>R</kbd> |
+
+<p align="center"><img src="assets/readme/settings-calibration.png" alt="Independent sound, screen and input calibration with adjustment controls" width="660"></p>
 
 ---
 
