@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#04020a"/>
+      <stop offset="55%" stop-color="#100820"/>
+      <stop offset="100%" stop-color="#200d3d"/>
+    </linearGradient>
+    <linearGradient id="note" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3df5a6"/>
+      <stop offset="25%" stop-color="#ff496e"/>
+      <stop offset="50%" stop-color="#ffe36e"/>
+      <stop offset="75%" stop-color="#4aa8ff"/>
+      <stop offset="100%" stop-color="#3df5a6"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#8c62ff" stroke-opacity=".35"/>
+  <text x="32" y="45" fill="url(#note)" font-size="43" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" filter="url(#glow)">♫</text>
+</svg>
