@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://guitar-magestic.web.app"><img src="assets/readme/banner.png" alt="FRETLINE — Chase the Beat" width="890"></a>
+<a href="https://guitar-magestic.web.app"><img src="assets/readme/banner.png" alt="FRETLINE v1.0 home screen — Chase the Beat" width="890"></a>
 
 # FRETLINE
 
@@ -9,7 +9,7 @@
 A free guitar rhythm game for your browser, in the spirit of Guitar Hero and Rock Band.<br>
 Discover community charts, chase a full combo, build your ultimate setlist and take on your friends.
 
-<a href="https://guitar-magestic.web.app"><img src="assets/readme/play-now.png" alt="Play FRETLINE now" width="225"></a>
+**[▶ Play FRETLINE now](https://guitar-magestic.web.app)**
 
 ![Status](https://img.shields.io/badge/status-live-brightgreen)
 ![Stack](https://img.shields.io/badge/stack-vanilla_JS-f7df1e)
@@ -71,11 +71,11 @@ Discover community charts, chase a full combo, build your ultimate setlist and t
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/readme/home-lobby.png" alt="FRETLINE home screen with release panel and Chorus Encore search"></td>
+    <td width="50%"><img src="assets/readme/home-lobby.png" alt="FRETLINE home screen with Chorus Encore search and latest charts"></td>
     <td width="50%"><img src="assets/readme/chorus-search.png" alt="Chorus Encore search results with guitar difficulties and chart details"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Home screen and release panel</sub></td>
+    <td align="center"><sub>Home screen and latest charts</sub></td>
     <td align="center"><sub>Chorus Encore search</sub></td>
   </tr>
 </table>
@@ -110,18 +110,14 @@ Load a folder or select compatible files directly. Charts can use `.chart` or `.
 
 Browse bands alphabetically, search the repertoire, sort by song count, dive into specific albums and add your favorite charts to a playlist. The genre catalog includes subgenres and a reroll option for discovering something different.
 
-<table>
-  <tr>
-    <td width="33%"><img src="assets/readme/setlist-bands.png" alt="Band directory with artist filters and song and album counts"></td>
-    <td width="33%"><img src="assets/readme/setlist-band-albums.png" alt="Buckethead repertoire with album navigation and the Add to list menu"></td>
-    <td width="33%"><img src="assets/readme/setlist-genres.png" alt="Genre and subgenre exploration with matching community chart results"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Band directory</sub></td>
-    <td align="center"><sub>Albums and "Add to list"</sub></td>
-    <td align="center"><sub>Genres and subgenres</sub></td>
-  </tr>
-</table>
+<p align="center"><img src="assets/readme/setlist-bands.png" alt="Band directory with artist filters and song and album counts" width="890"></p>
+<p align="center"><sub>Band directory</sub></p>
+
+<p align="center"><img src="assets/readme/setlist-band-albums.png" alt="Buckethead repertoire with album navigation and song cards" width="890"></p>
+<p align="center"><sub>Album navigation and songs</sub></p>
+
+<p align="center"><img src="assets/readme/setlist-genres.png" alt="Genre and subgenre exploration with matching community chart results" width="890"></p>
+<p align="center"><sub>Genres and subgenres</sub></p>
 
 ---
 
@@ -140,7 +136,7 @@ Browse bands alphabetically, search the repertoire, sort by song count, dive int
   </tr>
   <tr>
     <td width="50%"><img src="assets/readme/multiplayer-voting.png" alt="Four song candidates and the skip option during voting"></td>
-    <td width="50%"><img src="assets/readme/gameplay-multiplayer.png" alt="Two-player match with a 51-note streak and live round scores"></td>
+    <td width="50%"><img src="assets/readme/gameplay-multiplayer.png" alt="Online run on Visions with the live round score and multiplayer HUD"></td>
   </tr>
   <tr>
     <td align="center"><sub>Song voting</sub></td>
@@ -148,7 +144,7 @@ Browse bands alphabetically, search the repertoire, sort by song count, dive int
   </tr>
 </table>
 
-<sub>Local multiplayer demonstration with simulated room data and actual gameplay input.</sub>
+<sub>Original multiplayer voting and gameplay captures.</sub>
 
 ---
 
@@ -163,8 +159,8 @@ Browse bands alphabetically, search the repertoire, sort by song count, dive int
 | **Double Notes** | Adds an extra fret to eligible upcoming notes. |
 | **Lefty Flip** | Reverses the visual direction of the fret lanes. |
 
-<p align="center"><img src="assets/readme/battle-gameplay.png" alt="Battle mode with an active Broken String attack, attack inventory, streak and rival meters" width="720"></p>
-<p align="center"><sub>Local Battle demonstration with a simulated rival attack, rendered by the game's Battle engine.</sub></p>
+<p align="center"><img src="assets/readme/battle-mode.png" alt="Battle mode selected in the original room creation screen" width="720"></p>
+<p align="center"><sub>Battle (2 players) selected in the room setup.</sub></p>
 
 ---
 
@@ -178,8 +174,8 @@ Browse bands alphabetically, search the repertoire, sort by song count, dive int
 
 Sign in to keep your best runs, full combos and registered scores in one place. Review your records by difficulty, sort by recent performance, score or accuracy, and save your preferences.
 
-<p align="center"><img src="assets/readme/profile-scores.png" alt="Demo Player profile with full combos, best runs, difficulty filters and ranks" width="720"></p>
-<p align="center"><sub>Example profile with a fictional score history.</sub></p>
+<p align="center"><img src="assets/readme/profile-scores.png" alt="Player profile with full combos, best runs, difficulty filters and ranks" width="720"></p>
+<p align="center"><sub>Original profile capture with identifying account details cropped.</sub></p>
 
 ### Custom setlists
 
@@ -215,18 +211,14 @@ Save individual songs as favorites, or create up to **12 custom song lists** usi
 | Pause | <kbd>P</kbd> |
 | Restart (solo) | <kbd>R</kbd> |
 
-<table>
-  <tr>
-    <td width="33%"><img src="assets/readme/settings-controls.png" alt="Keyboard and controller mappings"></td>
-    <td width="33%"><img src="assets/readme/settings-audio-sync.png" alt="Volume controls with audio, screen and input calibration"></td>
-    <td width="33%"><img src="assets/readme/settings-gameplay.png" alt="No Fail, open notes, flexible chords, note streaks and judgement position"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Controls</sub></td>
-    <td align="center"><sub>Audio and sync</sub></td>
-    <td align="center"><sub>Gameplay options</sub></td>
-  </tr>
-</table>
+<p align="center"><img src="assets/readme/settings-controls.png" alt="Keyboard and controller mappings" width="660"></p>
+<p align="center"><sub>Controls</sub></p>
+
+<p align="center"><img src="assets/readme/settings-audio-sync.png" alt="Volume controls with audio, screen and input calibration" width="660"></p>
+<p align="center"><sub>Audio and sync</sub></p>
+
+<p align="center"><img src="assets/readme/settings-gameplay.png" alt="No Fail, open notes, flexible chords, note streaks and judgement position" width="660"></p>
+<p align="center"><sub>Gameplay options</sub></p>
 
 ### Theme and language
 
@@ -242,7 +234,7 @@ Switch between dark and light themes, and choose **English**, **Español** or **
 
 **Find your favorite song. Turn up the volume. Go for the full combo.**
 
-<a href="https://guitar-magestic.web.app"><img src="assets/readme/play-now.png" alt="Launch FRETLINE in your browser" width="225"></a>
+**[▶ Launch FRETLINE](https://guitar-magestic.web.app)**
 
 </div>
 
