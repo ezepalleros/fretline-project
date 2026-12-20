@@ -166,7 +166,8 @@ const Accounts=(()=>{
     const el=$id('accountStatus');if(!el)return;
     const text=acText(accountStatusSpec),isError=accountStatusError;
     el.classList.toggle('account-error',isError);
-    if(!text){el.replaceChildren();el.classList.remove('ui-inline-feedback');return;}
+    if(!text){el.replaceChildren();el.classList.remove('ui-inline-feedback');el.hidden=true;return;}
+    el.hidden=false;
     const key=accountStatusSpec?.key||'';
     const kind=isError?'error':/Saving|Restoring|Searching|Loading|Checking|Processing|Preparing/i.test(key)?'working':
       /Updated|Created|Signed|Saved|Closed|Completed|Added|Deleted/i.test(key)?'success':'info';

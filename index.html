@@ -21,10 +21,10 @@
 <link rel="stylesheet" href="css/sfx.css?v=1.3.71-credits-visual">
 <link rel="stylesheet" href="css/multiplayer.css?v=1.3.93-multipack">
 <link rel="stylesheet" href="css/multi-score-progress.css?v=1.3.123-multiplayer-firefox">
-<link rel="stylesheet" href="css/accounts.css?v=1.3.71-google-icon">
+<link rel="stylesheet" href="css/accounts.css?v=1.4.1-utf8-fix">
 <link rel="stylesheet" href="css/feedback.css?v=1.3.92-favorites">
-<link rel="stylesheet" href="css/visual-refresh.css?v=1.3.118-rajdhani-bbox">
-<link rel="stylesheet" href="css/theme-light.css?v=1.0-local-changelog">
+<link rel="stylesheet" href="css/visual-refresh.css?v=1.4.1-utf8-fix">
+<link rel="stylesheet" href="css/theme-light.css?v=1.4.1-utf8-fix">
 <link rel="stylesheet" href="css/sync-calibration.css?v=1.3.98-sync-calibration">
 </head>
 <body>
@@ -220,7 +220,7 @@
     </div>
     <div id="setlistListChips" class="setlist-chips setlist-list-picker" aria-label="Saved lists" data-i18n-attr="aria-label:setlist.listChipsAria" hidden></div>
     <div id="setlistListTools" class="setlist-library-tools setlist-list-tools" hidden>
-      <p class="tiny setlist-list-help"><span data-i18n="setlist.listHelpFavorites">Favorites is always available. Use the list icon on any song to add it to Favorites or another list.</span> <span id="setlistListHelpGuest" data-i18n="setlist.listHelpGuest" hidden>Log in to create more lists.</span></p>
+
       <label class="setlist-filter-label" for="setlistListFilter"><span data-i18n="setlist.listFilterLabel">Filter this list</span> <input id="setlistListFilter" type="search" autocomplete="off" placeholder="Song or band…" data-i18n-attr="placeholder:setlist.filterPlaceholder"></label>
     </div>
     <div id="setlistStatus" class="setlist-status" role="status" aria-live="polite" hidden></div>
@@ -476,7 +476,7 @@
 <div class="modal account-modal" id="accountModal" hidden>
  <div class="panel account-panel" role="dialog" aria-modal="true" aria-labelledby="accountHeading">
   <div class="panel-head"><h2 id="accountHeading" data-i18n="account.heading">FRETLINE ACCOUNT</h2><button id="accountClose" type="button" class="small ghost" aria-label="Close account" data-i18n-attr="aria-label:account.close">✕</button></div>
-  <p id="accountStatus" class="tiny account-notice" role="status" aria-live="polite" data-i18n="account.status">Sign in to save your lists and history. As a guest you can keep playing.</p>
+  <p id="accountStatus" class="tiny account-notice" role="status" aria-live="polite" data-i18n="account.status" hidden>Sign in to save your lists and history. As a guest you can keep playing.</p>
   <div id="accountGuest" class="account-gate">
    <div class="account-tabs" role="tablist" aria-label="Account access" data-i18n-attr="aria-label:account.gateAria">
     <button type="button" class="account-tab" id="accountModeLogin" aria-selected="true" role="tab" aria-controls="accountLoginForm" data-i18n="account.loginTab">Log in</button>
@@ -560,13 +560,13 @@
   </section>
  </div>
 </div>
-<script src="js/core.js?v=1.0-local-changelog"></script>
+<script src="js/core.js?v=1.4.3-v1.0.1"></script>
 <script src="js/scroll-lock.js?v=1.3.36"></script>
 <script src="js/feedback.js?v=1.3.65-i18n"></script>
-<script src="js/lang/en.js?v=1.0-local-changelog"></script>
-<script src="js/lang/es.js?v=1.0-local-changelog"></script>
-<script src="js/lang/pt.js?v=1.0-local-changelog"></script>
-<script src="js/i18n.js?v=1.0-local-changelog"></script>
+<script src="js/lang/en.js?v=1.4.3-v1.0.1"></script>
+<script src="js/lang/es.js?v=1.4.3-v1.0.1"></script>
+<script src="js/lang/pt.js?v=1.4.3-v1.0.1"></script>
+<script src="js/i18n.js?v=1.4.1-utf8-fix"></script>
 <script src="js/firebase-config.js"></script>
 <script src="js/preferences.js?v=1.3.111-launch-cleanup"></script>
 <script src="js/sfx.js?v=1.3.65-i18n"></script>
@@ -583,21 +583,21 @@
 <script src="js/stem-mix.js?v=1.3.111-launch-cleanup"></script>
 <script src="js/song-loader.js?v=1.3.111-launch-cleanup"></script>
 <script src="js/difficulty.js?v=1.3.65-i18n"></script>
-<script src="js/controls.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/controls.js?v=1.4.1-utf8-fix"></script>
 <script src="js/calibration.js?v=1.3.98-sync-calibration"></script>
 <script src="js/sng-reader.js?v=1.3.29"></script>
 <script src="js/chorus.js?v=1.3.66-setlist-chorus-advanced"></script>
-<script src="js/leaderboard.js?v=1.3.118-room-auth"></script>
+<script src="js/leaderboard.js?v=1.4.3-v1.0.1"></script>
 <script src="js/changelog.js?v=1.0-local-changelog"></script>
-<script src="js/events.js?v=1.0-local-changelog"></script>
+<script src="js/events.js?v=1.4.3-v1.0.1"></script>
 <script src="js/gh-legacy-setlist.js?v=1.0.6"></script>
 <script src="js/multiplayer-catalog.js?v=1.3.124-multi-pack-filter"></script>
 <script src="js/featured.js?v=1.3.67-textos-eliminados"></script>
-<script src="js/accounts.js?v=1.3.111-launch-cleanup"></script>
+<script src="js/accounts.js?v=1.4.1-utf8-fix"></script>
 <script src="js/battle-transport-firebase.js?v=1.3.123-multiplayer-firefox"></script>
 <script src="js/multiplayer.js?v=1.3.124-multi-pack-filter"></script>
 <script src="js/catalog-loader.js?v=1.3.111-launch-cleanup"></script>
-<script src="js/setlist.js?v=1.3.117-guitar-hero-scroll"></script>
+<script src="js/setlist.js?v=1.4.3-v1.0.1"></script>
 <script src="js/vendor/joypad.min.js?v=2.3.5"></script>
 <script src="js/gamepad.js?v=1.3.111-launch-cleanup"></script>
 <script src="js/keyboard-events.js?v=1.3.119-gameplay-performance"></script>

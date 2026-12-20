@@ -303,10 +303,15 @@ function paintReadyLeaderboardI18n(){
 }
 function renderReadyLeaderboard(){
   const card=$('readyLeaderboard');if(!card)return;
-  card.hidden=!state.song;
-  if(!state.song)return;
-  const local=localScoreId(leaderboardState.songId);
-  leaderboardI18n.ready={local};
+  const toggle=$('readyLeaderboardToggle');
+  const available=!!state.song&&/^c_[a-f0-9]{32}$/.test(leaderboardState.songId);
+  toggle.hidden=!available;
+  card.hidden=!available;
+  if(!available){
+    toggle.setAttribute('aria-expanded','false');
+    return;
+  }
+  leaderboardI18n.ready={local:false};
   paintReadyLeaderboardI18n();
   leaderboardState.difficulty=state.song.difficulty;
   const tabs=$('readyLeaderboardDifficulties');tabs.replaceChildren();

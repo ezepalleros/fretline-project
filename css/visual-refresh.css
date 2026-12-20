@@ -1707,6 +1707,7 @@ body:has(#game:not([hidden])) .header-shell{position:static}
   background:linear-gradient(120deg,rgba(28,18,72,.9),rgba(16,10,44,.9));
   color:#d3c9ee;
 }
+.account-notice[hidden],.account-notice:empty{display:none!important;margin:0!important;padding:0!important;border:0!important;min-height:0!important}
 .account-tabs{
   border-color:rgba(177,163,227,.24);
   background:linear-gradient(180deg,#0a0623,#08041c);

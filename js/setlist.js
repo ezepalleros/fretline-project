@@ -559,7 +559,7 @@ Sharp Dressed Man (Live)|ZZ Top`
   }
   function historicalRow(entry,position,renderResolved){
     const key=gameKey(entry),resolved=legacyResolved.get(key);
-    const makeResolved=renderResolved||((item)=>makeItem(item,{game:entry.game}));
+    const makeResolved=renderResolved||((item)=>makeItem(item,{game:[entry.game,entry.groupLabel].filter(Boolean).join(' · ')}));
     if(resolved?.item)return makeResolved(resolved.item);
     const row=document.createElement('article');row.className='setlist-historical-row';
     const index=document.createElement('span');index.className='setlist-index';index.textContent=String(position).padStart(2,'0');
@@ -883,6 +883,30 @@ Sharp Dressed Man (Live)|ZZ Top`
   }
   // Todos los juegos comparten la misma pila de controles: etiquetas de
   // categoría, selector de nivel/escenario o pack y, al final, el buscador.
+  // Catalog group IDs are stable. Localize only the labels rendered from them.
+  function gameGroupLabel(gameKey,group,label){
+    const key=`setlist.group.${gameKey}.${group}`;
+    const title=I18n.t(key);
+    if(group==='bonus')return I18n.t('setlist.group.bonus');
+    if(group==='coop')return I18n.t('setlist.group.coop');
+    if(group==='secretas')return I18n.t('setlist.group.hidden');
+    const numbered=/^(?:Nivel )?(\d{2}) · (.+)$/.exec(label);
+    if(numbered&&!group.startsWith('pack-')){
+      const [,n,original]=numbered;
+      const name=title!==key?title:group.startsWith('gig-')?original.split(' ? ')[0]:original;
+      const format=group.startsWith('quest-')?'chapter':group.startsWith('gig-')?'gig':'tier';
+      return I18n.t(`setlist.group.${format}`,{n,name});
+    }
+    return label.replace(/^Sencillos(?= \(|$)/,I18n.t('setlist.group.singles'))
+      .replace(/ \(sencillo\)$/,` (${I18n.t('setlist.group.single')})`)
+      .replace(/^Sencillo · /,`${I18n.t('setlist.group.single')} · `)
+      .replace(/^Álbum · /,`${I18n.t('setlist.group.album')} · `);
+  }
+  function matchesGroupText(entry,phrase,label){
+    const description=entry.title+' '+entry.artist+' ';
+    return !phrase||normalized(description+label).includes(phrase)||
+      normalized(description+entry.groupLabel).includes(phrase);
+  }
   function fillVenueSelect(selectId,allLabel,entries,current,labelOf){
     const select=$s(selectId);select.replaceChildren();
     const all=document.createElement('option');all.value='todos';
@@ -912,7 +936,7 @@ Sharp Dressed Man (Live)|ZZ Top`
       target.append(chip);
     }
     const scoped=gh3Entries.filter(e=>gh3Group==='todos'||gh3Part(e)===gh3Group);
-    gh3Venue=fillVenueSelect('setlistGh3Venue',I18n.t('setlist.all.levelsPacks'),scoped,gh3Venue);
+    gh3Venue=fillVenueSelect('setlistGh3Venue',I18n.t('setlist.all.levelsPacks'),scoped,gh3Venue,entry=>gameGroupLabel('gh3',entry.group,entry.groupLabel));
   }
   // Indica si el juego original usó una versión creada para él; esto NO
   // confirma por sí solo que el audio del chart de Chorus sea esa grabación.
@@ -928,8 +952,8 @@ Sharp Dressed Man (Live)|ZZ Top`
   }
   function gh3Card(entry){
     const item=entry.item;
-    if(!item||!/^[0-9a-f]{32}$/i.test(item.md5||''))return historicalRow({title:entry.title,artist:entry.artist,game:'GH III'},entry.order);
-    const row=makeItem(item,{game:'GH III · '+entry.groupLabel});
+    if(!item||!/^[0-9a-f]{32}$/i.test(item.md5||''))return historicalRow({title:entry.title,artist:entry.artist,game:'GH III',groupLabel:gameGroupLabel('gh3',entry.group,entry.groupLabel)},entry.order);
+    const row=makeItem(item,{game:'GH III · '+gameGroupLabel('gh3',entry.group,entry.groupLabel)});
     row.classList.add('setlist-gh3-card');
     const title=row.querySelector('.search-item-info strong');
     if(title)title.textContent=entry.title;
@@ -945,13 +969,13 @@ Sharp Dressed Man (Live)|ZZ Top`
     const phrase=normalized($s('setlistFilterText').value),only=$s('setlistOnlyResolved').checked;
     const filtered=gh3Entries.filter(e=>(gh3Group==='todos'||gh3Part(e)===gh3Group)
       &&(gh3Venue==='todos'||e.group===gh3Venue)
-      &&(!phrase||normalized(e.title+' '+e.artist+' '+e.groupLabel).includes(phrase))
+      &&matchesGroupText(e,phrase,gameGroupLabel('gh3',e.group,e.groupLabel))
       &&(!only||(/^[0-9a-f]{32}$/i.test(e.item?.md5||''))));
     let lastGroup='';
     for(const entry of filtered.slice(0,visible)){
       if(entry.group!==lastGroup){
         const header=document.createElement('div');header.className='setlist-gh3-group';
-        const name=document.createElement('strong');name.textContent=entry.groupLabel;
+        const name=document.createElement('strong');name.textContent=gameGroupLabel('gh3',entry.group,entry.groupLabel);
         const number=document.createElement('span');number.textContent=filtered.filter(e=>e.group===entry.group).length+I18n.t('setlist.count.songs');
         header.append(name,number);cards.append(header);
         lastGroup=entry.group;
@@ -983,12 +1007,12 @@ Sharp Dressed Man (Live)|ZZ Top`
       target.append(chip);
     }
     const scoped=gh1Entries.filter(e=>gh1Group==='todos'||gh1Part(e)===gh1Group);
-    gh1Venue=fillVenueSelect('setlistGh1Venue',I18n.t('setlist.all.levelsPacks'),scoped,gh1Venue);
+    gh1Venue=fillVenueSelect('setlistGh1Venue',I18n.t('setlist.all.levelsPacks'),scoped,gh1Venue,entry=>gameGroupLabel('gh1',entry.group,entry.groupLabel));
   }
   function gh1Card(entry){
     const item=entry.item;
-    if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||''))return historicalRow({title:entry.title,artist:entry.artist,game:'GH I'},entry.order);
-    const row=makeItem(item,{game:'GH I · '+entry.groupLabel});
+    if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||''))return historicalRow({title:entry.title,artist:entry.artist,game:'GH I',groupLabel:gameGroupLabel('gh1',entry.group,entry.groupLabel)},entry.order);
+    const row=makeItem(item,{game:'GH I · '+gameGroupLabel('gh1',entry.group,entry.groupLabel)});
     row.classList.add('setlist-gh3-card','setlist-gh1-card');
     const title=row.querySelector('.search-item-info strong');if(title)title.textContent=entry.title;
     const summary=row.querySelector('.song-sub');if(summary)summary.textContent=[entry.artist,item.charter?I18n.t('setlist.meta.chartBy',{name:displaySongText(item.charter)}):displaySongText(item.album)].filter(Boolean).join(' · ');
@@ -1000,14 +1024,14 @@ Sharp Dressed Man (Live)|ZZ Top`
     const phrase=normalized($s('setlistFilterText').value),only=$s('setlistOnlyResolved').checked;
     const filtered=gh1Entries.filter(e=>(gh1Group==='todos'||gh1Part(e)===gh1Group)
       &&(gh1Venue==='todos'||e.group===gh1Venue)
-      &&(!phrase||normalized(e.title+' '+e.artist+' '+e.groupLabel).includes(phrase))
+      &&matchesGroupText(e,phrase,gameGroupLabel('gh1',e.group,e.groupLabel))
       &&(!only||/^[a-f0-9]{32}$/i.test(e.item?.md5||'')));
     const counts=new Map();for(const entry of filtered)counts.set(entry.group,(counts.get(entry.group)||0)+1);
     let lastGroup='';
     for(const entry of filtered.slice(0,visible)){
       if(entry.group!==lastGroup){
         const header=document.createElement('div');header.className='setlist-gh3-group';
-        const name=document.createElement('strong');name.textContent=entry.groupLabel;
+        const name=document.createElement('strong');name.textContent=gameGroupLabel('gh1',entry.group,entry.groupLabel);
         const number=document.createElement('span');number.textContent=counts.get(entry.group)+I18n.t('setlist.count.songs');
         header.append(name,number);cards.append(header);lastGroup=entry.group;
       }
@@ -1040,16 +1064,16 @@ Sharp Dressed Man (Live)|ZZ Top`
       target.append(chip);
     }
     const scoped=gh2Entries.filter(e=>gh2Group==='todos'||gh2Part(e)===gh2Group);
-    gh2Venue=fillVenueSelect('setlistGh2Venue',I18n.t('setlist.all.levelsPacks'),scoped,gh2Venue);
+    gh2Venue=fillVenueSelect('setlistGh2Venue',I18n.t('setlist.all.levelsPacks'),scoped,gh2Venue,entry=>gameGroupLabel('gh2',entry.group,entry.groupLabel));
   }
   function gh2Card(entry){
     const item=entry.item;
     if(!item||!/^[0-9a-f]{32}$/i.test(item.md5||'')){
       // Sin correspondencia en el archivo adjunto: ofrecer búsqueda manual
       // bajo demanda, sin llamarla "no existente" ni inventar una portada.
-      return historicalRow({title:entry.title,artist:entry.artist,game:'GH II'},entry.order);
+      return historicalRow({title:entry.title,artist:entry.artist,game:'GH II',groupLabel:gameGroupLabel('gh2',entry.group,entry.groupLabel)},entry.order);
     }
-    const row=makeItem(item,{game:'GH II · '+entry.groupLabel});
+    const row=makeItem(item,{game:'GH II · '+gameGroupLabel('gh2',entry.group,entry.groupLabel)});
     row.classList.add('setlist-gh3-card','setlist-gh2-card');
     const title=row.querySelector('.search-item-info strong');
     if(title)title.textContent=entry.title;
@@ -1063,7 +1087,7 @@ Sharp Dressed Man (Live)|ZZ Top`
     const phrase=normalized($s('setlistFilterText').value),only=$s('setlistOnlyResolved').checked;
     const filtered=gh2Entries.filter(e=>(gh2Group==='todos'||gh2Part(e)===gh2Group)
       &&(gh2Venue==='todos'||e.group===gh2Venue)
-      &&(!phrase||normalized(e.title+' '+e.artist+' '+e.groupLabel).includes(phrase))
+      &&matchesGroupText(e,phrase,gameGroupLabel('gh2',e.group,e.groupLabel))
       &&(!only||/^[0-9a-f]{32}$/i.test(e.item?.md5||'')));
     const byGroup=new Map();
     for(const entry of filtered)byGroup.set(entry.group,(byGroup.get(entry.group)||0)+1);
@@ -1071,7 +1095,7 @@ Sharp Dressed Man (Live)|ZZ Top`
     for(const entry of filtered.slice(0,visible)){
       if(entry.group!==lastGroup){
         const header=document.createElement('div');header.className='setlist-gh3-group';
-        const name=document.createElement('strong');name.textContent=entry.groupLabel;
+        const name=document.createElement('strong');name.textContent=gameGroupLabel('gh2',entry.group,entry.groupLabel);
         const number=document.createElement('span');number.textContent=byGroup.get(entry.group)+I18n.t('setlist.count.songs');
         header.append(name,number);cards.append(header);lastGroup=entry.group;
       }
@@ -1100,12 +1124,12 @@ Sharp Dressed Man (Live)|ZZ Top`
       target.append(chip);
     }
     const scoped=gh80Entries.filter(e=>gh80Group==='todos'||gh80Group==='carrera');
-    gh80Venue=fillVenueSelect('setlistGh80Venue',I18n.t('setlist.all.levels'),scoped,gh80Venue);
+    gh80Venue=fillVenueSelect('setlistGh80Venue',I18n.t('setlist.all.levels'),scoped,gh80Venue,entry=>gameGroupLabel('gh80s',entry.group,entry.groupLabel));
   }
   function gh80Card(entry){
     const item=entry.item;
-    if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||''))return historicalRow({title:entry.title,artist:entry.artist,game:'GH 80s'},entry.order);
-    const row=makeItem(item,{game:'GH 80s · '+entry.groupLabel});
+    if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||''))return historicalRow({title:entry.title,artist:entry.artist,game:'GH 80s',groupLabel:gameGroupLabel('gh80s',entry.group,entry.groupLabel)},entry.order);
+    const row=makeItem(item,{game:'GH 80s · '+gameGroupLabel('gh80s',entry.group,entry.groupLabel)});
     row.classList.add('setlist-gh3-card','setlist-gh80-card');
     const title=row.querySelector('.search-item-info strong');if(title)title.textContent=entry.title;
     const summary=row.querySelector('.song-sub');
@@ -1118,13 +1142,13 @@ Sharp Dressed Man (Live)|ZZ Top`
     const phrase=normalized($s('setlistFilterText').value),only=$s('setlistOnlyResolved').checked;
     const filtered=gh80Entries.filter(e=>(gh80Group==='todos'||gh80Group==='carrera')
       &&(gh80Venue==='todos'||e.group===gh80Venue)
-      &&(!phrase||normalized(e.title+' '+e.artist+' '+e.groupLabel).includes(phrase))
+      &&matchesGroupText(e,phrase,gameGroupLabel('gh80s',e.group,e.groupLabel))
       &&(!only||/^[a-f0-9]{32}$/i.test(e.item?.md5||'')));
     let lastGroup='';
     for(const entry of filtered.slice(0,visible)){
       if(entry.group!==lastGroup){
         const header=document.createElement('div');header.className='setlist-gh3-group';
-        const title=document.createElement('strong');title.textContent=entry.groupLabel;
+        const title=document.createElement('strong');title.textContent=gameGroupLabel('gh80s',entry.group,entry.groupLabel);
         const count=document.createElement('span');count.textContent=filtered.filter(e=>e.group===entry.group).length+I18n.t('setlist.count.songs');
         header.append(title,count);cards.append(header);lastGroup=entry.group;
       }
@@ -1158,14 +1182,14 @@ Sharp Dressed Man (Live)|ZZ Top`
     for(const choice of choices){
       const opt=document.createElement('option');opt.value=choice.id;
       const count=wtEntries.filter(e=>e.group===choice.id).length;
-      opt.textContent=choice.label+' · '+count;select.append(opt);
+      opt.textContent=gameGroupLabel('ghwt',choice.id,choice.label)+' · '+count;select.append(opt);
     }
     select.value=wtGroup;
   }
   function wtCard(entry){
     const item=entry.item;
-    if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||''))return historicalRow({title:entry.title,artist:entry.artist,game:'World Tour'},entry.order);
-    const row=makeItem(item,{game:'World Tour · '+entry.groupLabel});
+    if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||''))return historicalRow({title:entry.title,artist:entry.artist,game:'World Tour',groupLabel:gameGroupLabel('ghwt',entry.group,entry.groupLabel)},entry.order);
+    const row=makeItem(item,{game:'World Tour · '+gameGroupLabel('ghwt',entry.group,entry.groupLabel)});
     row.classList.add('setlist-gh3-card','setlist-wt-card');
     const title=row.querySelector('.search-item-info strong');if(title)title.textContent=entry.title;
     const summary=row.querySelector('.song-sub');
@@ -1177,14 +1201,14 @@ Sharp Dressed Man (Live)|ZZ Top`
     renderWtChips();
     const phrase=normalized($s('setlistFilterText').value),only=$s('setlistOnlyResolved').checked;
     const filtered=wtEntries.filter(e=>(wtPart==='todos'||e.kind===wtPart)&&(wtGroup==='todos'||e.group===wtGroup)
-      &&(!phrase||normalized(e.title+' '+e.artist+' '+e.groupLabel).includes(phrase))
+      &&matchesGroupText(e,phrase,gameGroupLabel('ghwt',e.group,e.groupLabel))
       &&(!only||/^[a-f0-9]{32}$/i.test(e.item?.md5||'')));
     const totals=new Map();for(const e of filtered)totals.set(e.group,(totals.get(e.group)||0)+1);
     let last='';
     for(const entry of filtered.slice(0,visible)){
       if(entry.group!==last){
         const header=document.createElement('div');header.className='setlist-gh3-group';
-        const name=document.createElement('strong');name.textContent=entry.groupLabel;
+        const name=document.createElement('strong');name.textContent=gameGroupLabel('ghwt',entry.group,entry.groupLabel);
         const count=document.createElement('span');count.textContent=totals.get(entry.group)+I18n.t('setlist.count.songs');
         header.append(name,count);cards.append(header);last=entry.group;
       }
@@ -1222,7 +1246,7 @@ Sharp Dressed Man (Live)|ZZ Top`
     for(const choice of choices){
       const option=document.createElement('option');option.value=choice.id;
       const count=gh5Entries.filter(e=>e.group===choice.id).length;
-      option.textContent=choice.label+' · '+count;
+      option.textContent=gameGroupLabel('gh5',choice.id,choice.label)+' · '+count;
       group.append(option);
     }
     group.value=gh5Group;
@@ -1230,8 +1254,8 @@ Sharp Dressed Man (Live)|ZZ Top`
   function gh5Card(entry){
     const item=entry.item;
     if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||''))
-      return historicalRow({title:entry.title,artist:entry.artist,game:'GH V'},entry.index);
-    const row=makeItem(item,{game:'GH5 · '+entry.groupLabel});
+      return historicalRow({title:entry.title,artist:entry.artist,game:'GH V',groupLabel:gameGroupLabel('gh5',entry.group,entry.groupLabel)},entry.index);
+    const row=makeItem(item,{game:'GH5 · '+gameGroupLabel('gh5',entry.group,entry.groupLabel)});
     row.classList.add('setlist-gh3-card','setlist-gh5-card');
     const title=row.querySelector('.search-item-info strong');if(title)title.textContent=entry.title;
     const subtitle=row.querySelector('.song-sub');
@@ -1242,7 +1266,7 @@ Sharp Dressed Man (Live)|ZZ Top`
     renderGh5Selectors();
     const phrase=normalized($s('setlistFilterText').value),only=$s('setlistOnlyResolved').checked;
     const filtered=gh5Entries.filter(e=>(gh5Part==='todos'||e.kind===gh5Part)&&(gh5Group==='todos'||e.group===gh5Group)
-      &&(!phrase||normalized(e.title+' '+e.artist+' '+e.groupLabel).includes(phrase))
+      &&matchesGroupText(e,phrase,gameGroupLabel('gh5',e.group,e.groupLabel))
       &&(!only||/^[a-f0-9]{32}$/i.test(e.item?.md5||'')));
     // El catálogo GH5 viene ordenado por título, no por escenario o DLC.
     // Los encabezados ocupan las dos columnas: si mezclamos grupos, aparecen
@@ -1258,7 +1282,7 @@ Sharp Dressed Man (Live)|ZZ Top`
       if(current!==entry.group){
         current=entry.group;
         const header=document.createElement('div');header.className='setlist-gh3-group setlist-gh5-group';
-        const title=document.createElement('strong');title.textContent=entry.groupLabel;
+        const title=document.createElement('strong');title.textContent=gameGroupLabel('gh5',entry.group,entry.groupLabel);
         const count=document.createElement('span');count.textContent=counts.get(entry.group)+I18n.t('setlist.count.songs');
         header.append(title,count);cards.append(header);
       }
@@ -1300,15 +1324,15 @@ Sharp Dressed Man (Live)|ZZ Top`
     all.textContent=I18n.t('setlist.all.stages',{n:bandHeroEntries.length})+I18n.t('setlist.count.songs');select.append(all);
     for(const venue of BandHeroCatalog.venues){
       const option=document.createElement('option');option.value=venue.id;
-      option.textContent=venue.label+' · '+venue.count;select.append(option);
+      option.textContent=gameGroupLabel('band-hero',venue.id,venue.label)+' · '+venue.count;select.append(option);
     }
     select.value=bandHeroVenue;
   }
   function bandHeroCard(entry){
     const item=entry.item;
     if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||''))
-      return historicalRow({title:entry.title,artist:entry.artist,game:'Band Hero'},entry.index);
-    const row=makeItem(item,{game:'Band Hero · '+entry.groupLabel});
+      return historicalRow({title:entry.title,artist:entry.artist,game:'Band Hero',groupLabel:gameGroupLabel('band-hero',entry.group,entry.groupLabel)},entry.index);
+    const row=makeItem(item,{game:'Band Hero · '+gameGroupLabel('band-hero',entry.group,entry.groupLabel)});
     row.classList.add('setlist-gh3-card','setlist-gh5-card','setlist-band-hero-card');
     const title=row.querySelector('.search-item-info strong');if(title)title.textContent=entry.title;
     const subtitle=row.querySelector('.song-sub');
@@ -1320,7 +1344,7 @@ Sharp Dressed Man (Live)|ZZ Top`
     renderBandHeroSelector();
     const phrase=normalized($s('setlistFilterText').value),only=$s('setlistOnlyResolved').checked;
     const filtered=bandHeroEntries.filter(e=>(bandHeroVenue==='todos'||e.group===bandHeroVenue)
-      &&(!phrase||normalized(e.title+' '+e.artist+' '+e.groupLabel).includes(phrase))
+      &&matchesGroupText(e,phrase,gameGroupLabel('band-hero',e.group,e.groupLabel))
       &&(!only||/^[a-f0-9]{32}$/i.test(e.item?.md5||'')));
     const counts=new Map();for(const e of filtered)counts.set(e.group,(counts.get(e.group)||0)+1);
     let previous='';
@@ -1328,7 +1352,7 @@ Sharp Dressed Man (Live)|ZZ Top`
       if(previous!==entry.group){
         previous=entry.group;
         const header=document.createElement('div');header.className='setlist-gh3-group';
-        const title=document.createElement('strong');title.textContent=entry.groupLabel;
+        const title=document.createElement('strong');title.textContent=gameGroupLabel('band-hero',entry.group,entry.groupLabel);
         const count=document.createElement('span');count.textContent=counts.get(entry.group)+I18n.t('setlist.count.songs');
         header.append(title,count);cards.append(header);
       }
@@ -1402,7 +1426,7 @@ Sharp Dressed Man (Live)|ZZ Top`
   function ghLiveEntryKey(entry){return gameKey({title:entry.title,artist:entry.artist,game:'GH Live'});}
   function ghLiveItem(entry){return entry.item||legacyResolved.get(ghLiveEntryKey(entry))?.item||null;}
   function ghLiveReadyCard(entry,item){
-    const gameName=entry.seccion==='disco'?entry.grupo:I18n.t(entry.seccion==='ghtv-inicial'?'setlist.ghlive.initial':'setlist.ghlive.added');
+    const gameName=ghLiveGroupLabel(entry);
     const row=makeItem(item,{game:'GH Live · '+gameName});
     row.classList.add('setlist-gh3-card','setlist-gh5-card','setlist-ghlive-card');
     const title=row.querySelector('.search-item-info strong');if(title)title.textContent=entry.title;
@@ -1420,7 +1444,7 @@ Sharp Dressed Man (Live)|ZZ Top`
   function ghLiveCard(entry){
     const item=ghLiveItem(entry);
     if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||'')){
-      const row=historicalRow({title:entry.title,artist:entry.artist,game:'GH Live'},entry.index,
+      const row=historicalRow({title:entry.title,artist:entry.artist,game:'GH Live',groupLabel:ghLiveGroupLabel(entry)},entry.index,
         found=>ghLiveReadyCard(entry,found));
       const badge=row.querySelector('.setlist-historical-badge');
       if(badge&&badge.dataset.setlistBadge==='unverified'){
@@ -1492,9 +1516,9 @@ Sharp Dressed Man (Live)|ZZ Top`
   function worCard(entry){
     const item=entry.item;
     if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||'')){
-      return historicalRow({title:entry.title,artist:entry.artist,game:'Warriors of Rock'},entry.index);
+      return historicalRow({title:entry.title,artist:entry.artist,game:'Warriors of Rock',groupLabel:gameGroupLabel('ghwor',entry.group,entry.groupLabel)},entry.index);
     }
-    const row=makeItem(item,{game:'Warriors of Rock · '+entry.groupLabel});
+    const row=makeItem(item,{game:'Warriors of Rock · '+gameGroupLabel('ghwor',entry.group,entry.groupLabel)});
     row.classList.add('setlist-gh3-card','setlist-wor-card');
     const title=row.querySelector('.search-item-info strong');if(title)title.textContent=entry.title;
     const subtitle=row.querySelector('.song-sub');
@@ -1510,7 +1534,7 @@ Sharp Dressed Man (Live)|ZZ Top`
     renderWorSelectors();
     const phrase=normalized($s('setlistFilterText').value),only=$s('setlistOnlyResolved').checked;
     const filtered=worEntries.filter(e=>(worPart==='todos'||e.kind===worPart)&&(worGroup==='todos'||e.group===worGroup)
-      &&(!phrase||normalized(e.title+' '+e.artist+' '+e.groupLabel).includes(phrase))
+      &&matchesGroupText(e,phrase,gameGroupLabel('ghwor',e.group,e.groupLabel))
       &&(!only||/^[a-f0-9]{32}$/i.test(e.item?.md5||'')));
     filtered.sort((a,b)=>(a.kind==='disc'?0:1)-(b.kind==='disc'?0:1)||a.group.localeCompare(b.group)||
       (a.questPosition||a.packPosition)-(b.questPosition||b.packPosition));
@@ -1520,7 +1544,7 @@ Sharp Dressed Man (Live)|ZZ Top`
       if(entry.group!==previous){
         previous=entry.group;
         const header=document.createElement('div');header.className='setlist-gh3-group setlist-wor-group';
-        const title=document.createElement('strong');title.textContent=entry.groupLabel;
+        const title=document.createElement('strong');title.textContent=gameGroupLabel('ghwor',entry.group,entry.groupLabel);
         const count=document.createElement('span');count.textContent=counts.get(entry.group)+I18n.t('setlist.count.songs');
         header.append(title,count);cards.append(header);
       }
@@ -1543,10 +1567,16 @@ Sharp Dressed Man (Live)|ZZ Top`
     return entry.tiers.na||entry.tiers.eu||entry.tiers.uk||'';
   }
   function otGroups(){
-    if(otPart!=='todos')return GHOnTourCatalog[otPart+'Tiers'];
-    return GHOnTourCatalog.parts.flatMap(part=>GHOnTourCatalog[part.id+'Tiers'].map(g=>({
-      id:part.id+':'+g.id,label:part.label+' · '+g.label
-    })));
+    return GHOnTourCatalog.parts.filter(part=>otPart==='todos'||part.id===otPart).flatMap(part=>
+      GHOnTourCatalog[part.id+'Tiers'].map((group,i)=>{
+        const name=group.label.replace(/^\d{2} · /,'');
+        const n=String(i+1).padStart(2,'0');
+        const label=group.id==='B'?I18n.t('setlist.group.bonus')
+          :part.id==='decades'?I18n.t(`setlist.ghotd.level.${name.toLowerCase()}`)
+          :part.id==='modern'?I18n.t(`setlist.ghotmh.level.${group.id}`)
+          :I18n.t('setlist.group.tier',{n,name});
+        return otPart==='todos'?{id:part.id+':'+group.id,label:part.label+' · '+label}:{id:group.id,label};
+      }));
   }
   function otTierId(code){return code.replace(/e$/,'');}
   function otGroupId(entry){
@@ -1574,7 +1604,7 @@ Sharp Dressed Man (Live)|ZZ Top`
       if(otPart==='original'&&option.id==='uk')continue;
       const count=otEntries.filter(e=>(otPart==='todos'||e.part===otPart)&&(option.id==='todos'||e.tiers[option.id])).length;
       const el=document.createElement('option');el.value=option.id;
-      el.textContent=option.label+' · '+count;region.append(el);
+      el.textContent=I18n.t(`setlist.ot.region.${option.id}`)+' · '+count;region.append(el);
     }
     region.value=otRegion;
     const chapters=$s('setlistOtTier');chapters.replaceChildren();
@@ -1591,7 +1621,7 @@ Sharp Dressed Man (Live)|ZZ Top`
   }
   function otCard(entry){
     const item=entry.item;
-    if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||''))return historicalRow({title:entry.title,artist:entry.artist,game:'On Tour'},entry.index);
+    if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||''))return historicalRow({title:entry.title,artist:entry.artist,game:'On Tour',groupLabel:otLabel(entry)},entry.index);
     const code=otCode(entry),row=makeItem(item,{game:'On Tour · '+otLabel(entry)});
     row.classList.add('setlist-gh3-card','setlist-ot-card');
     row.dataset.onTourGame=entry.part;
@@ -1752,7 +1782,7 @@ Sharp Dressed Man (Live)|ZZ Top`
       const translated=I18n.t(key);
       if(translated!==key)return translated;
     }
-    return entry.groupLabel;
+    return gameGroupLabel(def.key,entry.group,entry.groupLabel);
   }
   function renderCatalogChips(def){
     const filter=catalogFilter(def);
@@ -1778,9 +1808,7 @@ Sharp Dressed Man (Live)|ZZ Top`
     const groupLabel=catalogGroupLabel(entry,def);
     const showTierInSubtitle=def.key==='rb4';
     if(!item||!/^[a-f0-9]{32}$/i.test(item.md5||'')){
-      const historical={title:entry.title,artist:entry.artist,game:def.id};
-      if(!showTierInSubtitle)return historicalRow(historical,entry.index);
-      historical.groupLabel=groupLabel;
+      const historical={title:entry.title,artist:entry.artist,game:def.id,groupLabel};
       return historicalRow(historical,entry.index,resolved=>catalogCard(entry,def,resolved));
     }
     const row=makeItem(item,{game:showTierInSubtitle?def.title:def.title+' · '+groupLabel});
@@ -1807,7 +1835,7 @@ Sharp Dressed Man (Live)|ZZ Top`
         ((catalogTiers[def.key]||'todos')==='todos'||entry.group===catalogTiers[def.key]))
       :def.catalog.entries;
     const filtered=scoped.filter(entry=>
-      (!phrase||normalized(entry.title+' '+entry.artist+' '+catalogGroupLabel(entry,def)).includes(phrase))&&
+      matchesGroupText(entry,phrase,catalogGroupLabel(entry,def))&&
       (!only||/^[a-f0-9]{32}$/i.test(entry.item?.md5||'')));
     const counts=new Map();
     for(const entry of filtered)counts.set(entry.group,(counts.get(entry.group)||0)+1);
@@ -2857,8 +2885,8 @@ Sharp Dressed Man (Live)|ZZ Top`
   }
   function render({pagination=false}={}){
     refreshCatalogData();
-    const registered=typeof Accounts!=='undefined'&&Accounts.registered();
-    $s('setlistListHelpGuest').hidden=registered;
+    const listHelp=$s('setlistListHelp');
+    if(listHelp){ listHelp.hidden=true; listHelp.replaceChildren(); }
     const gamesTab=tab==='games',gameBrowse=gamesTab&&!shelfOnly;
     for(const [t,id] of [['games','setlistGames'],['bands','setlistBands'],['genres','setlistGenres'],['lists','setlistMyLists']])
       $s(id).setAttribute('aria-pressed',String(tab===t));

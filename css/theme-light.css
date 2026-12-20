@@ -1506,7 +1506,7 @@ html[data-theme="light"] #setlist .setlist-game-showcase-actions .small:hover:no
 }
 html[data-theme="light"] #setlist .setlist-game-showcase-actions .setlist-game-showcase-all{border-color:rgba(83,62,155,.4);color:#3c2b7d}
 
-/* ---------- Setlist � Games: secciones Guitar Hero / Rock Band ---------- */
+/* ---------- Setlist · Games: secciones Guitar Hero / Rock Band ---------- */
 html[data-theme="light"] #setlist .setlist-game-section-title{color:#4d3f7a}
 html[data-theme="light"] #setlist .setlist-game-section+.setlist-game-section{border-top-color:rgba(83,62,155,.18)}
 html[data-theme="light"] #setlist .setlist-game-nav-btn{border-color:rgba(83,62,155,.26);background:linear-gradient(180deg,rgba(115,92,220,.12),rgba(255,255,255,.55));color:#3c2b7d}

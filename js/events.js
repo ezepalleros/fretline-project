@@ -82,6 +82,7 @@
     new MutationObserver(()=>{if($('start').hidden&&$('setlist').hidden)collapse();})
       .observe($('start'),{attributes:true,attributeFilter:['hidden']});
     $('readyLeaderboardToggle').addEventListener('click',()=>{
+      if($('readyLeaderboardToggle').hidden)return;
       if(ranking.hidden){
         renderReadyLeaderboard();
         ranking.hidden=false;

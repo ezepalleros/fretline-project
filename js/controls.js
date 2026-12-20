@@ -10,15 +10,16 @@
       const label=document.createElement('span');label.className='keybind-label';
       const swatch=document.createElement('span');swatch.className='keybind-swatch';
       swatch.style.backgroundColor=LANE_COLORS[index]||(index===6?'#72dbff':'#dbeefe');
-      label.append(swatch,document.createTextNode(KEY_NAMES[index]));
+      const laneLabel=laneName(index);
+      label.append(swatch,document.createTextNode(laneLabel));
       const button=document.createElement('button');button.type='button';button.className='keybind-btn';
       button.dataset.bindIndex=String(index);
       button.textContent=state.rebinding===index?I18n.t('keybind.press'):keyLabel(code);
       button.classList.toggle('listening',state.rebinding===index);
-      button.setAttribute('aria-label',I18n.t('keybind.assignAria',{lane:KEY_NAMES[index]}));
+      button.setAttribute('aria-label',I18n.t('keybind.assignAria',{lane:laneLabel}));
       button.addEventListener('click',()=>{
         state.rebinding=index;renderKeyBindings();
-        $('keyBindMessage').textContent=I18n.t('keybind.pressHint',{lane:KEY_NAMES[index]});
+        $('keyBindMessage').textContent=I18n.t('keybind.pressHint',{lane:laneLabel});
         $('keyBindings').querySelector(`[data-bind-index="${index}"]`)?.focus();
       });
       row.append(label,button);area.append(row);
@@ -28,7 +29,7 @@
       if(index===5&&!state.settings.openNotes)return; // no open-key hint when the notes are excluded
       const el=document.createElement('kbd');el.className='key '+(['green','red','yellow','blue','orange',''][index]);
       if(index===6){const note=document.createElement('span');note.className='hint';note.textContent='✦';legend.append(note);}
-      el.textContent=keyLabel(code);el.title=KEY_NAMES[index];legend.append(el);
+      el.textContent=keyLabel(code);el.title=laneName(index);legend.append(el);
     });
     // Una única franja bajo el highway. Mantener actualizadas las teclas
     // personalizadas sin ocupar altura adicional ni mostrar Debug.
@@ -39,7 +40,7 @@
     state.keys.slice(0,5).forEach((code,index)=>{
       const kbd=document.createElement('kbd');
       kbd.className='game-help-kbd '+['green','red','yellow','blue','orange'][index];
-      kbd.textContent=keyLabel(code);kbd.title=KEY_NAMES[index];frets.append(kbd);
+      kbd.textContent=keyLabel(code);kbd.title=laneName(index);frets.append(kbd);
     });
     const separator=()=>{
       const line=document.createElement('span');line.className='game-help-separator';
@@ -54,7 +55,7 @@
     const open=document.createElement('span');open.className='game-help-open';
     open.textContent=opensInThisRun?`${keyLabel(state.keys[5])}${I18n.t('keybind.openOn')}`:I18n.t('keybind.openOff');
     keymap.append(frets,separator(),open,label(keyLabel(state.keys[6]),BattleSandbox.active?Battle.BATTLE_CONFIG.strings.powerKey:I18n.t('keybind.power')),separator(),label('P',I18n.t('keybind.pause')),label('R',I18n.t('keybind.restart')));
-    const calKeys=[...new Set([...state.keys.slice(0,6).map(keyLabel),I18n.t('keybind.space')])];
+    const calKeys=[...new Set([...state.keys.slice(0,6).map(keyLabel),keyLabel('Space')])];
     $('calTap').textContent=I18n.t('cal.tap',{keys:calKeys.join(' / ')});
   }
 
@@ -97,7 +98,7 @@
       if(other!==-1&&other!==index)state.keys[other]=previous; // swap; never duplicate
       state.keys[index]=ev.code;
       state.rebinding=null;
-      $('keyBindMessage').textContent=I18n.t('keybind.assigned',{lane:KEY_NAMES[index],key:keyLabel(ev.code),swapped:other!==-1&&other!==index?I18n.t('keybind.swapped',{lane:KEY_NAMES[other]}):''});
+      $('keyBindMessage').textContent=I18n.t('keybind.assigned',{lane:laneName(index),key:keyLabel(ev.code),swapped:other!==-1&&other!==index?I18n.t('keybind.swapped',{lane:laneName(other)}):''});
       savePreferences();
     }
     renderKeyBindings();return true;
