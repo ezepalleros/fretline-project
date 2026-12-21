@@ -36,11 +36,17 @@
     for(const key of [...PREF_KEYS,...PREF_OPTIONAL_KEYS])preferences.settings[key]=Array.isArray(state.settings[key])?[...state.settings[key]]:state.settings[key];
     return preferences;
   }
+  function playerKeyBindings(keys){
+    if(!Array.isArray(keys)||keys.length<PAUSE_KEY_INDEX||keys.length>DEFAULT_KEYS.length)return null;
+    // Older snapshots contain only the guitar controls.
+    const bindings=[...keys];
+    bindings[PAUSE_KEY_INDEX]??=DEFAULT_KEYS[PAUSE_KEY_INDEX];
+    bindings[RESTART_KEY_INDEX]??=DEFAULT_KEYS[RESTART_KEY_INDEX];
+    return new Set(bindings).size===DEFAULT_KEYS.length&&
+      bindings.every(key=>typeof key==='string'&&ACCEPTED_KEYS.test(key))?bindings:null;
+  }
   function preferenceIsValid(prefs){
-    if(!prefs||!Array.isArray(prefs.keys)||prefs.keys.length!==7 ||
-       new Set(prefs.keys).size!==7 ||
-       !prefs.keys.every(k=>typeof k==='string'&&ACCEPTED_KEYS.test(k)&&!RESERVED_KEYS.has(k)) ||
-       !prefs.settings || typeof prefs.settings!=='object')return false;
+    if(!prefs||!playerKeyBindings(prefs.keys)||!prefs.settings||typeof prefs.settings!=='object')return false;
     return PREF_OPTIONAL_KEYS.every(key=>optionalPrefIsValid(key,prefs.settings[key]))&&PREF_KEYS.every(key=>{
       const value=prefs.settings[key];
       return key==='sfxVolume'?Number.isInteger(value)&&value>=0&&value<=100:
@@ -58,7 +64,7 @@
   }
   function applyPreferenceSnapshot(prefs,{refresh=false}={}){
     if(!preferenceIsValid(prefs))return false;
-    state.keys=[...prefs.keys];
+    state.keys=playerKeyBindings(prefs.keys);
     for(const key of PREF_KEYS)state.settings[key]=prefs.settings[key];
     for(const key of PREF_OPTIONAL_KEYS)if(prefs.settings[key]!==undefined)state.settings[key]=Array.isArray(prefs.settings[key])?[...prefs.settings[key]]:prefs.settings[key];
     migrateTimingSettings();
@@ -87,9 +93,8 @@
       if(applyPreferenceSnapshot(prefs))return;
       // Older FRETLINE versions wrote fewer settings fields. Preserve their
       // valid bindings and individual options instead of discarding the cookie.
-      if(prefs&&Array.isArray(prefs.keys)&&prefs.keys.length===7&&
-        new Set(prefs.keys).size===7&&prefs.keys.every(k=>typeof k==='string'&&ACCEPTED_KEYS.test(k)&&!RESERVED_KEYS.has(k)))
-        state.keys=[...prefs.keys];
+      const keys=playerKeyBindings(prefs?.keys);
+      if(keys)state.keys=keys;
       if(prefs?.settings&&typeof prefs.settings==='object'){
         for(const key of PREF_KEYS){
           const value=prefs.settings[key];

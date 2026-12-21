@@ -395,19 +395,68 @@ body:has(#game:not([hidden])) .header-shell{position:static}
   color:#bdb0e8;
   background:rgba(147,130,255,.06);
 }
-.home-news-entries{gap:0}
+.home-news-entries{gap:10px}
 .home-news-entry{
-  border:0;
-  border-top:1px solid rgba(177,163,227,.13);
-  border-radius:0;
+  border:1px solid transparent;
+  border-radius:14px;
   background:transparent;
-  padding:13px 10px;
-  transition:background-color var(--vr-fast) ease;
+  padding:10px 14px;
+  transition:background-color var(--vr-fast) ease,border-color var(--vr-fast) ease;
 }
-.home-news-entry:first-child{border-top:0}
-.home-news-entry:hover{background:rgba(147,130,255,.055)}
+.home-news-entry:not(.is-current) + .home-news-entry:not(.is-current){border-top-color:rgba(177,163,227,.16)}
+.home-news-entry:hover{background:rgba(147,130,255,.055);border-color:rgba(177,163,227,.22)}
+.home-news-entry.is-current{
+  border-color:rgba(175,154,255,.46);
+  background:linear-gradient(140deg,rgba(60,38,128,.32),rgba(18,11,50,.72) 72%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(175,154,255,.12),0 10px 28px rgba(0,0,0,.16);
+  padding:15px 14px;
+}
+.home-news-entry.is-current:hover{background:linear-gradient(140deg,rgba(68,44,142,.38),rgba(22,13,58,.78) 72%)}
 .home-news-entry h3{font-weight:600;font-size:1.02rem;letter-spacing:.005em}
-.home-news-entry-meta{color:#9b93b8;font-variant-numeric:tabular-nums}
+.home-news-entry-meta{color:#9b93b8;font-variant-numeric:tabular-nums;gap:10px 12px;align-items:center}
+.home-news-version,
+.changelog-version{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:56px;
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid rgba(177,163,227,.24);
+  background:rgba(190,184,211,.10);
+  color:#d8d0f2;
+  font-family:var(--vr-display);
+  font-size:.8rem;
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.home-news-version.is-current,
+.changelog-version.is-current{
+  color:#f2ebff;
+  font-weight:700;
+  font-size:.9rem;
+  border-color:rgba(202,187,255,.58);
+  background:linear-gradient(180deg,rgba(107,82,214,.52),rgba(59,37,133,.58));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(175,154,255,.10);
+}
+.home-news-current-badge,
+.changelog-release-meta .changelog-current-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 10px;
+  border-radius:999px;
+  color:#e9deff;
+  background:rgba(147,130,255,.14);
+  border:1px solid rgba(196,178,255,.18);
+  font-family:var(--vr-display);
+  font-size:.72rem;
+  font-weight:600;
+  letter-spacing:.06em;
+  line-height:1.2;
+}
 .home-news-empty{
   background:linear-gradient(180deg,rgba(18,11,48,.75),rgba(10,6,32,.75));
   border-color:rgba(147,130,255,.2);
@@ -419,27 +468,40 @@ body:has(#game:not([hidden])) .header-shell{position:static}
 .search-header h2{font-weight:600;font-size:2.05rem;letter-spacing:-.005em}
 .search-header p{color:#aaa4c0}
 .search-header a{color:#c8b9ff!important}
-.search-form{margin-top:28px;gap:10px}
+.search-form{
+  --chorus-control-size:56px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--chorus-control-size);
+  margin-top:28px;
+  gap:10px;
+}
 .search-form input{
-  height:56px;
-  min-height:56px;
+  width:100%;
+  min-width:0;
+  height:var(--chorus-control-size);
+  min-height:var(--chorus-control-size);
   font-family:var(--vr-display);
   font-weight:500;
   font-size:1.04rem;
   letter-spacing:.012em;
   padding:12px 18px;
 }
-.search-form .badge{
-  align-self:center;
-  padding:7px 11px;
-  border-radius:6px;
-  color:#cfc5f5;
-  background:linear-gradient(180deg,rgba(26,18,66,.9),rgba(12,8,34,.95));
-  border-color:rgba(172,155,240,.3);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 rgba(0,0,0,.35);
+#chorusForm .chorus-submit{
+  display:grid;
+  place-items:center;
+  padding:0;
+  border-radius:9px;
+  color:var(--chorus-submit-ink,#f3edff);
+  background:var(--chorus-submit-bg,#392667);
+  border-color:var(--chorus-submit-border,#9e84e6);
 }
+#chorusForm .chorus-submit:hover:not(:disabled){background:var(--chorus-submit-hover,#4d3686)}
+#chorusForm .chorus-submit:active:not(:disabled){background:var(--chorus-submit-active,#2e2058)}
+#chorusForm .chorus-submit:disabled{cursor:wait;opacity:.65}
 .search-count{color:#a7a0c1;font-size:.83rem;letter-spacing:.015em}
 .search-results{scrollbar-color:#3a2f6e #07031a}
+#chorusCount:empty,#chorusError:empty,#chorusResults:empty,#chorusPanel .search-footer{margin:0}
+#chorusMore{margin-top:15px}
 .search-item{
   border-radius:14px;
   padding:15px 17px;
@@ -1126,13 +1188,11 @@ body:has(#game:not([hidden])) .header-shell{position:static}
   text-transform:uppercase;
   color:var(--vr-dim);
 }
+#setlist .setlist-album-nav{justify-content:flex-end}
 #setlist .setlist-band-albums{
-  display:flex;
   gap:9px;
-  overflow-x:auto;
   padding:3px 2px 10px;
   margin:0 0 4px;
-  scrollbar-width:thin;
 }
 #setlist .setlist-band-albums[hidden]{display:none}
 #setlist .setlist-band-album{
@@ -1519,7 +1579,6 @@ body:has(#game:not([hidden])) .header-shell{position:static}
 .leaderboard-table .leaderboard-score{font-weight:600;color:#f8f4ff}
 .leaderboard-table .leaderboard-perfect{font-weight:600}
 .leaderboard-submit-row{align-items:end}
-.leaderboard-publish-as{font-family:var(--vr-display);color:#f4f0ff;border-color:rgba(174,153,246,.34);background:linear-gradient(180deg,rgba(38,26,88,.72),rgba(18,11,52,.78));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .leaderboard-nickname{color:#a8a2bc}
 .leaderboard-nickname input{min-height:44px;font-family:var(--vr-display);font-weight:500;font-size:.98rem}
 .leaderboard-subheading{font-family:var(--vr-display);font-weight:600;letter-spacing:.01em}
@@ -1686,14 +1745,7 @@ body:has(#game:not([hidden])) .header-shell{position:static}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(175,154,255,.22),0 0 30px rgba(119,86,216,.16);
 }
 .changelog-release-head h2{font-weight:600;letter-spacing:.005em}
-.changelog-release-meta{color:#b5aed0}
-.changelog-release-meta strong{
-  font-weight:600;
-  letter-spacing:.07em;
-  background:linear-gradient(180deg,#463189,#332169);
-  border:1px solid rgba(196,178,255,.24);
-  padding:4px 10px;
-}
+.changelog-release-meta{color:#b5aed0;font-size:.76rem;gap:10px 12px}
 .changelog-notes{color:#cdc5e2;max-width:68ch}
 .changelog-notes h4,.changelog-notes h5,.changelog-notes h6{font-family:var(--vr-display);font-weight:600;letter-spacing:.02em}
 .changelog-actions a{color:#c9b8ff}
@@ -2043,7 +2095,7 @@ body:has(#game:not([hidden])) .header-shell{position:static}
 }
 
 @media (max-width:900px){
-  .search-form input{height:52px;min-height:52px}
+  .search-form{--chorus-control-size:52px}
   .settings-quick-controls .key{min-width:34px;height:34px}
   .cal-shell>.cal-stage{min-height:280px}
 }
@@ -2067,13 +2119,11 @@ body:has(#game:not([hidden])) .header-shell{position:static}
   .header-shell{top:6px}
   .header-shell .topbar::before{left:16px;right:16px}
   .search-panel{padding:21px 17px}
+  .search-form{--chorus-control-size:50px}
   .search-form input{
     font-size:1rem;
-    height:50px;
-    min-height:50px;
     padding-inline:14px;
   }
-  .search-form .badge{padding:6px 9px;font-size:.62rem}
   .home-featured{padding:22px 16px}
   .featured-heading h2{font-size:1.55rem}
   .setlist-browser{padding:15px}
@@ -2100,7 +2150,6 @@ body:has(#game:not([hidden])) .header-shell{position:static}
 }
 
 @media (max-width:390px){
-  .search-form .badge{display:none}
   .home-news-tag{display:none}
   .result-grid{grid-template-columns:minmax(0,1fr)}
   .result-stat:first-child{grid-column:auto}
@@ -2596,27 +2645,32 @@ body:has(#game:not([hidden])) .header-shell{position:static}
 /* Una sola fila por saga: scroll horizontal tipo tienda, sin barra nativa.
    El padding generoso deja respirar la caja 3D, la insignia SELECTED y las
    sombras, que de otro modo quedarian recortadas por el overflow del track. */
+#setlist .setlist-band-albums,
 #setlist .setlist-game-grid{
-  --game-card-w:150px;
   display:flex;
   flex-wrap:nowrap;
-  gap:15px;
   min-width:0;
-  margin:0 -18px;
-  padding:18px 18px 22px;
   overflow-x:auto;
   overflow-y:hidden;
-  scroll-behavior:smooth;
-  scroll-snap-type:x proximity;
-  scroll-padding-inline:18px;
   overscroll-behavior-x:contain;
   scrollbar-width:none;
   -ms-overflow-style:none;
 }
+#setlist .setlist-game-grid{
+  --game-card-w:150px;
+  gap:15px;
+  margin:0 -18px;
+  padding:18px 18px 22px;
+  scroll-behavior:smooth;
+  scroll-snap-type:x proximity;
+  scroll-padding-inline:18px;
+}
+#setlist .setlist-band-albums,
 #setlist [data-game-section="guitar-hero"] .setlist-game-grid{
   scroll-behavior:auto !important;
   scroll-snap-type:none !important;
 }
+#setlist .setlist-band-albums::-webkit-scrollbar,
 #setlist .setlist-game-grid::-webkit-scrollbar{display:none}
 #setlist .setlist-game-card{
   flex:0 0 var(--game-card-w,150px);

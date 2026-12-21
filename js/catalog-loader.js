@@ -21,12 +21,9 @@ const CatalogLoader=(()=>{
     rb4:['rb4-catalog.js?v=1.3.106-rb4-tiers',65]
   };
   const bands=[
-    'band-chorus-matches-catalog.js?v=1.0.0-026d99c76a',
+    'band-chorus-matches-catalog.js?v=1.0.0-c7aad4f740',
     'chorus-data-catalog.js?v=1.0.0',
-    'queen-band-catalog.js?v=1.3.11',
-    'metallica-band-catalog.js?v=1.3.13',
-    'linkin-park-band-catalog.js?v=1.3.17',
-    'band-images-catalog.js?v=1.3.81-band-photos'
+          'band-images-catalog.js?v=1.3.81-band-photos'
   ];
   const gameFiles=Object.values(games).map(([file])=>file);
   const library=[...gameFiles,...bands];

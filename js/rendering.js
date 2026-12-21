@@ -174,8 +174,92 @@
   }
   // Draw the expensive highway gradients/rails once per size and rock state.
   // Only the held-fret highlights change from one frame to the next.
-  function drawBoardUncached(c,w,h,fr,held=0,inRed=false){
-    const bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#101b35');bg.addColorStop(.6,'#101629');bg.addColorStop(1,inRed?'#3d111f':'#0b1020');c.fillStyle=bg;c.fillRect(0,0,w,h);
+  // Enamel body, bright bevel and deeper edge for the five frets, STAR and open.
+  const LIGHT_JEWELS=[
+    ['#169452','#8ce5b0','#147443'],
+    ['#d94061','#ffa1ae','#ac304b'],
+    ['#d69816','#ffe19a','#9e680d'],
+    ['#327dcc','#9ecbff','#2b63a8'],
+    ['#df6d30','#ffc096','#b45125'],
+    ['#119bbb','#9de9f4','#087790'],
+    ['#6585ba','#bbcff0','#506c9e']
+  ];
+  const LIGHT_LANE_COLORS=LIGHT_JEWELS.slice(0,5).map(([color])=>color);
+  const LIGHT_STAR=LIGHT_JEWELS[5][0];
+  const isLightGameplay=()=>document.documentElement?.dataset?.theme==='light';
+  function drawLightHighway(c,w,h,fr,inRed){
+    const top=fr.board(0),bottom=fr.board(1.27),strike=fr.board(1);
+    const sky=c.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,'#e8edf8');
+    sky.addColorStop(.53,'#eeeaf6');
+    sky.addColorStop(1,inRed?'#f0d3da':'#f4e8e2');
+    c.fillStyle=sky;c.fillRect(0,0,w,h);
+
+    const radius=Math.max(w,h);
+    for(const [x,y,core,edge] of [
+      [fr.cx-w*.16,h*.26,'#f9fcffdf','#dbeaff00'],
+      [fr.cx+w*.17,h*.73,inRed?'#ffd7dc8c':'#fff5ddc4',inRed?'#ffd7dc00':'#fff5dd00']
+    ]){
+      const ambient=c.createRadialGradient(x,y,0,x,y,radius*.54);
+      ambient.addColorStop(0,core);ambient.addColorStop(1,edge);
+      c.fillStyle=ambient;c.fillRect(0,0,w,h);
+    }
+
+    const laneX=(point,index)=>point.cx+point.half*(index*.4-1);
+    const surface=(left,right)=>{
+      c.beginPath();c.moveTo(laneX(top,left),top.y);c.lineTo(laneX(top,right),top.y);
+      c.lineTo(laneX(bottom,right),bottom.y);c.lineTo(laneX(bottom,left),bottom.y);c.closePath();
+    };
+    const depth=bottom.y-top.y;
+    if(depth<=0)return;
+    // All materials start transparent, so the silhouette and rails dissolve into the sky.
+    const satin=(clear,mid,near)=>{
+      const tint=c.createLinearGradient(0,top.y,0,bottom.y);
+      tint.addColorStop(0,clear);tint.addColorStop(.24,mid);tint.addColorStop(1,near);
+      return tint;
+    };
+    c.save();
+    surface(0,5);
+    c.shadowColor='#5e688b4d';c.shadowBlur=Math.min(28,w*.05);c.shadowOffsetY=9;
+    c.fillStyle=satin('#8490af00','#8490af36','#8490af58');c.fill();
+    c.restore();
+    const lanes=[
+      satin('#d7dfef00','#d7dfef','#bfcbe1'),
+      satin('#d2daec00','#d2daec','#b9c6dd')
+    ];
+    for(let lane=0;lane<5;lane++){surface(lane,lane+1);c.fillStyle=lanes[lane%2];c.fill();}
+
+    c.strokeStyle=satin('#6b7b9d00','#6b7b9d30','#6b7b9d52');c.lineWidth=1;
+    for(let lane=1;lane<5;lane++){
+      c.beginPath();c.moveTo(laneX(top,lane),top.y);c.lineTo(laneX(bottom,lane),bottom.y);c.stroke();
+    }
+    const frets=satin('#f8fbff00','#f8fbffa0','#f8fbff84');
+    const fretShade=satin('#6f80a300','#6f80a326','#6f80a354');
+    // Decorative frets use perspective positions, never chart or judgement timing.
+    for(const q of [.16,.28,.42,.58,.76,1.01,1.18]){
+      const fret=fr.board(q);
+      c.beginPath();c.moveTo(laneX(fret,0),fret.y);c.lineTo(laneX(fret,5),fret.y);
+      c.strokeStyle=fretShade;c.lineWidth=2.2;c.stroke();
+      c.strokeStyle=frets;c.lineWidth=1;c.stroke();
+    }
+
+    const rail=satin('#7585a800','#9cacc8','#8395b6');
+    const railLip=satin('#f4f8ff00','#f4f8ffbb','#e7edf9d9');
+    for(const side of [0,5]){
+      c.beginPath();c.moveTo(laneX(top,side),top.y);c.lineTo(laneX(bottom,side),bottom.y);
+      c.strokeStyle=rail;c.lineWidth=5;c.stroke();
+      c.strokeStyle=railLip;c.lineWidth=1.5;c.stroke();
+    }
+    c.beginPath();c.moveTo(laneX(strike,0),fr.hitY);c.lineTo(laneX(strike,5),fr.hitY);
+    c.strokeStyle=inRed?'#a74b657d':'#7084ab99';c.lineWidth=2;c.stroke();
+  }
+  function drawBoardUncached(c,w,h,fr,held=0,inRed=false,light=false){
+    if(light){drawLightHighway(c,w,h,fr,inRed);return;}
+    const bg=c.createLinearGradient(0,0,0,h);
+    bg.addColorStop(0,'#101b35');
+    bg.addColorStop(.6,'#101629');
+    bg.addColorStop(1,inRed?'#3d111f':'#0b1020');
+    c.fillStyle=bg;c.fillRect(0,0,w,h);
     // 5 trapezoid lanes and tapered dividers.
     const top=fr.board(0),bottom=fr.board(1.27);
     for(let lane=0;lane<5;lane++){
@@ -211,10 +295,10 @@
   // Canvas background cache: a single resolution is retained at a time, with
   // at most two variants (normal/danger), to avoid accumulating large bitmaps.
   const highwayCache={w:0,h:0,dpr:0,normal:null,danger:null};
-  function getHighwayBitmap(w,h,fr,inRed){
+  function getHighwayBitmap(w,h,fr,inRed,light=false){
     const dpr=gameplayPixelRatio();
-    if(highwayCache.w!==w||highwayCache.h!==h||highwayCache.dpr!==dpr||highwayCache.frame!==fr){
-      highwayCache.w=w;highwayCache.h=h;highwayCache.dpr=dpr;highwayCache.frame=fr;
+    if(highwayCache.w!==w||highwayCache.h!==h||highwayCache.dpr!==dpr||highwayCache.frame!==fr||highwayCache.light!==light){
+      highwayCache.w=w;highwayCache.h=h;highwayCache.dpr=dpr;highwayCache.frame=fr;highwayCache.light=light;
       highwayCache.normal=null;highwayCache.danger=null;
     }
     const variant=inRed?'danger':'normal';
@@ -223,7 +307,7 @@
       bitmap.width=Math.round(w*dpr);bitmap.height=Math.round(h*dpr);
       const bc=bitmap.getContext('2d');
       bc.setTransform(dpr,0,0,dpr,0,0);
-      drawBoardUncached(bc,w,h,fr,0,inRed);
+      drawBoardUncached(bc,w,h,fr,0,inRed,light);
       highwayCache[variant]=bitmap;
     }
     return highwayCache[variant];
@@ -234,12 +318,12 @@
     drawBoardHeld(c,fr,held,inRed);
   }
   const heldGlowCache={top:0,bottom:0,upperHalf:0,strikeHalf:0,cx:0,dpr:0,tiles:Array(5)};
-  function prepareHeldGlows(fr,upper,strike){
+  function prepareHeldGlows(fr,upper,strike,light=false){
     const dpr=gameplayPixelRatio(),cache=heldGlowCache;
     if(cache.top===upper.y&&cache.bottom===fr.hitY&&cache.upperHalf===upper.half&&
-       cache.strikeHalf===strike.half&&cache.cx===fr.cx&&cache.dpr===dpr)return;
+       cache.strikeHalf===strike.half&&cache.cx===fr.cx&&cache.dpr===dpr&&cache.light===light)return;
     cache.top=upper.y;cache.bottom=fr.hitY;cache.upperHalf=upper.half;
-    cache.strikeHalf=strike.half;cache.cx=fr.cx;cache.dpr=dpr;
+    cache.strikeHalf=strike.half;cache.cx=fr.cx;cache.dpr=dpr;cache.light=light;
     for(let lane=0;lane<5;lane++){
       const upperLeft=upper.cx-upper.half+2*upper.half*lane/5;
       const upperRight=upperLeft+2*upper.half/5;
@@ -253,28 +337,28 @@
       const c=tile.canvas.getContext('2d');
       c.setTransform(dpr,0,0,dpr,-tile.x*dpr,-tile.y*dpr);
       const glow=c.createLinearGradient(0,upper.y,0,fr.hitY+20);
-      glow.addColorStop(0,'#00000000');glow.addColorStop(1,LANE_COLORS[lane]+'56');
+      glow.addColorStop(0,'#00000000');glow.addColorStop(1,light?LIGHT_LANE_COLORS[lane]+'60':LANE_COLORS[lane]+'56');
       c.fillStyle=glow;c.beginPath();
       c.moveTo(upperLeft,upper.y);c.lineTo(upperRight,upper.y);
       c.lineTo(lowerRight,fr.hitY);c.lineTo(lowerLeft,fr.hitY);
       c.closePath();c.fill();
     }
   }
-  function drawBoardHeld(c,fr,held,inRed){
+  function drawBoardHeld(c,fr,held,inRed,light=false){
     if(!held)return;
     const upper=fr.board(.62),strike=fr.board(1);
-    prepareHeldGlows(fr,upper,strike);
+    prepareHeldGlows(fr,upper,strike,light);
     for(let l=0;l<5;l++){
       if(!(held&(1<<l)))continue;
       const tile=heldGlowCache.tiles[l];
       c.drawImage(tile.canvas,tile.x,tile.y,tile.w,tile.h);
     }
     // Keep the strike guide visible above the fret glows.
-    c.strokeStyle=inRed?'#fa758999':'#d6ecff99';c.lineWidth=2.5;
+    c.strokeStyle=light?(inRed?'#a74b657d':'#7084ab99'):(inRed?'#fa758999':'#d6ecff99');c.lineWidth=2.5;
     c.beginPath();c.moveTo(fr.cx-strike.half-9,fr.hitY);
     c.lineTo(fr.cx+strike.half+9,fr.hitY);c.stroke();
   }
-  // Capa opaca que sólo cambia al redimensionar o entrar/salir del rojo.
+  // The opaque backdrop is only repainted when the layout, danger state or theme changes.
   // No transfiere una imagen de pantalla completa en cada fotograma.
   const staticBoard={width:0,height:0,dpr:0,variant:''};
   function drawBoardBackground(w,h,fr,inRed,mirrored=false){
@@ -282,23 +366,25 @@
     const {c}=canvasSize(canvas);
     const dpr=gameplayPixelRatio();
     const variant=inRed?'danger':'normal';
+    const light=isLightGameplay();
     if(staticBoard.width!==w||staticBoard.height!==h||staticBoard.dpr!==dpr||
-      staticBoard.variant!==variant||staticBoard.frame!==fr||staticBoard.mirrored!==mirrored){
+      staticBoard.variant!==variant||staticBoard.frame!==fr||staticBoard.mirrored!==mirrored||staticBoard.light!==light){
       if(mirrored){c.save();c.translate(w,0);c.scale(-1,1);}
-      c.drawImage(getHighwayBitmap(w,h,fr,inRed),0,0,w,h);
+      c.drawImage(getHighwayBitmap(w,h,fr,inRed,light),0,0,w,h);
       if(mirrored)c.restore();
       staticBoard.width=w;staticBoard.height=h;
-      staticBoard.dpr=dpr;staticBoard.variant=variant;staticBoard.frame=fr;staticBoard.mirrored=mirrored;
+      staticBoard.dpr=dpr;staticBoard.variant=variant;staticBoard.frame=fr;staticBoard.mirrored=mirrored;staticBoard.light=light;
     }
   }
   function prepareGameplayGraphics(){
     const {c,w,h}=canvasSize($('gameCanvas')),fr=gameplayHighwayFrame(w,h);
     drawBoardBackground(w,h,fr,false);
-    getHighwayBitmap(w,h,fr,true);
-    prepareReceptors(fr.board(1).half*2/5);
-    prepareTailSprites();
-    if(!lowGraphicsQuality())drawBoardHeld(c,fr,31,false);
-    drawFretKeys(c,fr);
+    getHighwayBitmap(w,h,fr,true,staticBoard.light);
+    prepareReceptors(fr.board(1).half*2/5,staticBoard.light);
+    prepareTailSprites(staticBoard.light);
+    if(!lowGraphicsQuality())drawBoardHeld(c,fr,31,false,staticBoard.light);
+    drawFretKeys(c,fr,staticBoard.light);
+    if(staticBoard.light)for(let lane=0;lane<7;lane++)lightNoteSprite(lane);
     if(BattleSandbox.active)prepareBrokenReceptor();
     c.clearRect(0,0,w,h);
   }
@@ -362,9 +448,38 @@
     noteSprites.set(key,bitmap);
     return bitmap;
   }
-  function drawGem(c,x,y,width,height,lane,alpha,star=false){
+  const lightNoteSprites=[];
+  function lightNoteSprite(key){
+    if(lightNoteSprites[key])return lightNoteSprites[key];
+    const bitmap=document.createElement('canvas'),open=key===6;
+    bitmap.width=open?96:160;bitmap.height=open?32:160;
+    const c=bitmap.getContext('2d');
+    if(open){
+      c.beginPath();roundedRect(c,4,4,88,24,12);
+    }else{
+      c.translate(80,80);
+      if(key===5)starPath(c,45,26);
+      else{
+        c.beginPath();c.moveTo(-36,-34);c.lineTo(36,-34);c.lineTo(44,0);
+        c.lineTo(30,34);c.lineTo(-30,34);c.lineTo(-44,0);c.closePath();
+      }
+    }
+    const [color,bevel,edge]=LIGHT_JEWELS[key];
+    const top=open?4:key===5?-45:-34,bottom=open?28:key===5?39:34;
+    const face=c.createLinearGradient(0,top,0,bottom);
+    face.addColorStop(0,'#ffffff');face.addColorStop(.12,bevel);
+    face.addColorStop(.44,color);face.addColorStop(.77,color);face.addColorStop(1,edge);
+    c.save();c.shadowColor=edge+'88';c.shadowBlur=9;c.shadowOffsetY=6;
+    c.fillStyle=face;c.fill();c.restore();
+    const rim=c.createLinearGradient(0,top,0,bottom);
+    rim.addColorStop(0,bevel);rim.addColorStop(.5,color);rim.addColorStop(1,edge);
+    c.lineJoin='round';c.lineWidth=3;c.strokeStyle=rim;c.stroke();
+    lightNoteSprites[key]=bitmap;
+    return bitmap;
+  }
+  function drawGem(c,x,y,width,height,lane,alpha,star=false,light=false){
     if(alpha<=0)return;
-    const sprite=noteSprite(lane,star);
+    const sprite=light?lightNoteSprite(star?5:lane):noteSprite(lane,star);
     const dw=width*1.65,dh=height*2;
     c.save();c.globalAlpha=alpha;
     c.drawImage(sprite,x-dw/2,y-dh/2,dw,dh);
@@ -386,7 +501,7 @@
     if(lane<5)noteSprite(lane,false);
     noteSprite(lane,true);
   }
-  function drawNote(c,fr,n,visual,s,starEligible=false){
+  function drawNote(c,fr,n,visual,s,starEligible=false,light=false){
     const result=s.result,held=s.held;
     const chord=n.kind==='chord';
     const hitMask=chord?s.hitMask:(result===1?n.mask:0);
@@ -395,7 +510,8 @@
     if(result===-1||!drawnTails&&!playableMask)return;
     let p=fr.notePoint(n.time,visual);
     if(p.p<-.12 || p.p>1.19&&!held)return;
-    const alpha=clamp((p.p+.04)/.21,0,1);
+    const fade=clamp((p.p+.04)/.21,0,1);
+    const alpha=light?fade*fade*(3-2*fade):fade;
     for(const l of n.lanes){
       const bit=1<<l;
       if(!(drawnTails&bit)||n.ends[l]<=n.time+1e-6)continue;
@@ -410,21 +526,21 @@
       const tailWidth=l===5?a.half*1.7:laneW*.33;
       const battleAlpha=BattleSandbox.active?BattleSandbox.noteOpacity(l,visual,n.time):1;
       drawTailSprite(c,xA,head.y+noteShift.y,xB,b.y+noteShift.y,tailWidth,
-        starEligible?6:l,alpha*battleAlpha,.22,.70);
+         starEligible?6:l,alpha*battleAlpha,.22,.70,light);
     }
     if(result===1||result===2||!playableMask)return;
     if(n.kind==='open'){
       const span=p.half*1.8;
       const noteShift=BattleSandbox.active?BattleSandbox.noteOffset(5,visual,n.time):NO_NOTE_SHIFT;
       c.save();c.globalAlpha=alpha*(BattleSandbox.active?BattleSandbox.noteOpacity(5,visual,n.time):1);
-      c.drawImage(openGem,fr.cx-span/2+noteShift.x,p.y-8+noteShift.y,span,16);c.restore();
-      if(starEligible)drawGem(c,fr.cx+noteShift.x,p.y+noteShift.y,Math.min(p.half*.48,58),31,5,alpha*(BattleSandbox.active?BattleSandbox.noteOpacity(5,visual,n.time):1),true);
+       c.drawImage(light?lightNoteSprite(6):openGem,fr.cx-span/2+noteShift.x,p.y-8+noteShift.y,span,16);c.restore();
+       if(starEligible)drawGem(c,fr.cx+noteShift.x,p.y+noteShift.y,Math.min(p.half*.48,58),31,5,alpha*(BattleSandbox.active?BattleSandbox.noteOpacity(5,visual,n.time):1),true,light);
     }else for(const l of n.lanes){
       if(!(playableMask&(1<<l)))continue;
       const noteShift=BattleSandbox.active?BattleSandbox.noteOffset(l,visual,n.time):NO_NOTE_SHIFT;
       const x=fr.cx-p.half+(l+.5)*p.half*2/5+noteShift.x;
       const width=p.half*2/5*.72;
-      drawGem(c,x,p.y+noteShift.y,width,clamp(19+p.p*13,11,32),l,alpha*(BattleSandbox.active?BattleSandbox.noteOpacity(l,visual,n.time):1),starEligible);
+       drawGem(c,x,p.y+noteShift.y,width,clamp(19+p.p*13,11,32),l,alpha*(BattleSandbox.active?BattleSandbox.noteOpacity(l,visual,n.time):1),starEligible,light);
       if(BattleSandbox.active&&n.battleExtraLane===l&&BattleSandbox.noteOpacity(l,visual,n.time)>0){
         c.save();c.lineWidth=2.5;c.strokeStyle='#ffffff';
         c.beginPath();c.arc(x,p.y+noteShift.y,Math.min(width*.55,28),0,2*Math.PI);c.stroke();
@@ -442,42 +558,56 @@
   });
   const tailColors=[...LANE_COLORS,'#f0f9ff','#9ae9ff',...MISSED_TAIL_COLORS,'#a4a7b2'];
   const tailTileSize=12,tailTileCount=7;
-  let tailAtlas=null;
-  function prepareTailSprites(){
-    if(tailAtlas)return;
-    tailAtlas=document.createElement('canvas');
-    tailAtlas.width=tailTileSize*((1<<tailTileCount)-1);
-    tailAtlas.height=tailTileSize*tailColors.length;
-    const c=tailAtlas.getContext('2d');
+  let tailAtlas=null,lightTailAtlas=null;
+  function prepareTailSprites(light=false){
+    const cached=light?lightTailAtlas:tailAtlas;
+    if(cached)return cached;
+    const atlas=document.createElement('canvas');
+    atlas.width=tailTileSize*((1<<tailTileCount)-1);
+    atlas.height=tailTileSize*tailColors.length;
+    const c=atlas.getContext('2d');
     for(let color=0;color<tailColors.length;color++){
-      c.fillStyle=tailColors[color];
+      const y=color*tailTileSize;
+      if(light&&color<7){
+        const [body,bevel,edge]=LIGHT_JEWELS[color===5?6:color===6?5:color];
+        const ribbon=c.createLinearGradient(0,y,0,y+tailTileSize);
+        ribbon.addColorStop(0,edge+'70');
+        ribbon.addColorStop(.22,body+'b8');
+        ribbon.addColorStop(.48,bevel+'e6');
+        ribbon.addColorStop(.62,body+'b8');
+        ribbon.addColorStop(1,edge+'70');
+        c.fillStyle=ribbon;
+      }else c.fillStyle=tailColors[color];
       for(let i=0;i<tailTileCount;i++){
         const width=tailTileSize<<i;
-        c.beginPath();roundedRect(c,width-tailTileSize,color*tailTileSize,width,tailTileSize,tailTileSize/2);c.fill();
+        const x=width-tailTileSize;
+        c.beginPath();roundedRect(c,x,y,width,tailTileSize,tailTileSize/2);c.fill();
       }
     }
+    if(light)lightTailAtlas=atlas;else tailAtlas=atlas;
+    return atlas;
   }
-  function blitTail(c,length,thickness,color){
+  function blitTail(c,length,thickness,color,atlas){
     const toWidth=length+thickness;
     const column=Math.min(tailTileCount-1,Math.max(0,Math.round(Math.log2(toWidth/thickness))));
     const width=tailTileSize<<column;
-    c.drawImage(tailAtlas,width-tailTileSize,color*tailTileSize,width,tailTileSize,
+    c.drawImage(atlas,width-tailTileSize,color*tailTileSize,width,tailTileSize,
       -thickness/2,-thickness/2,toWidth,thickness);
   }
-  function drawTailSprite(c,x1,y1,x2,y2,thickness,color,alpha,outer,inner){
+  function drawTailSprite(c,x1,y1,x2,y2,thickness,color,alpha,outer,inner,light=false){
     if(alpha<=0)return;
     const dx=x2-x1,dy=y2-y1,length=Math.sqrt(dx*dx+dy*dy);
     if(!length||!alpha)return;
-    prepareTailSprites();
+    const atlas=prepareTailSprites(light);
     c.save();c.translate(x1,y1);c.rotate(Math.atan2(dy,dx));
-    if(!lowGraphicsQuality()){
+    if(!light&&!lowGraphicsQuality()){
       c.globalAlpha=alpha*outer;
-      blitTail(c,length,thickness*1.4,color);
+      blitTail(c,length,thickness*1.4,color,atlas);
     }
-    c.globalAlpha=alpha*inner;blitTail(c,length,thickness,color);
+    c.globalAlpha=alpha*(light&&color<7?.94:inner);blitTail(c,length,thickness,color,atlas);
     c.restore();
   }
-  function drawMissedSustain(c,fr,n,visual,lanesMask=null,showMissedHead=true){
+  function drawMissedSustain(c,fr,n,visual,lanesMask=null,showMissedHead=true,light=false){
     const head=fr.notePoint(n.time,visual);
     if(head.p<-.12)return;
     for(const l of n.lanes){
@@ -492,7 +622,7 @@
       const xB=fr.cx-b.half+(l===5?.5:(l+.5)/5)*b.half*2+noteShift.x;
       const laneW=a.half*2/5;
       const width=l===5?a.half*1.7:laneW*.33;
-      drawTailSprite(c,xA,a.y+noteShift.y,xB,b.y+noteShift.y,width,7+l,1,.12,.37);
+      drawTailSprite(c,xA,a.y+noteShift.y,xB,b.y+noteShift.y,width,7+l,1,.12,.37,light);
     }
     // Show the missed head fading off the near edge naturally. The tail
     // remains visible even after the head has moved below the screen.
@@ -526,18 +656,32 @@
     c.lineTo(x+44*sx,y);c.lineTo(x+30*sx,y+34*sy);c.lineTo(x-30*sx,y+34*sy);c.closePath();
   }
   const receptorSprites={laneWidth:0,dpr:0,low:false,width:0,height:100,images:Array(10)};
-  function prepareReceptors(laneWidth){
+  function prepareReceptors(laneWidth,light=false){
     const dpr=gameplayPixelRatio(),low=lowGraphicsQuality(),cache=receptorSprites;
-    if(cache.laneWidth===laneWidth&&cache.dpr===dpr&&cache.low===low)return;
-    cache.laneWidth=laneWidth;cache.dpr=dpr;cache.low=low;
+    if(cache.laneWidth===laneWidth&&cache.dpr===dpr&&cache.low===low&&cache.light===light)return;
+    cache.laneWidth=laneWidth;cache.dpr=dpr;cache.low=low;cache.light=light;
     cache.width=Math.ceil(laneWidth+64);
     const x=cache.width/2,y=cache.height/2,scale=laneWidth<70?1.2:1.3;
     for(let i=0;i<10;i++){
       const sprite=cache.images[i]||(cache.images[i]=document.createElement('canvas'));
       sprite.width=Math.ceil(cache.width*dpr);sprite.height=Math.ceil(cache.height*dpr);
-      const c=sprite.getContext('2d'),pressed=i>=5,color=LANE_COLORS[i%5];
+      const c=sprite.getContext('2d'),pressed=i>=5,color=(light?LIGHT_LANE_COLORS:LANE_COLORS)[i%5];
       c.setTransform(dpr,0,0,dpr,0,0);c.lineJoin='round';
       receptorPath(c,x,y,laneWidth,scale);
+      if(light){
+        const [,bevel,edge]=LIGHT_JEWELS[i%5];
+        const glass=c.createLinearGradient(0,y-19,0,y+19);
+        glass.addColorStop(0,'#ffffffec');
+        glass.addColorStop(.54,pressed?bevel:bevel+'50');
+        glass.addColorStop(1,pressed?color:bevel+'a8');
+        c.shadowColor=edge+(pressed?'85':'40');c.shadowBlur=low?0:pressed?11:5;
+        c.shadowOffsetY=2;c.fillStyle=glass;c.fill();
+        c.shadowBlur=0;c.shadowOffsetY=0;
+        c.lineWidth=pressed?2.5:1.8;c.strokeStyle=pressed?edge:color;c.stroke();
+        receptorPath(c,x,y,laneWidth,1);
+        c.lineWidth=1.1;c.strokeStyle='#ffffffb8';c.stroke();
+        continue;
+      }
       c.shadowColor=color;c.shadowBlur=low?0:pressed?22:10;
       c.fillStyle=pressed?color:'#050812e6';c.fill();
       c.lineWidth=pressed?4:3.2;c.strokeStyle=pressed?'#ffffff':color;c.stroke();
@@ -546,9 +690,9 @@
       c.lineWidth=1.5;c.strokeStyle=pressed?'#ffffffaa':color+'66';c.stroke();
     }
   }
-  function drawFretReceptors(c,fr,held){
+  function drawFretReceptors(c,fr,held,light=false){
     const strike=fr.board(1),laneWidth=strike.half*2/5;
-    prepareReceptors(laneWidth);
+    prepareReceptors(laneWidth,light);
     const cache=receptorSprites,top=fr.hitY-cache.height/2;
     for(let lane=0;lane<5;lane++){
       const x=fr.cx-strike.half+(lane+.5)*laneWidth;
@@ -560,7 +704,7 @@
   const fretLabelCodes=Array(5),fretLabels=Array(5);
   const fretLabelTiles=Array.from({length:5},()=>({}));
   let fretFontLaneWidth=0,fretFont='',fretFontSize=0;
-  function prepareTextTile(tile,text,font,size,color,blur=0,shadow=color,outline=0,maxWidth=Infinity,middle=false,fixedWidth=false){
+  function prepareTextTile(tile,text,font,size,color,blur=0,shadow=color,outline=0,maxWidth=Infinity,middle=false,fixedWidth=false,outlineColor='#0a0d1aee'){
     const dpr=gameplayPixelRatio();
     if(tile.text===text&&tile.font===font&&tile.color===color&&tile.blur===blur&&tile.dpr===dpr&&tile.maxWidth===maxWidth)return;
     const canvas=tile.canvas||(tile.canvas=document.createElement('canvas'));
@@ -582,7 +726,7 @@
     if(c.shadowBlur!==blur)c.shadowBlur=blur;
     const width=Math.min(maxWidth,tile.width-pad*2);
     if(outline){
-      c.strokeStyle='#0a0d1aee';c.lineJoin='round';c.lineWidth=outline;
+      c.strokeStyle=outlineColor;c.lineJoin='round';c.lineWidth=outline;
       c.strokeText(text,tile.width/2,tile.baseline,width);
     }
     c.fillText(text,tile.width/2,tile.baseline,width);
@@ -592,7 +736,7 @@
     const width=tile.width*scale,height=tile.height*scale;
     c.drawImage(tile.canvas,x-width/2,y-tile.baseline*scale,width,height);
   }
-  function drawFretKeys(c,fr){
+  function drawFretKeys(c,fr,light=false){
     const strike=fr.board(1),laneWidth=strike.half*2/5;
     if(fretFontLaneWidth!==laneWidth){
       fretFontLaneWidth=laneWidth;fretFontSize=Math.min(17,Math.max(11,laneWidth*.21));
@@ -604,7 +748,8 @@
       if(fretLabelCodes[lane]!==code){fretLabelCodes[lane]=code;fretLabels[lane]=keyLabel(code);}
       const x=fr.cx-strike.half+(lane+.5)*laneWidth,label=fretLabels[lane],maxW=laneWidth*.5;
       const tile=fretLabelTiles[lane];
-      prepareTextTile(tile,label,fretFont,fretFontSize,'#ffffff',0,'#000000',4,maxW,true);
+      if(light)prepareTextTile(tile,label,fretFont,fretFontSize,'#272542',0,'#fff',1.4,maxW,true,false,'#f7f8fccc');
+      else prepareTextTile(tile,label,fretFont,fretFontSize,'#ffffff',0,'#000000',4,maxW,true);
       // Undo the Canvas text mirror; the key's color and physical binding stay unchanged.
       if(lefty){c.save();c.translate(2*x,0);c.scale(-1,1);}
       blitText(c,tile,x,fr.hitY+1);
@@ -675,12 +820,14 @@
     if(visibleNotes.endIndex<visibleNotes.startIndex)visibleNotes.endIndex=visibleNotes.startIndex;
     while(visibleNotes.endIndex<notes.length&&notes[visibleNotes.endIndex].time<=last)visibleNotes.endIndex++;
   }
-  function drawHighwayJudgement(c,w,fr,g,time){
+  function drawHighwayJudgement(c,w,fr,g,time,light=false){
     const mode=state.settings.judgementText;
     const age=time-g.lastTierAt;
     if(judgementPosition()!=='guitar'||mode==='off'||!g.lastTier||age>=.42)return;
     const life=clamp(1-age/.42,0,1);
-    const color=g.lastTier==='MISS'?'#ff7799':g.lastTier==='Perfect'?'#89ffe1':g.lastTier==='Good'?'#ffd78c':'#b9d5ff';
+    const color=light
+      ?(g.lastTier==='MISS'?'#a82749':g.lastTier==='Perfect'?'#176447':g.lastTier==='Good'?'#78570e':'#284e95')
+      :(g.lastTier==='MISS'?'#ff7799':g.lastTier==='Perfect'?'#89ffe1':g.lastTier==='Good'?'#ffd78c':'#b9d5ff');
     prepareOverlayText(w);
     if(overlayText.tier!==g.lastTier||overlayText.mode!==mode||overlayText.error!==g.lastError){
       overlayText.tier=g.lastTier;overlayText.mode=mode;overlayText.error=g.lastError;
@@ -700,18 +847,29 @@
     const mirrored=BattleSandbox.lefty;
     // Sólo las notas/teclas se repintan; la autopista está en otro Canvas.
     drawBoardBackground(w,h,fr,red,mirrored);
+    const light=staticBoard.light;
     // Stage 2 receiver-only visual movement (no judgement/time/audio changes).
     if(BattleSandbox.active)BattleSandbox.visualFrame(visual);
     c.clearRect(0,0,w,h);
     if(mirrored){c.save();c.translate(w,0);c.scale(-1,1);}
-    if(!low)drawBoardHeld(c,fr,g.held,red);
-    drawFretReceptors(c,fr,g.held);
+    if(!low)drawBoardHeld(c,fr,g.held,red,light);
+    if(light&&g.lastTier&&g.lastTier!=='MISS'){
+      const flashAge=judgeTime-g.flashAt;
+      if(flashAge>=0&&flashAge<.12){
+        const strike=fr.board(1);
+        c.save();c.globalAlpha=.72*(1-flashAge/.12);
+        c.fillStyle=g.powerActive?LIGHT_STAR:'#465b9a';
+        c.fillRect(fr.cx-strike.half,fr.hitY-2,strike.half*2,4);
+        c.restore();
+      }
+    }
+    drawFretReceptors(c,fr,g.held,light);
     if(g.powerActive){
-      if(!low){c.fillStyle='#5bdcff12';c.fillRect(0,0,w,h);}
-      c.strokeStyle='#64eaffaa';c.lineWidth=4;c.strokeRect(2,2,w-4,h-4);
+      if(!low){c.fillStyle=light?'#14a8cb16':'#5bdcff12';c.fillRect(0,0,w,h);}
+      c.strokeStyle=light?'#087d9f':'#64eaffaa';c.lineWidth=4;c.strokeRect(2,2,w-4,h-4);
     }
     // Paint feedback under the notes so the next chord stays readable.
-    drawHighwayJudgement(c,w,fr,g,judgeTime);
+    drawHighwayJudgement(c,w,fr,g,judgeTime,light);
     const notes=state.song.notes;
     advanceVisibleNotes(notes,visual);
     // Missed sustain tails stay visible independently of g.next. They can
@@ -721,7 +879,7 @@
       let active=false;
       for(const lane of n.lanes)if(n.ends[lane]>visual){active=true;break;}
       if(!active){g.missedSustains.delete(i);continue;}
-      drawMissedSustain(c,fr,n,visual,g.states[i].missMask||n.mask);
+      drawMissedSustain(c,fr,n,visual,g.states[i].missMask||n.mask,true,light);
     }
     // Hit notes whose sustain was released early: gray tail, no missed head.
     // A separate map keeps these visible well beyond the g.next-8 window.
@@ -732,7 +890,7 @@
       for(const lane of n.lanes)if(n.ends[lane]>visual)remaining|=mask&(1<<lane);
       if(!remaining){g.releasedSustains.delete(i);continue;}
       if(remaining!==mask)g.releasedSustains.set(i,remaining);
-      drawMissedSustain(c,fr,n,visual,remaining,false);
+      drawMissedSustain(c,fr,n,visual,remaining,false,light);
     }
     // Active sustains can outlast dozens of notes: don't crop them when
     // g.next advances beyond the bounded upcoming-note draw window.
@@ -740,19 +898,19 @@
     for(const i of g.activeSustains){
       if(i>=start||!g.states[i].held)continue;
       const n=notes[i],eligible=n.starPhrase>=0&&!g.phraseFailed[n.starPhrase];
-      drawNote(c,fr,n,visual,g.states[i],eligible);
+      drawNote(c,fr,n,visual,g.states[i],eligible,light);
     }
     for(let i=start;i<visibleNotes.endIndex;i++){
       const n=notes[i];
       if(g.states[i].result===-1)continue; // drawn separately if it had a tail
       const eligible=n.starPhrase>=0&&!g.phraseFailed[n.starPhrase];
-      drawNote(c,fr,n,visual,g.states[i],eligible);
+      drawNote(c,fr,n,visual,g.states[i],eligible,light);
     }
     // Letras al final: colas y notas nunca las tapan.
-    drawFretKeys(c,fr);
+    drawFretKeys(c,fr,light);
     if(BattleSandbox.active)drawBattleBrokenReceptor(c,fr);
     if(mirrored)c.restore();
-    if(red&&!low){c.fillStyle='#fa406015';c.fillRect(0,0,w,h);}
+    if(red&&!low){c.fillStyle=light?'#bd34591c':'#fa406015';c.fillRect(0,0,w,h);}
     // Racha de notas (50, 100, 200...): cartel dorado que aparece y se desvanece.
     if(state.settings.noteStreak!==false&&g.streakValue>0){
       const since=judgeTime-g.streakAt;
@@ -764,8 +922,9 @@
         prepareOverlayText(w);
         if(overlayText.streak!==g.streakValue){overlayText.streak=g.streakValue;overlayText.streakLabel=String(g.streakValue);}
         if(overlayText.streakTitle===null)overlayText.streakTitle=uiText('game.noteStreak');
-         prepareTextTile(streakTile,overlayText.streakLabel,overlayText.streakFont,overlayText.streakSize,'#ffe17c');
-         prepareTextTile(streakTitleTile,overlayText.streakTitle,overlayText.streakTitleFont,overlayText.streakTitleSize,'#ffe17c');
+         const streakColor=light?'#78570e':'#ffe17c';
+         prepareTextTile(streakTile,overlayText.streakLabel,overlayText.streakFont,overlayText.streakSize,streakColor);
+         prepareTextTile(streakTitleTile,overlayText.streakTitle,overlayText.streakTitleFont,overlayText.streakTitleSize,streakColor);
         blitText(c,streakTile,w/2,y,pop);
         blitText(c,streakTitleTile,w/2,y+Math.min(w*.062,28));
         c.restore();
@@ -776,7 +935,7 @@
     const sinceMiss=judgeTime-(g.missAt??-1e9);
     if(!low&&sinceMiss>=0&&sinceMiss<MISS_FLASH_SEC){
       const life=1-sinceMiss/MISS_FLASH_SEC;
-      c.save();c.globalAlpha=.15*life*life;c.fillStyle='#ff3b55';c.fillRect(0,0,w,h);c.restore();
+      c.save();c.globalAlpha=.15*life*life;c.fillStyle=light?'#bd3459':'#ff3b55';c.fillRect(0,0,w,h);c.restore();
     }
   }
   const MISS_FLASH_SEC=.3,STREAK_SHOW_SEC=1.8;
@@ -888,3 +1047,7 @@
     }
   }
   if(typeof I18n!=='undefined')I18n.onChange(applyI18nRendering);
+  document.addEventListener?.('fretline:themechange',()=>{
+    // Active gameplay picks the palette on the next frame; paused play has no frame loop.
+    if(state.screen==='game'&&state.paused&&state.game&&state.song&&state.buffer)drawGame(state.game.lastTime||0);
+  });

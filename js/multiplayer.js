@@ -1811,11 +1811,11 @@ const Multiplayer=(()=>{
     // Online matches cannot be restarted or paused locally: that would make
     // scoring incomparable. These intercept only when an online song is live.
     document.addEventListener('keydown',e=>{
-      if(!session.code||(state.screen!=='game'&&state.screen!=='results'))return;
-      // Do not swallow 'r' while a player is typing a nickname in Results.
+      if(!session.code||state.settingsOpen||(state.screen!=='game'&&state.screen!=='results'))return;
+      // Do not swallow shortcuts while a player is typing a nickname in Results.
       if(keyboardIsEditing(e))return;
       if(e.ctrlKey||e.metaKey||e.altKey)return; // browser refresh is allowed; it leaves the match
-      if(e.code==='KeyR'||(state.screen==='game'&&e.code==='KeyP')){
+      if(e.code===state.keys[RESTART_KEY_INDEX]||(state.screen==='game'&&e.code===state.keys[PAUSE_KEY_INDEX])){
         e.preventDefault();e.stopImmediatePropagation();
       }
     },true);

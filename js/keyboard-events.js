@@ -79,17 +79,21 @@
     else playKeyEvent(ev,down);
   }
   document.addEventListener('keydown',ev=>{
-    // Editing a nickname, room code or search field must never trigger restart.
+    if(state.settingsOpen&&ev.code==='Escape'){
+      if(handleRebinding(ev))return;
+      ev.preventDefault();if(!ev.repeat)settings(false);return;
+    }
     if(keyboardIsEditing(ev))return;
     // Let the browser actually reload on Ctrl+R / Cmd+R. A reload exits
     // the current online session (the pagehide cleanup runs below).
     if((ev.ctrlKey||ev.metaKey)&&ev.code==='KeyR')return;
     observePhysicalKey(ev,true);
     if(handleRebinding(ev))return;
-    if(state.settingsOpen){if(ev.code==='Escape'){ev.preventDefault();settings(false);}return;}
+    if(state.settingsOpen)return;
     if(state.screen==='calibration'){onCalibrationKeyDown(ev);return;}
-    if(ev.code==='KeyR'&&(state.screen==='game'||state.screen==='results')){ev.preventDefault();if(!ev.repeat)beginGame();return;}
-    if(ev.code==='KeyP'&&state.screen==='game'){
+    const plainKey=!ev.ctrlKey&&!ev.metaKey&&!ev.altKey;
+    if(plainKey&&ev.code===state.keys[RESTART_KEY_INDEX]&&(state.screen==='game'||state.screen==='results')){ev.preventDefault();if(!ev.repeat)beginGame();return;}
+    if(plainKey&&ev.code===state.keys[PAUSE_KEY_INDEX]&&state.screen==='game'){
       ev.preventDefault();if(!ev.repeat){if(state.paused)resumeSong();else pauseSong();}return;
     }
     if(state.screen==='game'){

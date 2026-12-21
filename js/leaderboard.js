@@ -375,12 +375,14 @@ async function refreshRecordEligibility(snap){
         'leaderboard.currentRecordDetail',{previous:()=>fmt(existing.score),current:()=>fmt(snap.score),missing:()=>fmt(existing.score-snap.score)});
       button.disabled=true;
     }else{
+      leaderboardI18n.result.updating=Number.isFinite(existing?.score);
+      paintResultLeaderboardI18n();
       button.disabled=false;
       if(snap.failed)showRecordNotice('info','leaderboard.canPublishFailed',{},'leaderboard.canPublishFailedDetail');
       else if(existing&&Number.isFinite(existing.score))
         showRecordNotice('success','leaderboard.matchedRecord',{},'leaderboard.matchedRecordDetail',
           {previous:()=>fmt(existing.score),current:()=>fmt(snap.score)});
-      else if(registered)showRecordNotice('info','leaderboard.readyToPublish',{},'leaderboard.readyToPublishAs',{name:()=>name});
+      else if(registered)showRecordNotice('info','leaderboard.readyToPublish');
       else showRecordNotice('info','leaderboard.readyToPublish',{},'leaderboard.readyToPublishGuest');
     }
   }catch(e){
@@ -395,37 +397,38 @@ function leaderboardIdentityMode(){
 }
 function syncLeaderboardIdentityUI(){
   const {registered,name}=leaderboardIdentityMode();
-  const label=$('leaderboardNicknameLabel'),input=$('leaderboardNickname'),publishAs=$('leaderboardPublishAs');
+  const label=$('leaderboardNicknameLabel'),input=$('leaderboardNickname');
   if(label)label.hidden=registered;
   if(input){input.disabled=registered;if(!registered)input.value=leaderboardNickname(leaderboardState.nickname);}
-  if(publishAs){publishAs.hidden=!registered;publishAs.textContent=registered?I18n.t('leaderboard.publishingAs',{name}):'';}
   return {registered,name};
 }
 function paintResultLeaderboardI18n(){
   const c=leaderboardI18n.result;if(!c)return;
   const button=$('leaderboardSubmit');
-  if(button)button.textContent=I18n.t(c.local?'leaderboard.saveLocalRecord':'results.publish');
+  if(leaderboardState.submitBusy)
+    UiFeedback.busy(button,true,I18n.t(c.updating?'leaderboard.updatingButton':'leaderboard.publishingButton'));
+  else if(button)button.textContent=I18n.t(c.local?'leaderboard.saveLocalRecord':c.updating?'results.updateScore':'results.publish');
   const heading=$('leaderboardHeading')||document.querySelector('.results-leaderboard h2');
   const intro=$('leaderboardIntro')||document.querySelector('.results-leaderboard > p');
-  if(heading)heading.textContent=I18n.t(c.local?'leaderboard.localHeading':'results.publishHeading');
+  if(heading)heading.textContent=I18n.t(c.local?'leaderboard.localHeading':c.updating?'results.updateScoreHeading':'results.publishHeading');
   if(intro){
     if(c.local)intro.textContent=c.registered
       ?I18n.t('leaderboard.localIntroAccount',{name:c.name}):I18n.t('leaderboard.localIntro');
     else intro.textContent=c.registered?I18n.t('leaderboard.registeredIntro'):I18n.t('results.publishIntro');
   }
-  const publishAs=$('leaderboardPublishAs');
-  if(publishAs)publishAs.textContent=c.registered?I18n.t('leaderboard.publishingAs',{name:c.name}):'';
 }
 function leaderboardResultUI(){
   if(BattleSandbox.active||Multiplayer.battleActive){
     $('leaderboardSubmit').disabled=true;
     showRecordNotice('locked','leaderboard.battleNotice','','leaderboard.battleNoticeDetail');
-    $('resultLeaderboardRows').replaceChildren();leaderboardI18n.result=null;return;
+    $('resultLeaderboardRows').replaceChildren();leaderboardI18n.result=null;
+    leaderboardState.eligibilitySerial++;return;
   }
+  if(leaderboardState.submitBusy)return;
   const snap=leaderboardSnapshot();
   const {registered,name}=syncLeaderboardIdentityUI();
   const local=localScoreId(snap?.songId);
-  leaderboardI18n.result={local,registered,name};
+  leaderboardI18n.result={local,registered,name,updating:false};
   paintResultLeaderboardI18n();
   const button=$('leaderboardSubmit');
   button.disabled=!snap?.songId||(!local&&!firebaseReady())||leaderboardNoFailBlocked(snap);
@@ -452,8 +455,9 @@ async function publishFinishedScore(){
   }
   leaderboardState.eligibilitySerial++;
   leaderboardState.submitBusy=true;
-  UiFeedback.busy(button,true,I18n.t('leaderboard.publishingButton'));
-  showRecordNotice('working','leaderboard.publishing','','leaderboard.publishingDetail');
+  const resultUI=leaderboardI18n.result;
+  paintResultLeaderboardI18n();
+  showRecordNotice('working',resultUI?.updating?'leaderboard.updating':'leaderboard.publishing','','leaderboard.publishingDetail');
   try{
     const {registered,name}=leaderboardIdentityMode();
     const publishName=registered?name:leaderboardNickname($('leaderboardNickname').value);
@@ -463,6 +467,7 @@ async function publishFinishedScore(){
         registered?'leaderboard.localSavedAccount':'leaderboard.localSavedBrowser');
       else showRecordNotice('success','leaderboard.localSaved','','leaderboard.localSavedSession');
     }else{
+      if(resultUI)resultUI.updating=true;
       const detailKey=registered?'leaderboard.publishedAs':result.saved?'leaderboard.publishedNickname':'leaderboard.publishedVisible';
       showRecordNotice('success','leaderboard.published','',detailKey,registered?{name:()=>name}:undefined);
     }
@@ -483,6 +488,7 @@ async function publishFinishedScore(){
   }finally{
     leaderboardState.submitBusy=false;
     UiFeedback.busy(button,false);
+    paintResultLeaderboardI18n();
     button.disabled=leaderboardState.recordLocked||(!localScoreId(leaderboardSnapshot()?.songId)&&!firebaseReady())||leaderboardNoFailBlocked(leaderboardSnapshot());
   }
 }

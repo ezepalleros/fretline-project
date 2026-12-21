@@ -172,6 +172,7 @@
   function refreshChorusButtons(){
     const busy=chorusBusy();
     const query=$('chorusQuery');if(query)query.disabled=busy;
+    const submit=$('chorusSubmit');if(submit)submit.disabled=busy;
     const hasMore=!chorus.exhausted&&chorus.page>0&&(chorus.items.length<chorus.found||chorus.advanced);
     const more=$('chorusMore');if(more){more.hidden=!hasMore;more.disabled=busy;}
     for(const id of ['chorusAdvancedToggle','chorusAdvancedApply','chorusAdvancedClear','chorusAdvName','chorusAdvArtist','chorusAdvAlbum','chorusAdvGenre','chorusAdvYear','chorusAdvCharter']){
@@ -355,6 +356,7 @@
     const query=page===1?$('chorusQuery').value.trim():chorus.query;
     if(!query&&!advFilters){
       chorusError('','chorus.errorGeneric',{},inSetlist?'chorus.queryHintSetlist':'chorus.queryHint');
+      $('chorusQuery').focus();
       return;
     }
     // No borrar los resultados anteriores hasta recibir una respuesta válida.

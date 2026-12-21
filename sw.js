@@ -1,7 +1,7 @@
 'use strict';
 
 const STATIC_CACHE_PREFIX='fretline-static-';
-const STATIC_CACHE=STATIC_CACHE_PREFIX+'1.4.3-v1.0.1';
+const STATIC_CACHE=STATIC_CACHE_PREFIX+'1.4.7-satin-gameplay';
 
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys

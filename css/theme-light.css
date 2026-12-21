@@ -4,8 +4,8 @@
    exactly as it was; everything below only affects:
      · the header toggle (works in both themes), and
      · html[data-theme="light"], which repaints the page.
-   The gameplay stage/canvas and the pause overlay keep their
-   dark palette on purpose: notes and meters need that contrast.
+   Light gameplay pairs a pearl stage with high-contrast notes
+   and light HUD surfaces.
    ============================================================ */
 
 /* ---------- 1. Header toggle (shared by both themes) ---------- */
@@ -414,10 +414,36 @@ html[data-theme="light"] .home-news-tag{
   border-color:rgba(91,70,216,.26);
   background:rgba(91,70,216,.06);
 }
-html[data-theme="light"] .home-news-entry{border-top-color:rgba(80,62,150,.13);background:transparent}
-html[data-theme="light"] .home-news-entry:hover{background:rgba(91,70,216,.05)}
+html[data-theme="light"] .home-news-entry:not(.is-current) + .home-news-entry:not(.is-current){
+  border-top-color:rgba(80,62,150,.16);
+}
+html[data-theme="light"] .home-news-entry:hover{background:rgba(91,70,216,.05);border-color:rgba(91,70,216,.24)}
+html[data-theme="light"] .home-news-entry.is-current{
+  border-color:rgba(91,70,216,.34);
+  background:linear-gradient(145deg,rgba(246,242,255,.98),rgba(237,231,252,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px rgba(91,70,216,.08),0 10px 24px rgba(79,58,168,.08);
+}
 html[data-theme="light"] .home-news-entry h3{color:#241f3b}
 html[data-theme="light"] .home-news-entry-meta{color:#6d6688}
+html[data-theme="light"] .home-news-version,
+html[data-theme="light"] .changelog-version{
+  color:#3f3660;
+  background:#efebf8;
+  border-color:rgba(91,70,216,.2);
+}
+html[data-theme="light"] .home-news-version.is-current,
+html[data-theme="light"] .changelog-version.is-current{
+  color:#3f2f96;
+  background:linear-gradient(180deg,#eee8ff,#e2d8fb);
+  border-color:rgba(91,70,216,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+}
+html[data-theme="light"] .home-news-current-badge,
+html[data-theme="light"] .changelog-release-meta .changelog-current-badge{
+  color:#4a37aa;
+  background:#ece6fb;
+  border-color:rgba(91,70,216,.2);
+}
 html[data-theme="light"] .home-news-entry-action{color:#4f3fc4}
 html[data-theme="light"] .home-news-entry-summary{color:#514668}
 html[data-theme="light"] .home-news-entry:hover .home-news-entry-action{color:#3626a6}
@@ -454,6 +480,13 @@ html[data-theme="light"] .local-secondary>span,
 html[data-theme="light"] .home-chorus-main .local-secondary>span{color:#5b5475}
 html[data-theme="light"] .local-secondary-heading>span{color:#6d6688}
 html[data-theme="light"] .search-header p,
+html[data-theme="light"] .search-form{
+  --chorus-submit-ink:#392477;
+  --chorus-submit-bg:#efe8ff;
+  --chorus-submit-border:#8268c5;
+  --chorus-submit-hover:#e4d8ff;
+  --chorus-submit-active:#d8c8fa;
+}
 html[data-theme="light"] .search-count{color:#5b5475}
 html[data-theme="light"] .search-header a{color:#4f3fc4!important}
 html[data-theme="light"] .search-results{scrollbar-color:#c4b9e8 #ece8f8}
@@ -827,11 +860,31 @@ html[data-theme="light"] .setlist-chorus-adv-field input[type="text"]{
 html[data-theme="light"] .setlist-chorus-adv-field input[type="text"]::placeholder{color:#8b83a6}
 html[data-theme="light"] .setlist-chorus-adv-flags{color:#4a3f6e}
 
-/* ---------- 9. Gameplay HUD (stage/canvas stay dark) ---------- */
+/* ---------- 9. Gameplay: pearl shell and daylight stage ---------- */
 
+html[data-theme="light"] body:has(#game:not([hidden])){
+  --play-pearl:#f3f1f8;
+  --play-shell:#e7e6ef;
+  --play-line:#c7c3d8;
+  --play-ink:#352f4c;
+  background:radial-gradient(ellipse at 40% 0%,var(--play-pearl),var(--play-shell) 75%);
+}
+html[data-theme="light"] body:has(#game:not([hidden])) .header-shell .topbar,
+html[data-theme="light"] #game .hud,
+html[data-theme="light"] #game .game-help{
+  background:linear-gradient(165deg,var(--play-pearl),#eeecf5);
+  border-color:var(--play-line);
+  box-shadow:inset 0 1px 0 #faf9fd,0 5px 16px #30264d16;
+}
 html[data-theme="light"] .hud .metadata{border-bottom-color:rgba(80,62,150,.16)}
 html[data-theme="light"] .hud .metadata strong{color:#1c1737}
 html[data-theme="light"] .hud .metadata small{color:#6d6688}
+html[data-theme="light"] #game #hudDifficulty{text-wrap:balance}
+html[data-theme="light"] #game .hud .stat-title{color:#5b5274}
+html[data-theme="light"] #game .hud-cover{
+  border-color:var(--play-line);
+  box-shadow:0 4px 14px #30264d26;
+}
 html[data-theme="light"] .score,
 html[data-theme="light"] .value{color:#1c1737}
 html[data-theme="light"] #game .judgement-panel{
@@ -847,57 +900,104 @@ html[data-theme="light"] .judgement.great{color:#2f5fc4}
 html[data-theme="light"] .judgement.perfect{color:#1f7a58}
 html[data-theme="light"] .judgement.miss{color:#b02a44}
 html[data-theme="light"] .judgement-detail{color:#6d6688}
-html[data-theme="light"] #game .game-help{
-  background:linear-gradient(160deg,#ffffff,#f7f4ff);
-  border-color:rgba(80,62,150,.18);
-  box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(60,45,120,.08);
-}
 html[data-theme="light"] .game-help-label{color:#6d6688}
 html[data-theme="light"] #game .game-help-kbd{
-  color:#241f3b;
-  border-color:rgba(80,62,150,.24);
-  background:linear-gradient(180deg,#ffffff,#eee9fa);
-  box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(60,45,120,.1);
+  color:var(--play-key-ink,var(--play-ink));
+  border-color:#b5afca;
+  background:linear-gradient(180deg,#f9f8fc,#e5e2ef);
+  box-shadow:inset 0 1px 0 #fff,0 1px 1px #30264d22;
 }
-html[data-theme="light"] #game .game-help-chip{
-  border-color:rgba(80,62,150,.18);
-  background:#fbf9ff;
-  color:#4a3f6e;
+html[data-theme="light"] #game .game-help-kbd.green{--play-key-ink:#1c6042}
+html[data-theme="light"] #game .game-help-kbd.red{--play-key-ink:#9a2c4f}
+html[data-theme="light"] #game .game-help-kbd.yellow{--play-key-ink:#71520b}
+html[data-theme="light"] #game .game-help-kbd.blue{--play-key-ink:#245384}
+html[data-theme="light"] #game .game-help-kbd.orange{--play-key-ink:#883e24}
+html[data-theme="light"] #game .game-help-chip,
+html[data-theme="light"] #game .game-help-open{
+  border-color:var(--play-line);
+  background:#e9e6f1;
+  color:var(--play-ink);
 }
-html[data-theme="light"] .game-help-separator{background:rgba(80,62,150,.24)}
+html[data-theme="light"] #game .game-help-separator{background:var(--play-line)}
 html[data-theme="light"] .game-help-text,
 html[data-theme="light"] .game-help-pill,
 html[data-theme="light"] #game .game-help-text,
 html[data-theme="light"] #game .game-help-pill{color:#5b5475}
 html[data-theme="light"] .keymap{color:#5b5475}
 html[data-theme="light"] .separator{background:rgba(80,62,150,.18)}
-html[data-theme="light"] .game-help-open{color:#4a3f6e;background:#fbf9ff;border-color:rgba(80,62,150,.18)}
-html[data-theme="light"] .star-widget{background:#f7f4ff;border-color:rgba(80,62,150,.2)}
-html[data-theme="light"] .star-widget.active{border-color:#7a63e8;box-shadow:inset 0 0 15px rgba(91,70,216,.08)}
-html[data-theme="light"] .star-value{color:#4a3aa8}
-html[data-theme="light"] .star-track{background:#eee9fa;border-color:rgba(80,62,150,.22)}
-html[data-theme="light"] .star-threshold{background:rgba(36,31,59,.35)}
-/* Stage star gauge: the light card stays, but the capsule/track must stop
-   looking like a dark block and the label/value need dark text. */
-html[data-theme="light"] #starWidget{filter:drop-shadow(0 8px 18px rgba(60,45,120,.18))}
-html[data-theme="light"] #starWidget .gauge-title,
-html[data-theme="light"] #starWidget .gauge-value,
-html[data-theme="light"] #starWidget .star-value{color:#3b3166;text-shadow:none}
-html[data-theme="light"] #starWidget .gauge-shell{
-  background:linear-gradient(180deg,#e9e2f8,#c9bdec);
-  border-color:rgba(91,70,216,.4);
-  box-shadow:inset 0 0 0 1px #fff,0 4px 14px rgba(60,45,120,.16);
+html[data-theme="light"] #game .stage{
+  --play-hud-surface:linear-gradient(165deg,#fffffff0,#ffffffc7);
+  --play-hud-shadow:0 5px 14px rgba(50,45,95,.10);
+  --play-hud-text:#272542;
+  --play-hud-gold:#92400e;
+  --play-hud-cyan:#095d76;
+  --play-hud-danger:#a82749;
+  background:linear-gradient(180deg,#e8edf8,#eeeaf6 53%,#f4e8e2);
+  border-color:#b9bfd3;
+  box-shadow:0 0 0 1px #f7f6fc,0 8px 22px rgba(50,45,95,.12);
 }
-html[data-theme="light"] #starWidget .gauge-shell::after{
-  background:linear-gradient(180deg,#ffffff52,#ffffff0d 36%,transparent 37%);
+html[data-theme="light"] #game .stage-score,
+html[data-theme="light"] #game .stage-multiplier{
+  background:var(--play-hud-surface);
+  border-color:rgba(42,38,76,.10);
+  box-shadow:inset 0 1px 0 #fff,var(--play-hud-shadow);
+  color:var(--play-hud-text);
+  text-shadow:none;
 }
-html[data-theme="light"] #starWidget .gauge-track{
-  background:linear-gradient(180deg,#f6f2ff,#e6dff6);
-  border-color:rgba(80,62,150,.28);
-  box-shadow:inset 0 0 12px rgba(60,45,120,.12);
+html[data-theme="light"] #game .stage-score{backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="light"] #game .stage .side-gauge{filter:none}
+html[data-theme="light"] #game .stage-score-value,
+html[data-theme="light"] #game .stage-streak b,
+html[data-theme="light"] #game .stage-score-label,
+html[data-theme="light"] #game .stage-streak small,
+html[data-theme="light"] #game .stage .gauge-title,
+html[data-theme="light"] #game .stage .gauge-value{
+  color:var(--play-hud-text);
+  text-shadow:none;
+  -webkit-text-stroke:0;
 }
-html[data-theme="light"] #starWidget .star-track-v{background:linear-gradient(180deg,#eae4f8,#f8f5ff)}
-html[data-theme="light"] #starWidget .side-threshold{background:rgba(36,31,59,.35);box-shadow:none}
+html[data-theme="light"] #game .stage-streak b{font-weight:700}
+html[data-theme="light"] #game .stage-streak{border-top-color:#8790b15c}
+html[data-theme="light"] #game .stage-streak-item.on-best b,
+html[data-theme="light"] #game .stage .meter-wrap.flawless .gauge-value{color:var(--play-hud-gold)}
+html[data-theme="light"] #game .stage .gauge-shell{
+  background:rgba(255,255,255,.75);
+  border-color:rgba(42,38,76,.12);
+  box-shadow:inset 0 1px 0 #ffffffb3,var(--play-hud-shadow);
+}
+html[data-theme="light"] #game .stage .gauge-track{
+  border-color:transparent;
+  background:linear-gradient(180deg,#edf1f8,#dce3ef);
+  box-shadow:inset 0 1px 4px #384c701a;
+}
+html[data-theme="light"] #game .stage .gauge-track::before{opacity:.18}
+html[data-theme="light"] #game .stage .gauge-shell::after{opacity:.24}
+html[data-theme="light"] #game .stage .rock-fill{
+  background:linear-gradient(180deg,#168254 0%,#497943 28%,#b0780d 55%,#b85324 78%,#a82749 100%);
+}
+html[data-theme="light"] #game .stage .star-fill-v{
+  background:linear-gradient(180deg,#21a5bd,#087d9f 38%,#315dad);
+}
+html[data-theme="light"] #game .stage .side-threshold{background:#454f70;box-shadow:0 0 0 1px #ffffff9e}
+html[data-theme="light"] #game .stage .star-widget.active .gauge-value{color:var(--play-hud-cyan)}
+html[data-theme="light"] #game .stage .star-widget.active .gauge-shell{
+  border-color:#119bbb66;
+  box-shadow:inset 0 1px 0 #fff,0 4px 12px #119bbb26;
+}
+html[data-theme="light"] #game .stage .meter-wrap.flawless .gauge-shell{
+  border-color:#b0780d52;
+  box-shadow:inset 0 1px 0 #fff,0 4px 12px #b0780d26;
+}
+html[data-theme="light"] #game .stage .meter-wrap.red,
+html[data-theme="light"] #game .stage .meter-wrap.red .gauge-shell{animation:none}
+html[data-theme="light"] #game .stage .meter-wrap.red .gauge-value{color:var(--play-hud-danger)}
+html[data-theme="light"] #game .stage .meter-wrap.red .gauge-shell{
+  border-color:#a827495c;
+  box-shadow:inset 0 1px 0 #fff,0 4px 12px #a8274926;
+}
+html[data-theme="light"] #game .stage .meter-wrap.red .rock-fill{
+  background:linear-gradient(180deg,#d45271,var(--play-hud-danger));
+}
 html[data-theme="light"] .meter-value{color:#5b5475}
 html[data-theme="light"] #game .game-leaderboard-rows .leaderboard-empty{color:#5b5475}
 html[data-theme="light"] .battle-sandbox-hud{background:#f7f4ff;border-color:rgba(80,62,150,.2)}
@@ -916,8 +1016,8 @@ html[data-theme="light"] .multi-countdown{color:#332a63}
 html[data-theme="light"] .multi-tag{color:#4a3aa8}
 html[data-theme="light"] .battle-meter-track{background:#e4def4}
 
-/* Pause overlay: the stage stays dark, so its card becomes a light sheet. */
-html[data-theme="light"] .stage-pause{background:rgba(24,18,48,.62)}
+/* Keep the suspended stage visible behind the light pause sheet. */
+html[data-theme="light"] .stage-pause{background:#d7d9edb8}
 html[data-theme="light"] .pause-card{
   padding:24px 22px;
   border-radius:20px;
@@ -1007,11 +1107,6 @@ html[data-theme="light"] .leaderboard-table td:first-child{color:#5b46d8}
 html[data-theme="light"] .leaderboard-table .leaderboard-score{color:#1c1737}
 html[data-theme="light"] .leaderboard-table .leaderboard-perfect{color:#8a5a00;text-shadow:none}
 html[data-theme="light"] .leaderboard-table .leaderboard-failed{color:#b02a44}
-html[data-theme="light"] .leaderboard-publish-as{
-  color:#241f3b;
-  border-color:rgba(91,70,216,.26);
-  background:#f7f4ff;
-}
 html[data-theme="light"] .leaderboard-nickname{color:#5b5475}
 html[data-theme="light"] .leaderboard-subheading{color:#1c1737}
 html[data-theme="light"] .leaderboard-submit-message{color:#4a3aa8}
@@ -1149,11 +1244,6 @@ html[data-theme="light"] .changelog-release.is-current{
   box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(91,70,216,.12),0 0 30px rgba(91,70,216,.1);
 }
 html[data-theme="light"] .changelog-release-meta{color:#6d6688}
-html[data-theme="light"] .changelog-release-meta strong{
-  color:#4a3aa8;
-  background:#e9e1fb;
-  border-color:rgba(91,70,216,.26);
-}
 html[data-theme="light"] .changelog-notes{color:#3b3166}
 html[data-theme="light"] .changelog-notes h4,
 html[data-theme="light"] .changelog-notes h5,

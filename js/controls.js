@@ -3,6 +3,11 @@
   // ========================= KEY BINDINGS =========================
   // KeyboardEvent.code is layout-stable and works with timestamped inputs.
   // User preferences are saved in a small cookie when the browser allows it.
+  function keyboardBindingName(index){
+    if(index===PAUSE_KEY_INDEX)return I18n.t('keybind.pause');
+    if(index===RESTART_KEY_INDEX)return I18n.t('keybind.restart');
+    return laneName(index);
+  }
   function renderKeyBindings(){
     const area=$('keyBindings');area.replaceChildren();
     state.keys.forEach((code,index)=>{
@@ -10,7 +15,7 @@
       const label=document.createElement('span');label.className='keybind-label';
       const swatch=document.createElement('span');swatch.className='keybind-swatch';
       swatch.style.backgroundColor=LANE_COLORS[index]||(index===6?'#72dbff':'#dbeefe');
-      const laneLabel=laneName(index);
+      const laneLabel=keyboardBindingName(index);
       label.append(swatch,document.createTextNode(laneLabel));
       const button=document.createElement('button');button.type='button';button.className='keybind-btn';
       button.dataset.bindIndex=String(index);
@@ -25,7 +30,7 @@
       row.append(label,button);area.append(row);
     });
     const legend=$('startKeyLegend');legend.replaceChildren();
-    state.keys.forEach((code,index)=>{
+    state.keys.slice(0,PAUSE_KEY_INDEX).forEach((code,index)=>{
       if(index===5&&!state.settings.openNotes)return; // no open-key hint when the notes are excluded
       const el=document.createElement('kbd');el.className='key '+(['green','red','yellow','blue','orange',''][index]);
       if(index===6){const note=document.createElement('span');note.className='hint';note.textContent='✦';legend.append(note);}
@@ -54,7 +59,12 @@
     };
     const open=document.createElement('span');open.className='game-help-open';
     open.textContent=opensInThisRun?`${keyLabel(state.keys[5])}${I18n.t('keybind.openOn')}`:I18n.t('keybind.openOff');
-    keymap.append(frets,separator(),open,label(keyLabel(state.keys[6]),BattleSandbox.active?Battle.BATTLE_CONFIG.strings.powerKey:I18n.t('keybind.power')),separator(),label('P',I18n.t('keybind.pause')),label('R',I18n.t('keybind.restart')));
+    const pauseKey=keyLabel(state.keys[PAUSE_KEY_INDEX]);
+    const restartKey=keyLabel(state.keys[RESTART_KEY_INDEX]);
+    keymap.append(frets,separator(),open,label(keyLabel(state.keys[6]),BattleSandbox.active?Battle.BATTLE_CONFIG.strings.powerKey:I18n.t('keybind.power')),separator(),label(pauseKey,I18n.t('keybind.pause')),label(restartKey,I18n.t('keybind.restart')));
+    $('resumeBtn').textContent=I18n.t('pause.resume',{key:pauseKey});
+    $('pauseRestart').textContent=I18n.t('pause.restart',{key:restartKey});
+    $('retryBtn').textContent=I18n.t('results.retry',{key:restartKey});
     const calKeys=[...new Set([...state.keys.slice(0,6).map(keyLabel),keyLabel('Space')])];
     $('calTap').textContent=I18n.t('cal.tap',{keys:calKeys.join(' / ')});
   }
@@ -84,24 +94,27 @@
     wrap.hidden=false;
   }
   function handleRebinding(ev){
-    if(state.rebinding===null)return false;
+    const index=state.rebinding;
+    if(index===null)return false;
     ev.preventDefault();ev.stopPropagation();
     if(ev.repeat)return true;
     if(ev.code==='Escape'){
       state.rebinding=null;$('keyBindMessage').textContent=I18n.t('keybind.cancel');
-    }else if(ev.ctrlKey||ev.metaKey||ev.altKey||!ACCEPTED_KEYS.test(ev.code)||RESERVED_KEYS.has(ev.code)){
+    }else if(ev.ctrlKey||ev.metaKey||ev.altKey||!ACCEPTED_KEYS.test(ev.code)){
       $('keyBindMessage').textContent=I18n.t('keybind.rejected');
       return true;
     }else{
-      const index=state.rebinding,previous=state.keys[index];
+      const previous=state.keys[index];
       const other=state.keys.indexOf(ev.code);
       if(other!==-1&&other!==index)state.keys[other]=previous; // swap; never duplicate
       state.keys[index]=ev.code;
       state.rebinding=null;
-      $('keyBindMessage').textContent=I18n.t('keybind.assigned',{lane:laneName(index),key:keyLabel(ev.code),swapped:other!==-1&&other!==index?I18n.t('keybind.swapped',{lane:laneName(other)}):''});
+      $('keyBindMessage').textContent=I18n.t('keybind.assigned',{lane:keyboardBindingName(index),key:keyLabel(ev.code),swapped:other!==-1&&other!==index?I18n.t('keybind.swapped',{lane:keyboardBindingName(other)}):''});
       savePreferences();
     }
-    renderKeyBindings();return true;
+    renderKeyBindings();
+    $('keyBindings').querySelector(`[data-bind-index="${index}"]`)?.focus();
+    return true;
   }
   function openControls(){
     settings(true);

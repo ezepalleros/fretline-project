@@ -332,7 +332,6 @@ Sharp Dressed Man (Live)|ZZ Top`
   const legacySongs=[...parseGameSongs(GH1,'GH I'),...GH_LEGACY_SONGS];
   const legacyExtras=Object.entries(gameExtras).filter(([game])=>game!=='Warriors of Rock')
     .flatMap(([game,lines])=>parseGameSongs(lines,game));
-  const curatedBandEntries={};
   const simpleKey=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
   let history=legacySongs,renderedCatalogRevision=-1;
   const legacyResolved=new Map(),historyFeedback=new Map();
@@ -341,7 +340,7 @@ Sharp Dressed Man (Live)|ZZ Top`
   // «Todos los juegos» muestra sólo las portadas hasta elegir una.
   let shelfExpanded=true,shelfOnly=false;
   // The resize listener is registered once and tracks the current shelf.
-  let gameCarousels=[],gameCarouselResizeBound=false;
+  let gameCarousels=[],albumCarouselUpdate,carouselResizeBound=false;
   let listFilter='';
   // Directorio de bandas: índice alfabético y orden son estado de la vista.
   let bandLetter='all',bandSort='songs',bandFullOnly=false,bandLimit=0,bandViewKey='';
@@ -2098,90 +2097,11 @@ Sharp Dressed Man (Live)|ZZ Top`
       btn.addEventListener('click',()=>{bandAlbum=option.id;visible=12;render();});
       box.append(btn);
     }
+    albumCarouselUpdate??=setupCarousel(box,$s('setlistAlbumPrev'),$s('setlistAlbumNext'),'.setlist-band-album',
+      {wheel:true,passThroughWhenFits:true});
+    albumCarouselUpdate();
     return {groups,classify};
   }
-  function curatedBandCard(entry,artist,albumLabel){
-    const selected=entry.items[0];
-    if(!selected)return historicalRow({title:entry.title,artist,game:'Bandas'},0);
-    const context=I18n.t('setlist.tabBands')+' · '+artist+' · '+albumLabel;
-    const row=makeItem(selected.item,{game:context});
-    row.classList.add('setlist-gh3-card','setlist-band-curated-card');
-    const name=row.querySelector('.search-item-info strong');
-    if(name)name.textContent=entry.title;
-    if(entry.items.length>1){
-      const panelKey=`${artist}|${entry.title}|${entry.items[0]?.item?.md5||''}`;
-      const label=()=>I18n.t(expandedCuratedPanels.has(panelKey)?'setlist.album.hideAlternatives':'setlist.album.alternatives',
-        {n:entry.items.length-1});
-      const toggle=document.createElement('button');
-      toggle.type='button';toggle.className='small ghost setlist-band-curated-toggle';
-      toggle.textContent=label();
-      toggle.setAttribute('aria-expanded',String(expandedCuratedPanels.has(panelKey)));
-      const alts=document.createElement('div');alts.className='setlist-band-curated-alternatives';
-      alts.hidden=!expandedCuratedPanels.has(panelKey);
-      const fill=()=>{
-        if(alts.childElementCount)return;
-        for(const alt of entry.items.slice(1)){
-          const altCard=makeItem(alt.item,{game:context+' · alternativa'});
-          altCard.classList.add('setlist-band-curated-alt-card');
-          alts.append(altCard);
-        }
-      };
-      if(expandedCuratedPanels.has(panelKey))fill();
-      toggle.addEventListener('click',()=>{
-        if(alts.hidden){
-          fill();expandedCuratedPanels.add(panelKey);alts.hidden=false;
-        }else{
-          expandedCuratedPanels.delete(panelKey);alts.hidden=true;
-        }
-        toggle.textContent=label();
-        toggle.setAttribute('aria-expanded',String(!alts.hidden));
-        ReadyPlacement.place();buttons();
-      });
-      row.querySelector('.search-item-actions')?.append(toggle);
-      row.append(alts);
-    }
-    return row;
-  }
-  function renderCuratedBand(artist){
-    const entries=curatedBandEntries[artist]||[];
-    const albumItems=entries.map(entry=>entry.items[0]?.item).filter(Boolean);
-    const {groups,classify}=renderBandAlbumChips(artist,entries.map(entry=>entry.items[0]?.item?.album||''),albumItems);
-    renderBandProfileHeader(artist,albumItems,{songs:entries.length,
-      charts:entries.reduce((total,entry)=>total+entry.items.length,0),albums:bandAlbumTotal(albumItems)});
-    const names=new Map(groups.map(group=>[group.id,group.label]));
-    const order=new Map(groups.map((group,i)=>[group.id,i]));
-    const phrase=normalized($s('setlistFilterText').value);
-    const foundOnly=$s('setlistOnlyResolved').checked;
-    const albumId=entry=>typeof classify==='function'?classify(entry.items[0]?.item?.album||''):OTHER_ALBUM_ID;
-    const filtered=entries.filter(entry=>{
-      const group=albumId(entry);
-      return (bandAlbum===ALL_ALBUMS_ID||bandAlbum===group)
-        &&(!phrase||normalized(entry.title+' '+artist+' '+entry.items.map(m=>m.item.album||'').join(' ')).includes(phrase))
-        &&(!foundOnly||entry.items.some(m=>/^[a-f0-9]{32}$/i.test(m.item.md5||'')));
-    }).sort((a,b)=>(order.get(albumId(a))??999)-(order.get(albumId(b))??999)
-        ||a.title.localeCompare(b.title,'es'));
-    const totals=new Map();
-    for(const entry of filtered){const id=albumId(entry);totals.set(id,(totals.get(id)||0)+1);}
-    let previous='';
-    for(const entry of filtered.slice(0,visible)){
-      const id=albumId(entry),label=albumLabel(id,names.get(id));
-      if(previous!==id){
-        const header=document.createElement('div');header.className='setlist-gh3-group';
-        const title=document.createElement('strong');title.textContent=label;
-        const count=document.createElement('span');count.textContent=totals.get(id)+I18n.t('setlist.count.songs');
-        header.append(title,count);cards.append(header);previous=id;
-      }
-      cards.append(curatedBandCard(entry,artist,label));
-    }
-    if(!filtered.length){const empty=document.createElement('p');
-      empty.className='setlist-no-results';empty.textContent=I18n.t('setlist.noResults.forArtist',{artist});
-      cards.append(empty);}
-    more.hidden=visible>=filtered.length;
-    const chartCount=filtered.reduce((total,e)=>total+e.items.length,0);
-    const chosen=()=>bandAlbum===ALL_ALBUMS_ID?I18n.t('setlist.album.all'):albumLabel(bandAlbum,names.get(bandAlbum));
-    setStatus('');
-  }
-
   const ART_MD5=/^[a-f0-9]{32}$/;
   // Toda la vista se sirve del catálogo local: no depende de la API externa.
   function selectBand(name){
@@ -2215,7 +2135,7 @@ Sharp Dressed Man (Live)|ZZ Top`
     return typeof ChorusDataCatalog.byBand==='function'?ChorusDataCatalog.byBand(name):[];
   }
   function bandChipCount(name){return bandEntries(name).length;}
-  function bandFullCatalog(name){return !!curatedBandEntries[name]||hasChorusMatchFile(name);}
+  function bandFullCatalog(name){return hasChorusMatchFile(name);}
   const BAND_PAGE=48;
   let bandStatsMap=null;
   // Índice de una sola pasada por el catálogo: recuento, discos y portada por
@@ -2314,9 +2234,8 @@ Sharp Dressed Man (Live)|ZZ Top`
       const clean=String(name||'').trim(),k=bandKey(clean);
       if(!k||seen.has(k))return;
       const stats=bandStatsFor(clean);
-      const curated=curatedBandEntries[clean];
-      // Un catálogo curado vacío no debe crear una ficha fantasma.
-      if(!stats.count&&!hasChorusMatchFile(clean)&&!(curated&&curated.length))return;
+      // Un archivo de coincidencias vac?o no debe crear una ficha fantasma.
+      if(!stats.count&&!hasChorusMatchFile(clean))return;
       seen.add(k);
       const newSongs=bandNewCount(clean);
       bands.push({name:clean,count:stats.count,albums:stats.albums,art:stats.art,
@@ -2325,7 +2244,6 @@ Sharp Dressed Man (Live)|ZZ Top`
     for(const entry of Object.values(bandChorusMatches||{}))addBand(entry.name);
     for(const name of ChorusDataCatalog.primary||[])addBand(name);
     for(const artist of ChorusDataCatalog.artists||[])addBand(artist.name);
-    for(const name of Object.keys(curatedBandEntries))addBand(name);
 
     const phrase=normalized($s('setlistFilterText').value);
     const searched=phrase?bands.filter(entry=>normalized(entry.name).includes(phrase)):bands;
@@ -2678,9 +2596,6 @@ Sharp Dressed Man (Live)|ZZ Top`
     if(typeof GHLiveCatalog!=='undefined')ghLiveEntries=GHLiveCatalog.entries;
     if(typeof GHWarriorsCatalog!=='undefined')worEntries=GHWarriorsCatalog.entries;
     if(typeof GHOnTourCatalog!=='undefined')otEntries=GHOnTourCatalog.entries;
-    if(typeof QueenBandCatalog!=='undefined')curatedBandEntries.Queen=QueenBandCatalog.entries;
-    if(typeof MetallicaBandCatalog!=='undefined')curatedBandEntries.Metallica=MetallicaBandCatalog.entries;
-    if(typeof LinkinParkBandCatalog!=='undefined')curatedBandEntries['Linkin Park']=LinkinParkBandCatalog.entries;
     if(typeof BandChorusMatchesCatalog!=='undefined'&&bandChorusMatches!==BandChorusMatchesCatalog){
       bandChorusMatches=BandChorusMatchesCatalog;
       for(const [file,match] of Object.entries(bandChorusMatches))bandChorusByKey.set(bandKey(match.name||file),match);
@@ -2697,13 +2612,6 @@ Sharp Dressed Man (Live)|ZZ Top`
     for(const song of legacyExtras){
       const key=song.game+'|'+simpleKey(song.title);
       if(!gamesSeen.has(key)){gamesSeen.add(key);expanded.push(song);}
-    }
-    const bandsSeen=new Set(expanded.map(song=>song.artist+'|'+simpleKey(song.title)));
-    for(const [artist,entries] of Object.entries(curatedBandEntries)){
-      for(const {title} of entries){
-        const key=artist+'|'+simpleKey(title);
-        if(!bandsSeen.has(key)){bandsSeen.add(key);expanded.push(Object.freeze({title,artist,game:'Bandas'}));}
-      }
     }
     history=expanded;
   }
@@ -2758,8 +2666,8 @@ Sharp Dressed Man (Live)|ZZ Top`
   function gameScrollBehavior(){
     return typeof window!=='undefined'&&typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
   }
-  function gameCarouselStep(track){
-    const card=track.querySelector('.setlist-game-card');
+  function carouselStep(track,cardSelector){
+    const card=track.querySelector(cardSelector);
     const styles=typeof getComputedStyle==='function'?getComputedStyle(track):null;
     const gap=styles?parseFloat(styles.columnGap||styles.gap)||0:15;
     const width=card&&typeof card.getBoundingClientRect==='function'?card.getBoundingClientRect().width:150;
@@ -2767,7 +2675,7 @@ Sharp Dressed Man (Live)|ZZ Top`
     // Avanza un bloque completo de tarjetas, nunca menos de una.
     return Math.max(width+gap,perView*(width+gap));
   }
-  function setupGameCarousel(track,prev,next,isGuitarHero){
+  function setupCarousel(track,prev,next,cardSelector,{wheel=false,passThroughWhenFits=false}={}){
     const maxScroll=()=>Math.max(0,track.scrollWidth-track.clientWidth);
     const update=()=>{
       const max=maxScroll(),overflow=max>2;
@@ -2775,12 +2683,14 @@ Sharp Dressed Man (Live)|ZZ Top`
       prev.disabled=!overflow||track.scrollLeft<=1;
       next.disabled=!overflow||track.scrollLeft>=max-1;
     };
-    prev.addEventListener('click',()=>track.scrollBy({left:-gameCarouselStep(track),behavior:isGuitarHero?'auto':gameScrollBehavior()}));
-    next.addEventListener('click',()=>track.scrollBy({left:gameCarouselStep(track),behavior:isGuitarHero?'auto':gameScrollBehavior()}));
+    prev.addEventListener('click',()=>track.scrollBy({left:-carouselStep(track,cardSelector),behavior:wheel?'auto':gameScrollBehavior()}));
+    next.addEventListener('click',()=>track.scrollBy({left:carouselStep(track,cardSelector),behavior:wheel?'auto':gameScrollBehavior()}));
     track.addEventListener('scroll',update,{passive:true});
-    if(isGuitarHero){
+    if(wheel){
       let rightEdge;
       track.addEventListener('wheel',event=>{
+        const max=maxScroll();
+        if(passThroughWhenFits&&max===0)return;
         event.preventDefault();
         event.stopPropagation();
         const mode=event.deltaMode;
@@ -2788,7 +2698,6 @@ Sharp Dressed Man (Live)|ZZ Top`
         const unit=mode===1?16:mode===2?track.clientWidth:1;
         const delta=dominant*unit;
         const current=track.scrollLeft;
-        const max=maxScroll();
         const target=Math.min(max,Math.max(0,current+delta));
         if(Math.abs(target-current)<0.5)return;
         // At fractional zoom the browser can stop short of the rounded maximum.
@@ -2797,6 +2706,10 @@ Sharp Dressed Man (Live)|ZZ Top`
         if(target===max)rightEdge={max,position:track.scrollLeft};
       },{passive:false});
     }
+    return update;
+  }
+  function setupGameCarousel(track,prev,next,isGuitarHero){
+    const update=setupCarousel(track,prev,next,'.setlist-game-card',{wheel:isGuitarHero});
     gameCarousels.push({track,update});
     update();
     if(isGuitarHero)return;
@@ -2815,11 +2728,14 @@ Sharp Dressed Man (Live)|ZZ Top`
     if(!shelf)return;
     gameCarousels=[];
     shelf.replaceChildren();
-    if(tab!=='games')return;
-    if(!gameCarouselResizeBound&&typeof window!=='undefined'&&typeof window.addEventListener==='function'){
-      window.addEventListener('resize',()=>{for(const carousel of gameCarousels)carousel.update();},{passive:true});
-      gameCarouselResizeBound=true;
+    if(!carouselResizeBound&&typeof window!=='undefined'&&typeof window.addEventListener==='function'){
+      window.addEventListener('resize',()=>{
+        for(const carousel of gameCarousels)carousel.update();
+        albumCarouselUpdate?.();
+      },{passive:true});
+      carouselResizeBound=true;
     }
+    if(tab!=='games')return;
     for(const section of GAME_SECTIONS){
       const defs=section.games.map(gameDef).filter(Boolean);
       if(!defs.length)continue;
@@ -2928,7 +2844,7 @@ Sharp Dressed Man (Live)|ZZ Top`
     $s('setlistBandDirectory').hidden=tab!=='bands'||!!band;
     $s('setlistBandChips').hidden=tab!=='bands'||!!band;
     $s('setlistBandProfile').hidden=tab!=='bands'||!band;
-    $s('setlistBandAlbumChips').hidden=tab!=='bands'||!band||($s('setlistOnlyResolved').checked&&!curatedBandEntries[band]);
+    $s('setlistBandAlbumChips').hidden=tab!=='bands'||!band;
     $s('setlistGenrePanel').hidden=tab!=='genres';
     $s('setlistListChips').hidden=tab!=='lists';
     $s('setlistListTools').hidden=tab!=='lists';
@@ -2984,30 +2900,16 @@ Sharp Dressed Man (Live)|ZZ Top`
         renderCatalogGame(catalogDef);ReadyPlacement.place();buttons();return;
       }
       const phrase=normalized($s('setlistFilterText').value);
-      const foundOnly=$s('setlistOnlyResolved').checked;
       if(tab==='bands'&&!band){
         const directory=renderBandChips();
         more.hidden=true;
         setStatus(slMsg('setlist.status.bands',{shown:directory.shown,n:directory.total}));
         ReadyPlacement.place();buttons();return;
       }
-      if(tab==='bands'&&!foundOnly){
+      if(tab==='bands'){
         renderLocalBand();ReadyPlacement.place();buttons();return;
       }
-      if(tab==='bands'&&foundOnly&&curatedBandEntries[band]){
-        renderCuratedBand(band);ReadyPlacement.place();buttons();return;
-      }
-      if(tab==='bands'){
-        const items=bandEntries(band);
-        renderBandProfileHeader(band,items,{songs:groupSongVersions(items).length,charts:items.length,
-          albums:bandAlbumTotal(items)});
-        const empty=document.createElement('p');empty.className='setlist-no-results';
-        empty.textContent=I18n.t('setlist.noResults.noCuratedBand',{band});
-        cards.append(empty);
-        setStatus(slMsg('setlist.status.noCuratedBand',{band}));
-        more.hidden=true;
-        ReadyPlacement.place();buttons();return;
-      }else{
+      {
         const filtered=history.filter(song=>{
           if(tab==='games'&&song.game!==game)return false;
           if(tab==='bands'&&band&&song.artist!==band)return false;

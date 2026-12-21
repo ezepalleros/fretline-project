@@ -1,8 +1,8 @@
 'use strict';
 // FRETLINE · core.js — classic script, shared global lexical scope.
-  const FRETLINE_VERSION='1.0.1'; // Versión visible: cambiar solo al publicar la versión final.
+  const FRETLINE_VERSION='1.1.0'; // Versión visible: cambiar solo al publicar la versión final.
   const $ = id => document.getElementById(id);
-  // Text entry always takes precedence over game shortcuts (R/P/` and frets).
+  // Text entry always takes precedence over game shortcuts.
   // Check focus as well as the event target to cover synthetic/bubbled events.
   function keyboardIsEditing(event){
     const isEditor=node=>{
@@ -37,7 +37,8 @@
     return clean.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim();
   }
   const LANE_COLORS = ['#4ee68a','#ff6479','#ffe17c','#71baff','#ffa269'];
-  const DEFAULT_KEYS=['KeyA','KeyS','KeyJ','KeyK','KeyL','KeyQ','Space'];
+  const DEFAULT_KEYS=['KeyA','KeyS','KeyJ','KeyK','KeyL','KeyQ','Space','KeyP','KeyR'];
+  const PAUSE_KEY_INDEX=7,RESTART_KEY_INDEX=8;
   // Mando / guitarra: 5 trastes, Abierta, Poder estrella y Pausa. bN = botón N, aN+/- = eje N.
   // Predeterminado (layout Xbox/GH): A, B, Y, X, LB; Poder = RB; Pausa = Start.
   const DEFAULT_PAD_BINDINGS=['b0','b1','b3','b2','b4','','b5','b9'];
@@ -66,7 +67,6 @@
     return ({Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'=',Enter:(typeof I18n!=='undefined')?I18n.t('key.enter'):'Enter',Tab:(typeof I18n!=='undefined')?I18n.t('key.tab'):'Tab',Backspace:(typeof I18n!=='undefined')?I18n.t('key.backspace'):'Backspace',Escape:(typeof I18n!=='undefined')?I18n.t('key.escape'):'Esc'})[code]||code;
   }
   const ACCEPTED_KEYS=/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Arrow(Left|Right|Up|Down)|Space|Semicolon|Quote|Comma|Period|Slash|Backslash|BracketLeft|BracketRight|Minus|Equal)$/;
-  const RESERVED_KEYS=new Set(['KeyP','KeyR']);
   // Keep physical held-key information for the existing optional in-game debug overlay.
   const physicalDown=new Set();
   function observePhysicalKey(ev,down){

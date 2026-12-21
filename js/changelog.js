@@ -179,21 +179,28 @@ const Changelog = (() => {
     const current = 'v'+FRETLINE_VERSION;
     let found = false;
     for(const entry of latest()){
+      const isCurrent = entry.tag === current;
       const article = document.createElement('article');
       article.className = 'changelog-release';
       article.id = 'changelog-release-'+entry.tag;
-      if(entry.tag === current){
+      if(isCurrent){
         found = true;article.classList.add('is-current');
         article.setAttribute('data-current-release','true');
       }
       const head = document.createElement('div');head.className = 'changelog-release-head';
       const heading = document.createElement('h2');heading.textContent = entry.title;
       const meta = document.createElement('div');meta.className = 'changelog-release-meta';
-      const tag = document.createElement('span');tag.textContent = entry.tag;meta.append(tag);
+      const version = document.createElement('span');
+      version.className = 'changelog-version' + (isCurrent ? ' is-current' : '');
+      version.textContent = entry.tag;
+      meta.append(version);
       const date = document.createElement('time');date.dateTime = entry.publishedAt;
       date.textContent = formatDate(entry.publishedAt);meta.append(date);
-      if(entry.tag === current){
-        const label = document.createElement('strong');label.textContent = I18n.t('changelog.current');meta.append(label);
+      if(isCurrent){
+        const label = document.createElement('strong');
+        label.className = 'changelog-current-badge';
+        label.textContent = I18n.t('changelog.current');
+        meta.append(label);
       }
       head.append(heading,meta);article.append(head);
       const body = document.createElement('div');body.className = 'changelog-notes';

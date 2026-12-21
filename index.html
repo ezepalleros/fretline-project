@@ -17,14 +17,14 @@
 <link rel="stylesheet" href="css/gameplay.css?v=1.3.123-multiplayer-firefox">
 <link rel="stylesheet" href="css/dialogs.css?v=1.3.35">
 <link rel="stylesheet" href="css/theme-reflect-notes.css?v=1.0-local-changelog">
-<link rel="stylesheet" href="css/leaderboard.css?v=1.3.46-account-publish">
+<link rel="stylesheet" href="css/leaderboard.css?v=1.4.7-v1.0.1-score-publish">
 <link rel="stylesheet" href="css/sfx.css?v=1.3.71-credits-visual">
 <link rel="stylesheet" href="css/multiplayer.css?v=1.3.93-multipack">
 <link rel="stylesheet" href="css/multi-score-progress.css?v=1.3.123-multiplayer-firefox">
 <link rel="stylesheet" href="css/accounts.css?v=1.4.1-utf8-fix">
 <link rel="stylesheet" href="css/feedback.css?v=1.3.92-favorites">
-<link rel="stylesheet" href="css/visual-refresh.css?v=1.4.1-utf8-fix">
-<link rel="stylesheet" href="css/theme-light.css?v=1.4.1-utf8-fix">
+<link rel="stylesheet" href="css/visual-refresh.css?v=1.4.7-artist-album-carousel">
+<link rel="stylesheet" href="css/theme-light.css?v=1.4.7-satin-gameplay">
 <link rel="stylesheet" href="css/sync-calibration.css?v=1.3.98-sync-calibration">
 </head>
 <body>
@@ -64,7 +64,12 @@
   </div>
    <div id="homeChorusSlot"><section class="search-panel home-chorus-main" id="chorusPanel" aria-labelledby="chorusHeading">
      <div class="search-header"><div><h2 id="chorusHeading" data-i18n="search.heading">Search Chorus Encore</h2></div></div>
-     <form id="chorusForm" class="search-form"><input id="chorusQuery" type="search" maxlength="120" placeholder="Song, artist or charter — press Enter" aria-label="Search Chorus Encore" data-i18n-attr="placeholder:search.placeholder;aria-label:search.aria" autocomplete="off"><span class="badge" style="align-self:center" data-i18n="search.enter">PRESS ENTER ↵</span></form>
+     <form id="chorusForm" class="search-form">
+       <input id="chorusQuery" type="search" maxlength="120" placeholder="Song, artist or charter — press Enter" aria-label="Search Chorus Encore" data-i18n-attr="placeholder:search.placeholder;aria-label:search.aria" autocomplete="off">
+       <button id="chorusSubmit" class="chorus-submit" type="submit" aria-label="Search Chorus Encore" data-i18n-attr="aria-label:search.aria">
+         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.1 15.1 4.4 4.4"/></svg>
+       </button>
+     </form>
       <div class="local-secondary" id="dropZone" title="Formats: .chart or .mid + audio .wav, .ogg, .opus or .mp3; song.ini optional. Extract ZIP files first." data-i18n-attr="title:search.localTitle">
         <span data-i18n="search.localLead">Or load a local song</span>
         <button type="button" class="small ghost" id="chooseFiles" data-i18n="search.files">Files</button>
@@ -79,7 +84,7 @@
         <div class="chorus-advanced-head"><span class="eyebrow" data-i18n="search.filterHeading">Chorus Encore filters</span></div>
         <div class="chorus-advanced-grid">
           <label class="chorus-adv-field" for="chorusAdvName"><span class="chorus-adv-label" data-i18n="search.filterName">Name</span><input id="chorusAdvName" type="text" maxlength="90" autocomplete="off" placeholder="Song title" data-i18n-attr="placeholder:search.filterNamePlaceholder"></label>
-          <label class="chorus-adv-field" for="chorusAdvArtist"><span class="chorus-adv-label" data-i18n="search.filterArtist">Artist</span><input id="chorusAdvArtist" type="text" maxlength="90" autocomplete="off" placeholder="Band or performer" data-i18n-attr="placeholder:search.filterArtistPlaceholder"></label>
+          <label class="chorus-adv-field" for="chorusAdvArtist"><span class="chorus-adv-label" data-i18n="search.filterArtist">Artist</span><input id="chorusAdvArtist" type="text" maxlength="90" autocomplete="off" placeholder="Artist or performer" data-i18n-attr="placeholder:search.filterArtistPlaceholder"></label>
           <label class="chorus-adv-field" for="chorusAdvAlbum"><span class="chorus-adv-label" data-i18n="search.filterAlbum">Album</span><input id="chorusAdvAlbum" type="text" maxlength="90" autocomplete="off" placeholder="Record" data-i18n-attr="placeholder:search.filterAlbumPlaceholder"></label>
           <label class="chorus-adv-field" for="chorusAdvGenre"><span class="chorus-adv-label" data-i18n="search.filterGenre">Genre</span><input id="chorusAdvGenre" type="text" maxlength="70" autocomplete="off" placeholder="Music genre" data-i18n-attr="placeholder:search.filterGenrePlaceholder"></label>
           <label class="chorus-adv-field" for="chorusAdvYear"><span class="chorus-adv-label" data-i18n="search.filterYear">Year</span><input id="chorusAdvYear" type="text" maxlength="16" autocomplete="off" placeholder="Year" data-i18n-attr="placeholder:search.filterYear"></label>
@@ -98,7 +103,7 @@
           <div class="setlist-chorus-advanced-head"><span class="eyebrow" data-i18n="setlist.chorusAdvancedHeading">Chorus Encore filters</span></div>
           <div class="setlist-chorus-advanced-grid">
             <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvName" data-i18n="search.filterName">Name</label><input id="setlistChorusAdvName" type="text" maxlength="90" autocomplete="off" placeholder="Song title" data-i18n-attr="placeholder:search.filterNamePlaceholder"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvNameExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvNameExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
-            <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvArtist" data-i18n="search.filterArtist">Artist</label><input id="setlistChorusAdvArtist" type="text" maxlength="90" autocomplete="off" placeholder="Band or performer" data-i18n-attr="placeholder:search.filterArtistPlaceholder"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvArtistExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvArtistExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
+            <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvArtist" data-i18n="search.filterArtist">Artist</label><input id="setlistChorusAdvArtist" type="text" maxlength="90" autocomplete="off" placeholder="Artist or performer" data-i18n-attr="placeholder:search.filterArtistPlaceholder"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvArtistExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvArtistExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
             <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvAlbum" data-i18n="search.filterAlbum">Album</label><input id="setlistChorusAdvAlbum" type="text" maxlength="90" autocomplete="off" placeholder="Record" data-i18n-attr="placeholder:search.filterAlbumPlaceholder"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvAlbumExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvAlbumExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
             <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvGenre" data-i18n="search.filterGenre">Genre</label><input id="setlistChorusAdvGenre" type="text" maxlength="70" autocomplete="off" placeholder="Music genre" data-i18n-attr="placeholder:search.filterGenrePlaceholder"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvGenreExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvGenreExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
             <div class="setlist-chorus-adv-field"><label class="setlist-chorus-adv-label" for="setlistChorusAdvYear" data-i18n="search.filterYear">Year</label><input id="setlistChorusAdvYear" type="text" maxlength="16" autocomplete="off" placeholder="Year" data-i18n-attr="placeholder:search.filterYear"><div class="setlist-chorus-adv-flags"><label><input type="checkbox" id="setlistChorusAdvYearExact"> <span data-i18n="setlist.chorusAdvExact">Exact</span></label><label><input type="checkbox" id="setlistChorusAdvYearExclude"> <span data-i18n="setlist.chorusAdvExclude">Exclude</span></label></div></div>
@@ -111,7 +116,7 @@
         </div>
       </div>
 <div id="localReadySlot" class="local-ready-slot"></div>
-     <div class="search-count" id="chorusCount" role="status" aria-live="polite" data-i18n="search.count">You haven't searched Chorus Encore yet.</div>
+     <div class="search-count" id="chorusCount" role="status" aria-live="polite"></div>
      <div class="search-error" id="chorusError" role="alert" aria-live="polite"></div>
      <div class="search-results" id="chorusResults" aria-label="Chorus Encore search results" data-i18n-attr="aria-label:search.resultsAria"></div>
      <div class="search-footer"><button class="small" id="chorusMore" hidden data-i18n="search.more">Load more results</button></div>
@@ -143,12 +148,12 @@
    <div class="notice" id="loadStatus" role="alert" aria-live="assertive" hidden></div>
 </section>
 <section class="screen setlist-page" id="setlist" hidden aria-labelledby="setlistHeading">
-  <div class="setlist-heading"><div><div class="eyebrow" data-i18n="setlist.eyebrow">FRETLINE / CATALOG</div><h1 id="setlistHeading" data-i18n="setlist.heading">SETLIST.</h1><p data-i18n="setlist.intro">Browse games, bands and genres. Game titles are a historical repertoire; only charts confirmed on Chorus can be loaded.</p></div><button type="button" class="small ghost" id="setlistBack" data-i18n="setlist.back">Back to home</button></div>
+  <div class="setlist-heading"><div><div class="eyebrow" data-i18n="setlist.eyebrow">FRETLINE / CATALOG</div><h1 id="setlistHeading" data-i18n="setlist.heading">SETLIST.</h1><p data-i18n="setlist.intro">Browse games, artists and genres. Game titles are a historical repertoire; only charts confirmed on Chorus can be loaded.</p></div><button type="button" class="small ghost" id="setlistBack" data-i18n="setlist.back">Back to home</button></div>
   <div id="setlistChorusSlot" aria-label="Shared Chorus Encore search" data-i18n-attr="aria-label:setlist.chorusAria"></div>
   <section class="setlist-browser" aria-label="Browse songs" data-i18n-attr="aria-label:setlist.browserAria">
     <nav class="setlist-tabs" aria-label="Setlist categories" data-i18n-attr="aria-label:setlist.tabsAria">
       <button type="button" class="setlist-tab" id="setlistGames" aria-pressed="true" data-i18n="setlist.tabGames">Games</button>
-      <button type="button" class="setlist-tab" id="setlistBands" aria-pressed="false" data-i18n="setlist.tabBands">Bands</button>
+      <button type="button" class="setlist-tab" id="setlistBands" aria-pressed="false" data-i18n="setlist.tabBands">Artists</button>
       <button type="button" class="setlist-tab" id="setlistGenres" aria-pressed="false" data-i18n="setlist.tabGenres">Genres</button>
       <button type="button" class="setlist-tab" id="setlistMyLists" aria-pressed="false" data-i18n="setlist.tabMyLists">My lists</button>
     </nav>
@@ -191,21 +196,25 @@
     <div id="setlistGh3Chips" class="setlist-chips setlist-gh3-chips" aria-label="Guitar Hero III sections" data-i18n-attr="aria-label:setlist.gh3PartsAria" hidden></div>
     <div id="setlistGh3Selector" class="setlist-wt-selector" hidden><label for="setlistGh3Venue"><span data-i18n="setlist.gh3Venue">Level or pack</span></label><select id="setlistGh3Venue" aria-label="Choose Guitar Hero III level or pack" data-i18n-attr="aria-label:setlist.gh3VenueAria"></select></div>
     <div class="setlist-library-tools" id="setlistLibraryTools">
-      <label class="setlist-filter-label" for="setlistFilterText"><span data-i18n="setlist.filterLabel">Filter repertoire</span> <input id="setlistFilterText" type="search" autocomplete="off" placeholder="Song or band…" data-i18n-attr="placeholder:setlist.filterPlaceholder"></label>
+      <label class="setlist-filter-label" for="setlistFilterText"><span data-i18n="setlist.filterLabel">Filter repertoire</span> <input id="setlistFilterText" type="search" autocomplete="off" placeholder="Song or artist…" data-i18n-attr="placeholder:setlist.filterPlaceholder"></label>
       <label class="setlist-filter-check"><input id="setlistOnlyResolved" type="checkbox"> <span data-i18n="setlist.onlyResolved">Confirmed charts only</span></label>
     </div>
-    <div id="setlistBandDirectory" class="setlist-band-directory" aria-label="Band directory" data-i18n-attr="aria-label:setlist.bands.directoryAria" hidden>
+    <div id="setlistBandDirectory" class="setlist-band-directory" aria-label="Artist directory" data-i18n-attr="aria-label:setlist.bands.directoryAria" hidden>
       <div class="setlist-band-toolbar">
         <div id="setlistBandIndex" class="setlist-band-index" role="group" aria-label="Alphabetical index" data-i18n-attr="aria-label:setlist.bands.indexAria"></div>
         <label class="setlist-band-sort" for="setlistBandSort"><span data-i18n="setlist.bands.sortLabel">Sort</span><select id="setlistBandSort"><option value="songs" data-i18n="setlist.bands.sortSongs">Most songs</option><option value="az" data-i18n="setlist.bands.sortAz">A–Z</option></select></label>
       </div>
-      <div id="setlistBandChips" class="setlist-band-grid" aria-label="Repertoire bands" data-i18n-attr="aria-label:setlist.bandChipsAria" hidden></div>
+      <div id="setlistBandChips" class="setlist-band-grid" aria-label="Repertoire artists" data-i18n-attr="aria-label:setlist.bandChipsAria" hidden></div>
     </div>
-    <div id="setlistBandProfile" class="setlist-band-profile" aria-label="Band profile" data-i18n-attr="aria-label:setlist.bands.profileAria" hidden>
-      <button type="button" class="setlist-band-back" id="setlistBandBack"><span class="setlist-band-back-arrow" aria-hidden="true">←</span><span data-i18n="setlist.all.bands">All bands</span></button>
+    <div id="setlistBandProfile" class="setlist-band-profile" aria-label="Artist profile" data-i18n-attr="aria-label:setlist.bands.profileAria" hidden>
+      <button type="button" class="setlist-band-back" id="setlistBandBack"><span class="setlist-band-back-arrow" aria-hidden="true">←</span><span data-i18n="setlist.all.bands">All artists</span></button>
       <div id="setlistBandProfileHero" class="setlist-band-profile-hero"></div>
       <div id="setlistBandProfileStats" class="setlist-band-profile-stats"></div>
-      <div id="setlistBandAlbumChips" class="setlist-band-albums" aria-label="Albums by the selected band" data-i18n-attr="aria-label:setlist.bandAlbumChipsAria" hidden></div>
+      <div class="setlist-game-nav setlist-album-nav">
+        <button type="button" id="setlistAlbumPrev" class="setlist-game-nav-btn" aria-controls="setlistBandAlbumChips" aria-label="Previous albums" data-i18n-attr="aria-label:setlist.album.prev" hidden>‹</button>
+        <button type="button" id="setlistAlbumNext" class="setlist-game-nav-btn" aria-controls="setlistBandAlbumChips" aria-label="Next albums" data-i18n-attr="aria-label:setlist.album.next" hidden>›</button>
+      </div>
+      <div id="setlistBandAlbumChips" class="setlist-band-albums" aria-label="Albums by the selected artist" data-i18n-attr="aria-label:setlist.bandAlbumChipsAria" hidden></div>
     </div>
     <div id="setlistGenrePanel" class="setlist-genre-panel" hidden>
       <div id="setlistGenreChips" class="setlist-genre-grid" role="group" aria-label="Genres" data-i18n-attr="aria-label:setlist.genreChipsAria"></div>
@@ -221,7 +230,7 @@
     <div id="setlistListChips" class="setlist-chips setlist-list-picker" aria-label="Saved lists" data-i18n-attr="aria-label:setlist.listChipsAria" hidden></div>
     <div id="setlistListTools" class="setlist-library-tools setlist-list-tools" hidden>
 
-      <label class="setlist-filter-label" for="setlistListFilter"><span data-i18n="setlist.listFilterLabel">Filter this list</span> <input id="setlistListFilter" type="search" autocomplete="off" placeholder="Song or band…" data-i18n-attr="placeholder:setlist.filterPlaceholder"></label>
+      <label class="setlist-filter-label" for="setlistListFilter"><span data-i18n="setlist.listFilterLabel">Filter this list</span> <input id="setlistListFilter" type="search" autocomplete="off" placeholder="Song or artist…" data-i18n-attr="placeholder:setlist.filterPlaceholder"></label>
     </div>
     <div id="setlistStatus" class="setlist-status" role="status" aria-live="polite" hidden></div>
     <div id="setlistCards" class="setlist-cards" aria-label="Setlist songs" data-i18n-attr="aria-label:setlist.cardsAria"></div>
@@ -244,7 +253,7 @@
   <div class="multi-score-players" id="multiScorePlayers" aria-live="off"></div>
 </div><canvas id="gameBoardBackdrop" aria-hidden="true"></canvas><canvas id="gameCanvas" aria-label="Falling note highway" data-i18n-attr="aria-label:game.canvasAria"></canvas><div id="battleAmpStatic" class="battle-amp-static" hidden aria-hidden="true"></div><div id="battleBrokenMark" class="battle-crack" hidden aria-hidden="true"></div><div id="battleDoubleIndicator" class="battle-double-indicator" hidden aria-live="off"></div><div id="battleEffectIcon" class="battle-effect-icon" hidden aria-live="off"></div><div id="battleIncoming" class="battle-incoming" hidden aria-live="polite"></div><div class="stage-multiplier" aria-hidden="true"><span id="stageMultiplier">×1</span></div><div class="stage-score" aria-hidden="true"><div class="stage-score-label" data-i18n="game.score">Score</div><div class="stage-score-value" id="stageScore">0</div><div class="stage-streak"><span class="stage-streak-item"><small data-i18n="game.streak">Streak</small><b id="stageStreak">0</b></span><span class="stage-streak-item"><small data-i18n="game.best">Best</small><b id="stageBestStreak">0</b></span></div></div><div class="stage-gauges" aria-hidden="true"><div class="side-gauge left meter-wrap" id="meterWrap"><div class="gauge-title" data-i18n="game.rock">Rock</div><div class="gauge-shell"><div class="gauge-track rock-track"><div id="meterFill" class="gauge-fill rock-fill"></div></div></div><div class="gauge-value" id="meterText">50%</div></div><div class="side-gauge right star-widget" id="starWidget"><div class="gauge-title" data-i18n="game.star">Star</div><div class="gauge-shell"><div class="gauge-track star-track-v"><div id="starFill" class="gauge-fill star-fill-v"></div><span class="side-threshold"></span></div></div><div class="gauge-value"><span id="starValue" class="star-value">0%</span></div></div></div><div class="stage-pause" id="pauseLayer" hidden><div class="pause-card"><div class="eyebrow" data-i18n="game.pauseEyebrow">PAUSE MENU</div><h2 data-i18n="game.pauseHeading">PAUSED</h2><p class="tiny" data-i18n="game.pauseIntro">Switch difficulty without leaving the run, or customize your keys.</p>
 <div class="difficulty-mode"><div class="eyebrow" data-i18n="pause.guitarDifficulty">Guitar difficulty</div><div class="difficulty-grid" id="pauseDifficultyChoices" role="group" aria-label="Difficulty during pause" data-i18n-attr="aria-label:pause.difficultyAria"></div><span class="tiny" id="pauseDifficultyHint" data-i18n="pause.hint">Changing it restarts the song and score.</span></div>
-<div class="buttons"><button class="primary" id="resumeBtn" data-i18n="pause.resume">Resume (P)</button><button id="pauseApplyDifficulty" hidden data-i18n="pause.apply">Apply and restart</button><button id="pauseRestart" data-i18n="pause.restart">Restart (R)</button><button class="ghost" id="pauseControls" data-i18n="pause.controls">⌨ Keys</button><button class="ghost" id="pauseBack" data-i18n="pause.back">Choose song</button></div></div></div></div><div class="game-help" id="hudKeymap" aria-label="Controls during the run" data-i18n-attr="aria-label:game.keymapAria"></div></div><aside class="hud"><div class="metadata"><div class="hud-cover" id="hudCoverWrap" hidden><img id="hudCover" alt=""></div><span class="stat-title" data-i18n="game.nowPlaying">Now playing</span><strong id="hudTitle">—</strong><small id="hudArtist"></small><small id="hudDifficulty" data-i18n="game.hudDifficulty">Hard · Hit window ±92 ms</small></div><section id="battleSandboxHud" class="battle-sandbox-hud" hidden aria-label="Battle" data-i18n-attr="aria-label:game.battleHudAria"><strong id="battleSandboxTitle"></strong><small id="battleSandboxHint"></small><div id="battleSandboxSlots" class="battle-sandbox-slots" aria-label="Three stored attacks" data-i18n-attr="aria-label:game.sandboxSlotsAria"></div><small id="battleSandboxStatus"></small><div id="battleSandboxEffects" class="battle-active-effects" aria-live="polite"></div></section><section class="game-leaderboard"><div class="stat-title" data-i18n="game.leaderboard">Leaderboard</div><div id="gameLeaderboardRows" class="leaderboard-rows game-leaderboard-rows" aria-live="polite"></div></section><div class="progress"><div id="songProgress"></div></div>
+<div class="buttons"><button class="primary" id="resumeBtn">Resume</button><button id="pauseApplyDifficulty" hidden data-i18n="pause.apply">Apply and restart</button><button id="pauseRestart">Restart</button><button class="ghost" id="pauseControls" data-i18n="pause.controls">⌨ Keys</button><button class="ghost" id="pauseBack" data-i18n="pause.back">Choose song</button></div></div></div></div><div class="game-help" id="hudKeymap" aria-label="Controls during the run" data-i18n-attr="aria-label:game.keymapAria"></div></div><aside class="hud"><div class="metadata"><div class="hud-cover" id="hudCoverWrap" hidden><img id="hudCover" alt=""></div><span class="stat-title" data-i18n="game.nowPlaying">Now playing</span><strong id="hudTitle">—</strong><small id="hudArtist"></small><small id="hudDifficulty" data-i18n="game.hudDifficulty">Hard · Hit window ±92 ms</small></div><section id="battleSandboxHud" class="battle-sandbox-hud" hidden aria-label="Battle" data-i18n-attr="aria-label:game.battleHudAria"><strong id="battleSandboxTitle"></strong><small id="battleSandboxHint"></small><div id="battleSandboxSlots" class="battle-sandbox-slots" aria-label="Three stored attacks" data-i18n-attr="aria-label:game.sandboxSlotsAria"></div><small id="battleSandboxStatus"></small><div id="battleSandboxEffects" class="battle-active-effects" aria-live="polite"></div></section><section class="game-leaderboard"><div class="stat-title" data-i18n="game.leaderboard">Leaderboard</div><div id="gameLeaderboardRows" class="leaderboard-rows game-leaderboard-rows" aria-live="polite"></div></section><div class="progress"><div id="songProgress"></div></div>
 <div id="multiGameWidget" class="multi-game-widget" hidden><div class="eyebrow" data-i18n="game.onlineEyebrow">ONLINE RUN</div><p id="multiGameStatus"></p><p class="tiny" id="multiGameRound"></p><div class="multi-live-total"><small data-i18n="game.totalLabel">TOTAL SCORE · 3 ROUNDS</small><strong id="multiGameTotal">0</strong></div><div id="multiBattleWidget" class="multi-battle-widget" hidden><div class="battle-meter-title"><strong id="multiBattleEnemyName" data-i18n="game.rival">Rival</strong><span id="multiBattleEnemyValue">50%</span></div><div class="battle-meter-track"><span id="multiBattleEnemyMeter"></span></div><div class="battle-meter-title"><strong data-i18n="game.you">You</strong><span id="multiBattleMeValue">50%</span></div><div class="battle-meter-track"><span id="multiBattleMeMeter"></span></div></div><button type="button" class="small ghost" id="multiGameExit" data-i18n="multi.leaveRoom">Leave room</button></div>
 </aside></div></section>
 <section class="screen" id="multiplayer" hidden>
@@ -377,10 +386,10 @@
   </div>
 </section>
 <section class="screen" id="results" hidden><div class="results-shell"><div class="eyebrow" id="resultSubtitle" data-i18n="results.subtitle">RUN COMPLETE</div><h1 id="resultTitle" data-i18n="results.heading">NICE RUN.</h1><p id="resultSong"></p><div class="result-grid"><div class="result-stat"><div class="stat-title" data-i18n="game.score">Score</div><div class="value" id="resultScore">0</div></div><div class="result-stat"><div class="stat-title" data-i18n="results.maxCombo">Max combo</div><div class="value" id="resultMaxCombo">0</div></div><div class="result-stat"><div class="stat-title" data-i18n="results.accuracy">Accuracy</div><div class="value" id="resultAccuracy">0%</div><div class="tiny" id="resultCounts" aria-label="Notes hit" data-i18n-attr="aria-label:results.notesHit"></div></div></div><div class="tiny" id="resultTiers"></div><section class="result-stars" id="resultStarsPanel" aria-label="Stars for this run" data-i18n-attr="aria-label:results.starsAria"><div class="result-stars-icons" id="resultStars" aria-live="polite"></div><div class="result-stars-summary" id="resultStarInfo"></div></section>
-<p class="result-tip" id="timingTip" hidden></p><div class="actions results-actions"><button class="primary" id="retryBtn" data-i18n="results.retry">Play again (R)</button><button id="resultsDifficulty" data-i18n="results.changeDifficulty">Change difficulty</button></div>
+<p class="result-tip" id="timingTip" hidden></p><div class="actions results-actions"><button class="primary" id="retryBtn">Play again</button><button id="resultsDifficulty" data-i18n="results.changeDifficulty">Change difficulty</button></div>
 <section class="leaderboard-card results-leaderboard" aria-label="Leaderboard and score publishing" data-i18n-attr="aria-label:results.leaderboardAria">
   <div class="eyebrow" data-i18n="leaderboard.eyebrow">LEADERBOARD</div><h2 id="leaderboardHeading" data-i18n="results.publishHeading">Want to publish your score?</h2><p id="leaderboardIntro" data-i18n="results.publishIntro">Optional. Pick a nickname; you can change it for each run. It will be remembered in a cookie when your browser allows it.</p>
-  <div class="leaderboard-submit-row"><label class="leaderboard-nickname" id="leaderboardNicknameLabel"><span data-i18n="results.nicknameLabel">Nickname</span> <input id="leaderboardNickname" type="text" maxlength="22" placeholder="Your nickname" autocomplete="nickname" aria-label="Nickname for published score" data-i18n-attr="placeholder:results.nicknamePlaceholder;aria-label:results.nicknameAria"></label><span id="leaderboardPublishAs" class="leaderboard-publish-as" hidden aria-live="polite"></span><button type="button" class="primary" id="leaderboardSubmit" data-i18n="results.publish">Publish score</button></div>
+  <div class="leaderboard-submit-row"><label class="leaderboard-nickname" id="leaderboardNicknameLabel"><span data-i18n="results.nicknameLabel">Nickname</span> <input id="leaderboardNickname" type="text" maxlength="22" placeholder="Your nickname" autocomplete="nickname" aria-label="Nickname for published score" data-i18n-attr="placeholder:results.nicknamePlaceholder;aria-label:results.nicknameAria"></label><button type="button" class="primary" id="leaderboardSubmit" data-i18n="results.publish">Publish score</button></div>
   <div class="leaderboard-submit-message" id="leaderboardSubmitMessage" role="status" aria-live="polite"></div>
   <h3 class="leaderboard-subheading" data-i18n="results.bestHere">Top scores for this difficulty</h3><div id="resultLeaderboardRows" class="leaderboard-rows" aria-live="polite"></div>
 </section>
@@ -469,6 +478,10 @@
     <section class="credits-section">
       <h3 class="credits-section-title"><img class="credits-icon" src="assets/icons/launchbox.png" alt="" width="30" height="30" decoding="async" aria-hidden="true"><a href="https://gamesdb.launchbox-app.com/" target="_blank" rel="noopener noreferrer">LaunchBox Games Database</a></h3>
       <p class="credits-intro" data-i18n="credits.launchBoxDesc">Game box art and cover imagery sourced from LaunchBox Games Database.</p>
+    </section>
+    <section class="credits-section">
+      <h3 class="credits-section-title"><img class="credits-icon" src="assets/icons/audiodbicon.png" alt="" width="30" height="30" decoding="async" aria-hidden="true"><a href="https://www.theaudiodb.com/" target="_blank" rel="noopener noreferrer">TheAudioDB</a></h3>
+      <p class="credits-intro" data-i18n="credits.theAudioDbDesc">Artist photos and imagery sourced from TheAudioDB.</p>
     </section>
   </div>
 </div>
@@ -560,15 +573,15 @@
   </section>
  </div>
 </div>
-<script src="js/core.js?v=1.4.3-v1.0.1"></script>
+<script src="js/core.js?v=1.4.6-v1.1.0-gameplay-keys"></script>
 <script src="js/scroll-lock.js?v=1.3.36"></script>
 <script src="js/feedback.js?v=1.3.65-i18n"></script>
-<script src="js/lang/en.js?v=1.4.3-v1.0.1"></script>
-<script src="js/lang/es.js?v=1.4.3-v1.0.1"></script>
-<script src="js/lang/pt.js?v=1.4.3-v1.0.1"></script>
-<script src="js/i18n.js?v=1.4.1-utf8-fix"></script>
+<script src="js/lang/en.js?v=1.4.7-theaudiodb-credit"></script>
+<script src="js/lang/es.js?v=1.4.7-theaudiodb-credit"></script>
+<script src="js/lang/pt.js?v=1.4.7-theaudiodb-credit"></script>
+<script src="js/i18n.js?v=1.4.7-band-catalog-unified"></script>
 <script src="js/firebase-config.js"></script>
-<script src="js/preferences.js?v=1.3.111-launch-cleanup"></script>
+<script src="js/preferences.js?v=1.4.6-v1.0.1-gameplay-keys"></script>
 <script src="js/sfx.js?v=1.3.65-i18n"></script>
 <script src="js/chart-parser.js?v=1.3.55-base-gameplay-feel"></script>
 <script src="js/midi-parser.js?v=1.3.55-base-gameplay-feel"></script>
@@ -578,28 +591,28 @@
 <script src="js/clock.js?v=1.3.111-launch-cleanup"></script>
 <script src="js/battle.js?v=1.3.119-gameplay-performance"></script>
 <script src="js/battle-sandbox.js?v=1.3.123-multiplayer-firefox"></script>
-<script src="js/rendering.js?v=1.3.123-multiplayer-firefox"></script>
+<script src="js/rendering.js?v=1.4.7-satin-gameplay"></script>
 <script src="js/judgement.js?v=1.3.119-gameplay-performance"></script>
 <script src="js/stem-mix.js?v=1.3.111-launch-cleanup"></script>
 <script src="js/song-loader.js?v=1.3.111-launch-cleanup"></script>
 <script src="js/difficulty.js?v=1.3.65-i18n"></script>
-<script src="js/controls.js?v=1.4.1-utf8-fix"></script>
+<script src="js/controls.js?v=1.4.6-v1.0.1-gameplay-keys"></script>
 <script src="js/calibration.js?v=1.3.98-sync-calibration"></script>
 <script src="js/sng-reader.js?v=1.3.29"></script>
-<script src="js/chorus.js?v=1.3.66-setlist-chorus-advanced"></script>
-<script src="js/leaderboard.js?v=1.4.3-v1.0.1"></script>
-<script src="js/changelog.js?v=1.0-local-changelog"></script>
-<script src="js/events.js?v=1.4.3-v1.0.1"></script>
+<script src="js/chorus.js?v=1.4.5-v1.0.1-chorus-search"></script>
+<script src="js/leaderboard.js?v=1.4.7-v1.0.1-score-publish"></script>
+<script src="js/changelog.js?v=1.4.4-v1.0.1-news-ui"></script>
+<script src="js/events.js?v=1.4.4-v1.0.1-news-ui"></script>
 <script src="js/gh-legacy-setlist.js?v=1.0.6"></script>
 <script src="js/multiplayer-catalog.js?v=1.3.124-multi-pack-filter"></script>
 <script src="js/featured.js?v=1.3.67-textos-eliminados"></script>
 <script src="js/accounts.js?v=1.4.1-utf8-fix"></script>
 <script src="js/battle-transport-firebase.js?v=1.3.123-multiplayer-firefox"></script>
-<script src="js/multiplayer.js?v=1.3.124-multi-pack-filter"></script>
-<script src="js/catalog-loader.js?v=1.3.111-launch-cleanup"></script>
-<script src="js/setlist.js?v=1.4.3-v1.0.1"></script>
+<script src="js/multiplayer.js?v=1.4.6-v1.0.1-gameplay-keys"></script>
+<script src="js/catalog-loader.js?v=1.4.7-band-catalog-unified"></script>
+<script src="js/setlist.js?v=1.4.7-artist-album-carousel"></script>
 <script src="js/vendor/joypad.min.js?v=2.3.5"></script>
 <script src="js/gamepad.js?v=1.3.111-launch-cleanup"></script>
-<script src="js/keyboard-events.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/keyboard-events.js?v=1.4.6-v1.0.1-gameplay-keys"></script>
 </body>
 </html>
