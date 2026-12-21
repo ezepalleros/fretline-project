@@ -23,8 +23,8 @@
 <link rel="stylesheet" href="css/multi-score-progress.css?v=1.3.123-multiplayer-firefox">
 <link rel="stylesheet" href="css/accounts.css?v=1.4.1-utf8-fix">
 <link rel="stylesheet" href="css/feedback.css?v=1.3.92-favorites">
-<link rel="stylesheet" href="css/visual-refresh.css?v=1.4.7-artist-album-carousel">
-<link rel="stylesheet" href="css/theme-light.css?v=1.4.7-satin-gameplay">
+<link rel="stylesheet" href="css/visual-refresh.css?v=1.4.7-changelog-lines">
+<link rel="stylesheet" href="css/theme-light.css?v=1.4.7-changelog-lines">
 <link rel="stylesheet" href="css/sync-calibration.css?v=1.3.98-sync-calibration">
 </head>
 <body>
@@ -56,10 +56,11 @@
     <section class="home-news" id="homeNewsPanel" aria-labelledby="homeNewsHeading">
       <div class="home-news-top">
         <div><div class="eyebrow" data-i18n="news.eyebrow">FRETLINE / NEWS</div><h2 id="homeNewsHeading" data-i18n="news.heading">Latest updates</h2></div>
-        <button type="button" class="home-news-tag" aria-label="View in Changelog" data-i18n="home.tag" data-i18n-attr="aria-label:news.openChangelog">RELEASES</button>
+        <span class="home-news-tag" data-i18n="home.tag">RELEASES</span>
       </div>
       <div id="homeNewsStatus" class="home-news-empty" role="status" aria-live="polite" data-i18n="news.status">Loading release notes…</div>
       <div id="homeNewsEntries" class="home-news-entries" aria-label="Latest Fretline releases" data-i18n-attr="aria-label:news.entriesAria"></div>
+      <button type="button" class="home-news-full" id="homeNewsFull" data-i18n="news.fullChangelog">View full changelog</button>
     </section>
   </div>
    <div id="homeChorusSlot"><section class="search-panel home-chorus-main" id="chorusPanel" aria-labelledby="chorusHeading">
@@ -576,9 +577,9 @@
 <script src="js/core.js?v=1.4.6-v1.1.0-gameplay-keys"></script>
 <script src="js/scroll-lock.js?v=1.3.36"></script>
 <script src="js/feedback.js?v=1.3.65-i18n"></script>
-<script src="js/lang/en.js?v=1.4.7-theaudiodb-credit"></script>
-<script src="js/lang/es.js?v=1.4.7-theaudiodb-credit"></script>
-<script src="js/lang/pt.js?v=1.4.7-theaudiodb-credit"></script>
+<script src="js/lang/en.js?v=1.4.7-changelog-lines"></script>
+<script src="js/lang/es.js?v=1.4.7-changelog-lines"></script>
+<script src="js/lang/pt.js?v=1.4.7-changelog-lines"></script>
 <script src="js/i18n.js?v=1.4.7-band-catalog-unified"></script>
 <script src="js/firebase-config.js"></script>
 <script src="js/preferences.js?v=1.4.6-v1.0.1-gameplay-keys"></script>
@@ -601,8 +602,8 @@
 <script src="js/sng-reader.js?v=1.3.29"></script>
 <script src="js/chorus.js?v=1.4.5-v1.0.1-chorus-search"></script>
 <script src="js/leaderboard.js?v=1.4.7-v1.0.1-score-publish"></script>
-<script src="js/changelog.js?v=1.4.4-v1.0.1-news-ui"></script>
-<script src="js/events.js?v=1.4.4-v1.0.1-news-ui"></script>
+<script src="js/changelog.js?v=1.4.7-changelog-lines"></script>
+<script src="js/events.js?v=1.4.7-changelog-lines"></script>
 <script src="js/gh-legacy-setlist.js?v=1.0.6"></script>
 <script src="js/multiplayer-catalog.js?v=1.3.124-multi-pack-filter"></script>
 <script src="js/featured.js?v=1.3.67-textos-eliminados"></script>

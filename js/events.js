@@ -199,9 +199,9 @@
   function renderHomeNews(){
     const container=$('homeNewsEntries'),feedback=$('homeNewsStatus');
     const {status}=Changelog.getStatus();
-    const releases=Changelog.latest(3);
+    const [release]=Changelog.latest(1);
     container.replaceChildren();
-    if(status!=='listo'||!releases.length){
+    if(status!=='listo'||!release){
       feedback.hidden=false;
       feedback.textContent=status==='cargando'
         ?I18n.t('news.loading')
@@ -211,46 +211,47 @@
       return;
     }
     feedback.hidden=true;
-    const currentTag='v'+FRETLINE_VERSION;
-    for(const release of releases){
-      const isCurrent=release.tag===currentTag;
-      const card=document.createElement('a');
-      card.className='home-news-entry'+(isCurrent?' is-current':'');
-      card.href='#changelog-release-'+release.tag;
-      if(isCurrent)card.setAttribute('data-current-release','true');
-      const title=document.createElement('h3');title.textContent=release.title;card.append(title);
-      if(release.summary){
-        const summary=document.createElement('p');summary.className='home-news-entry-summary';
-        summary.textContent=release.summary;card.append(summary);
-      }
-      const meta=document.createElement('div');meta.className='home-news-entry-meta';
-      const version=document.createElement('span');
-      version.className='home-news-version'+(isCurrent?' is-current':'');
-      version.textContent=release.tag;
-      const date=document.createElement('time');date.dateTime=release.publishedAt;
-      date.textContent=Changelog.formatDate(release.publishedAt);
-      meta.append(version,date);
-      if(isCurrent){
-        const badge=document.createElement('strong');
-        badge.className='home-news-current-badge';
-        badge.textContent=I18n.t('changelog.current');
-        meta.append(badge);
-      }
-      const action=document.createElement('span');action.className='home-news-entry-action';
-      action.textContent=I18n.t('news.openChangelog');
-      meta.append(action);card.append(meta);
-      card.addEventListener('click',event=>{
-        event.preventDefault();
-        void navigateHeader('changelog',release.tag);
-      });
-      container.append(card);
+    const isCurrent=release.tag==='v'+FRETLINE_VERSION;
+    const card=document.createElement('a');
+    card.className='home-news-entry'+(isCurrent?' is-current':'');
+    card.href='#changelog-release-'+release.tag;
+    if(isCurrent)card.setAttribute('data-current-release','true');
+    const title=document.createElement('h3');title.textContent=release.title;card.append(title);
+    if(release.summary){
+      const summary=document.createElement('p');summary.className='home-news-entry-summary';
+      summary.textContent=release.summary;card.append(summary);
     }
+    const meta=document.createElement('div');meta.className='home-news-entry-meta';
+    const version=document.createElement('span');
+    version.className='home-news-version'+(isCurrent?' is-current':'');
+    version.textContent=release.tag;
+    const date=document.createElement('time');date.dateTime=release.publishedAt;
+    date.textContent=Changelog.formatDate(release.publishedAt);
+    meta.append(version,date);
+    if(isCurrent){
+      const badge=document.createElement('strong');
+      badge.className='home-news-current-badge';
+      badge.textContent=I18n.t('changelog.current');
+      meta.append(badge);
+    }
+    const action=document.createElement('span');action.className='home-news-entry-action';
+    action.textContent=I18n.t('news.openChangelog');
+    meta.append(action);card.append(meta);
+    card.addEventListener('click',event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      void navigateHeader('changelog',release.tag);
+    });
+    container.append(card);
   }
-  // The panel background and its header button open the full release history.
-  $('homeNewsPanel').addEventListener('click',event=>{
-    if(!event.target.closest('.home-news-entry'))void navigateHeader('changelog');
-  });
+  $('homeNewsFull').addEventListener('click',()=>{void navigateHeader('changelog');});
+  function openReleaseHash(){
+    const target=/^#changelog-release-(v\d+\.\d+(?:\.\d+)?)$/.exec(window.location.hash);
+    if(target)void navigateHeader('changelog',target[1]);
+  }
+  window.addEventListener('hashchange',openReleaseHash);
   renderHomeNews();
+  openReleaseHash();
   if(state.screen==='start')void Changelog.load().then(renderHomeNews);
   $('resultsDifficulty').addEventListener('click',returnToDifficulty);
   $('settingsBtn').addEventListener('click',()=>settings(true));

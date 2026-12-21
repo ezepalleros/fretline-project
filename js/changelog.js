@@ -170,6 +170,7 @@ const Changelog = (() => {
     const output = document.getElementById('changelogEntries');
     const stateText = document.getElementById('changelogStatus');
     const note = document.getElementById('changelogCurrentNote');
+    const expanded = new Map(Array.from(output.children, group => [group.dataset.versionLine, group.open]));
     output.replaceChildren();
     stateText.textContent = visibleMessage();
     stateText.hidden = status === 'listo';
@@ -177,14 +178,58 @@ const Changelog = (() => {
     if(status === 'vacio')note.textContent = I18n.t('changelog.currentUnreleased',{v:'v'+FRETLINE_VERSION});
     if(status !== 'listo')return;
     const current = 'v'+FRETLINE_VERSION;
-    let found = false;
-    for(const entry of latest()){
+    const releases = latest();
+    for(const [line, group] of groupReleases(releases)){
+      output.append(renderGroup(line, group, expanded.get(line) ?? (line === versionLine(current)), current));
+    }
+    if(!releases.some(entry => entry.tag === current))note.textContent = I18n.t('changelog.currentMissing',{v:current});
+  }
+
+  function versionLine(tag){
+    return tag.split('.').slice(0, 2).join('.')+'.0';
+  }
+
+  function groupReleases(releases){
+    const groups = new Map();
+    for(const entry of releases){
+      const line = versionLine(entry.tag);
+      if(!groups.has(line))groups.set(line, []);
+      groups.get(line).push(entry);
+    }
+    return groups;
+  }
+
+  function renderGroup(line, releases, expanded, current){
+    const group = document.createElement('details');
+    group.className = 'changelog-group';
+    group.dataset.versionLine = line;
+    group.open = expanded;
+    group.classList.toggle('is-current-line', line === versionLine(current));
+    const summary = document.createElement('summary');
+    summary.className = 'changelog-group-summary';
+    const name = document.createElement('strong');
+    name.className = 'changelog-group-name';
+    name.textContent = line;
+    const meta = document.createElement('span');
+    meta.className = 'changelog-group-meta';
+    const count = document.createElement('span');
+    count.textContent = releases.length === 1 ? I18n.t('changelog.group.oneUpdate') :
+      I18n.t('changelog.group.updateCount',{n:releases.length});
+    const date = document.createElement('time');
+    date.dateTime = releases[0].publishedAt;
+    date.textContent = formatDate(date.dateTime);
+    meta.append(count,date);
+    summary.append(name,meta);
+    const content = document.createElement('div');
+    content.className = 'changelog-group-releases';
+    for(const entry of releases){
       const isCurrent = entry.tag === current;
       const article = document.createElement('article');
       article.className = 'changelog-release';
       article.id = 'changelog-release-'+entry.tag;
+      article.tabIndex = -1;
       if(isCurrent){
-        found = true;article.classList.add('is-current');
+        article.classList.add('is-current');
         article.setAttribute('data-current-release','true');
       }
       const head = document.createElement('div');head.className = 'changelog-release-head';
@@ -196,6 +241,12 @@ const Changelog = (() => {
       meta.append(version);
       const date = document.createElement('time');date.dateTime = entry.publishedAt;
       date.textContent = formatDate(entry.publishedAt);meta.append(date);
+      if(Number(entry.tag.split('.')[2]) > 0){
+        const patch = document.createElement('span');
+        patch.className = 'changelog-patch';
+        patch.textContent = I18n.t('changelog.group.patch');
+        meta.append(patch);
+      }
       if(isCurrent){
         const label = document.createElement('strong');
         label.className = 'changelog-current-badge';
@@ -206,9 +257,10 @@ const Changelog = (() => {
       const body = document.createElement('div');body.className = 'changelog-notes';
       if(entry.body.trim())notes(body,entry.body);
       else {const p = document.createElement('p');p.textContent = I18n.t('changelog.noNotes');body.append(p);}
-      article.append(body);output.append(article);
+      article.append(body);content.append(article);
     }
-    if(!found)note.textContent = I18n.t('changelog.currentMissing',{v:'v'+FRETLINE_VERSION});
+    group.append(summary,content);
+    return group;
   }
 
   async function open(targetTag){
@@ -217,10 +269,15 @@ const Changelog = (() => {
     await pending;
     if(document.getElementById('changelog').hidden)return;
     render();
-    const target = targetTag || 'v'+FRETLINE_VERSION;
-    if(entries[0]?.tag !== target){
-      document.getElementById('changelog-release-'+target)?.scrollIntoView({block:'start',behavior:'instant'});
-    }
+    if(!targetTag)return;
+    const article = document.getElementById('changelog-release-'+targetTag);
+    if(!article)return;
+    const group = article.closest('.changelog-group');
+    group.classList.add('is-jumping');
+    group.open = true;
+    article.focus({preventScroll:true});
+    article.scrollIntoView({block:'start',behavior:'instant'});
+    group.classList.remove('is-jumping');
   }
   I18n.onChange(applyI18nChangelog);
   return Object.freeze({load, open, latest, getStatus, formatDate, applyI18nChangelog});

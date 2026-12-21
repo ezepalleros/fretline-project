@@ -447,6 +447,8 @@ html[data-theme="light"] .changelog-release-meta .changelog-current-badge{
 html[data-theme="light"] .home-news-entry-action{color:#4f3fc4}
 html[data-theme="light"] .home-news-entry-summary{color:#514668}
 html[data-theme="light"] .home-news-entry:hover .home-news-entry-action{color:#3626a6}
+html[data-theme="light"] .home-news .home-news-full{color:#4f3fc4}
+html[data-theme="light"] .home-news .home-news-full:hover:not(:disabled){background:none;color:#3626a6}
 html[data-theme="light"] .home-news-empty{
   background:linear-gradient(180deg,#fbf9ff,#f3effc);
   border-color:rgba(91,70,216,.22);
@@ -1234,6 +1236,11 @@ html[data-theme="light"] #changelog .changelog-state{
   color:#3b3166;
 }
 html[data-theme="light"] .changelog-current-note{color:#4a3f6e}
+html[data-theme="light"] .changelog-group{background:#f8f5fe;border-color:#d9d0ec;color:#241f3b}
+html[data-theme="light"] .changelog-group.is-current-line{border-color:#a797db}
+html[data-theme="light"] .changelog-group-summary:hover{background:#eeebfa}
+html[data-theme="light"] .changelog-group-meta{color:#5e5578}
+html[data-theme="light"] .changelog-patch{background:#ece5f7;color:#4f3c76}
 html[data-theme="light"] .changelog-release{
   border-color:rgba(91,70,216,.24);
   background:linear-gradient(135deg,#ffffff,#f7f4ff);
