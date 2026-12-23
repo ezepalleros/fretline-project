@@ -6,6 +6,7 @@
   function keyboardBindingName(index){
     if(index===PAUSE_KEY_INDEX)return I18n.t('keybind.pause');
     if(index===RESTART_KEY_INDEX)return I18n.t('keybind.restart');
+    if(index===FULLSCREEN_KEY_INDEX)return I18n.t('keybind.fullscreen');
     return laneName(index);
   }
   function renderKeyBindings(){
@@ -19,7 +20,7 @@
       label.append(swatch,document.createTextNode(laneLabel));
       const button=document.createElement('button');button.type='button';button.className='keybind-btn';
       button.dataset.bindIndex=String(index);
-      button.textContent=state.rebinding===index?I18n.t('keybind.press'):keyLabel(code);
+      button.textContent=state.rebinding===index?I18n.t('keybind.press'):(code?keyLabel(code):I18n.t('keybind.unbound'));
       button.classList.toggle('listening',state.rebinding===index);
       button.setAttribute('aria-label',I18n.t('keybind.assignAria',{lane:laneLabel}));
       button.addEventListener('click',()=>{
@@ -62,6 +63,9 @@
     const pauseKey=keyLabel(state.keys[PAUSE_KEY_INDEX]);
     const restartKey=keyLabel(state.keys[RESTART_KEY_INDEX]);
     keymap.append(frets,separator(),open,label(keyLabel(state.keys[6]),BattleSandbox.active?Battle.BATTLE_CONFIG.strings.powerKey:I18n.t('keybind.power')),separator(),label(pauseKey,I18n.t('keybind.pause')),label(restartKey,I18n.t('keybind.restart')));
+    const fullscreenKey=state.keys[FULLSCREEN_KEY_INDEX];
+    if(fullscreenKey&&state.screen!=='calibration')
+      keymap.append(separator(),label(keyLabel(fullscreenKey),I18n.t('keybind.fullscreen')));
     $('resumeBtn').textContent=I18n.t('pause.resume',{key:pauseKey});
     $('pauseRestart').textContent=I18n.t('pause.restart',{key:restartKey});
     $('retryBtn').textContent=I18n.t('results.retry',{key:restartKey});
@@ -106,7 +110,13 @@
     }else{
       const previous=state.keys[index];
       const other=state.keys.indexOf(ev.code);
-      if(other!==-1&&other!==index)state.keys[other]=previous; // swap; never duplicate
+      if(other!==-1&&other!==index){
+        if(!previous){
+          $('keyBindMessage').textContent=I18n.t('keybind.fullscreenConflict',{lane:keyboardBindingName(other)});
+          return true;
+        }
+        state.keys[other]=previous; // swap; never duplicate
+      }
       state.keys[index]=ev.code;
       state.rebinding=null;
       $('keyBindMessage').textContent=I18n.t('keybind.assigned',{lane:keyboardBindingName(index),key:keyLabel(ev.code),swapped:other!==-1&&other!==index?I18n.t('keybind.swapped',{lane:keyboardBindingName(other)}):''});
@@ -129,7 +139,9 @@
     const chart=list.find(f=>fileExtension(f)==='chart');
     const midi=list.find(f=>fileExtension(f)==='mid');
     const chartFile=chart||midi; // Keep existing .chart preference when both exist.
-    const chosenAudio=options.fromSng?selectPackagedAudio(list,options.audioMode||'full'):selectLocalAudio(list);
+    let chosenAudio=options.fromSng?selectPackagedAudio(list,options.audioMode||'full'):selectLocalAudio(list);
+    const portraitDecode=typeof portraitViewport!=='undefined'&&portraitViewport?.matches&&
+      !Multiplayer.active&&!BattleSandbox.active;
     const ini=list.find(f=>fileBase(f)==='song.ini') || list.find(f=>fileExtension(f)==='ini');
     if(!chartFile||!chosenAudio.length){
       const message=I18n.t('load.invalidFormat');
@@ -149,12 +161,17 @@
       parsed.name=meta.name||parsed.header.name||options.searchItem?.name||chartFile.name.replace(/\.(chart|mid)$/i,'');
       parsed.artist=meta.artist||parsed.header.artist||options.searchItem?.artist||I18n.t('load.unknownArtist');
       parsed.charter=meta.charter||parsed.header.charter||options.searchItem?.charter||'';
-      parsed.audioFile=chosenAudio.map(f=>f.name).join(' + ');
       // User switching the audio-source mode keeps the selected chart tier.
       if(options.difficulty&&parsed.tracks[options.difficulty]?.length)selectTrack(parsed,options.difficulty);
       const ctx=await ensureAudio(false);
-      const buffer=await decodeSongAudio(chosenAudio,ctx,checkCurrent);checkCurrent();
+      let buffer;
+      if(portraitDecode){
+        const decoded=await decodePortraitSongAudio(chosenAudio,list,ctx,checkCurrent);
+        buffer=decoded.buffer;chosenAudio=decoded.files;
+      }else buffer=await decodeSongAudio(chosenAudio,ctx,checkCurrent);
+      checkCurrent();
       if(!buffer || !buffer.duration) throw new Error('Audio decoder returned an empty track');
+      parsed.audioFile=chosenAudio.map(f=>f.name).join(' + ');
       let artworkUrl='';
       const artworkFile=artworkFileFromList(list);
       if(artworkFile){
@@ -202,7 +219,11 @@
       if(!options.keepScreen){screen(state.screen==='setlist'?'setlist':'start');ReadyPlacement.reveal();}
       return true;
     }catch(e){
-      if(token===state.loadToken){setLoadStatusKey('load.failed',{detail:e.message},true);$('playBtn').disabled=!state.song;}
+      if(token===state.loadToken){
+        const detail=e.i18nKey==='load.stemDecodeFailed'?()=>errorDetail(e):e.message;
+        setLoadStatusKey('load.failed',{detail},true);
+        $('playBtn').disabled=!state.song;
+      }
       if(options.fromSng)throw e;
       return false;
     }
@@ -231,6 +252,19 @@
   // Only retained in this tab's memory. No cookies or server writes.
   // Restarting from pause/results keeps the original setlist destination.
   let songReturnToSetlist=null;
+  let gestureStartPending=false;
+  async function startGameFromGesture(start=beginGame){
+    if(gestureStartPending)return;
+    gestureStartPending=true;
+    const attempt=GameplayFullscreen.requestNativeForPendingStart();
+    let started=false;
+    try{started=await start()===true;}
+    catch(e){setLoadStatusKey('load.failed',{detail:e.message},true);}
+    finally{
+      GameplayFullscreen.finishPendingStart(attempt,started);
+      gestureStartPending=false;
+    }
+  }
   async function beginGame(){
     if(state.screen==='setlist')songReturnToSetlist={top:window.scrollY};
     else if(state.screen==='start')songReturnToSetlist=null;
@@ -267,13 +301,16 @@
     if(BattleSandbox.active)leaderboardMessage($('gameLeaderboardRows'),Battle.BATTLE_CONFIG.strings.noRanking);
     else leaderboardDisplay(leaderboardState.songId,state.song.difficulty,$('gameLeaderboardRows'));
     screen('game');$('stage').focus?.();
+    if(typeof GameplayFullscreen!=='undefined')GameplayFullscreen.onBeginGame();
     if(typeof prepareGameplayGraphics==='function')prepareGameplayGraphics();
     if(!Multiplayer.active)startSongSource(0);
+    return true;
   }
   function backToStart(chooseSong=false){
     Sfx.stopAll();
     BattleSandbox.end();
     stopSongSource();stopCalibrationSource();state.playing=false;state.paused=false;state.cal=null;
+    if(typeof GameplayFullscreen!=='undefined')GameplayFullscreen.onLeaveGameplay();
     updateHudArtwork(state.song);
     $('pauseLayer').hidden=true;
     // «Elegir canción» vuelve al repertorio exacto que abrió el juego.
@@ -332,6 +369,7 @@
     paintTimingTip();
   }
   function showResults(){
+    if(typeof GameplayFullscreen!=='undefined')GameplayFullscreen.onLeaveGameplay();
     const g=state.game,song=state.song,accuracy=runAccuracy(g,song.notes.length);
     const rating=songStars(g,song);
     let tipMs=0;
@@ -371,6 +409,8 @@
     refreshJudgementPresentation();
     const graphics=$('graphicsQuality');
     if(graphics)graphics.value=state.settings.graphicsQuality;
+    const startFs=$('startInFullscreenCheck');
+    if(startFs)startFs.checked=!!state.settings.startInFullscreen;
     $('noteStreakCheck').checked=state.settings.noteStreak!==false;
     const spfx=$('starPowerEffectsCheck'); if(spfx) spfx.checked=!!state.settings.starPowerEffects;
     if(typeof renderPadBindings==='function')renderPadBindings();

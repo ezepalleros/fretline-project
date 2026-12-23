@@ -175,6 +175,7 @@
     if(display)display.textContent=percent+'%';
   }
   function stopSongSource() {
+    if(typeof PortraitWakeLock!=='undefined')PortraitWakeLock?.stop();
     StarPowerAudio.reset();
     if (state.source){try{state.source.stop();}catch(_){} try{state.source.disconnect();}catch(_){} state.source=null;}
   }
@@ -205,6 +206,7 @@
     // A new source means a new song origin: discard any visual-only projection
     // from the previous run (or from the pre-roll) before drawing again.
     if(typeof resetVisualClock==='function')resetVisualClock();
+    if(typeof PortraitWakeLock!=='undefined')PortraitWakeLock?.sync();
   }
   function pauseSong() {
     if (!state.playing||state.paused)return;
@@ -232,6 +234,7 @@
     state.paused=false;
     state.game.lastTime=state.startOffset-state.song.offsetSec-state.settings.audioMs/1000;
     state.lastUiTime=-Infinity;$('pauseLayer').hidden=true;
+    if(typeof PortraitWakeLock!=='undefined')PortraitWakeLock?.sync();
     if(typeof requestGameplayFrame==='function')requestGameplayFrame();
   }
   function endSong(failed=false) {

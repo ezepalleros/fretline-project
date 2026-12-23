@@ -157,7 +157,7 @@
     $('calScope').textContent=info.scope;
     $('calHint').textContent=info.hint;
     updateCalibrationUI(phase==='input'?'cal.startInput':'cal.startAdjust');
-    $('calTap').hidden=true;
+    refreshPortraitCalibrationControls();
     $('calAccept').textContent=calText(chain&&phase!=='audio'?'cal.saveContinue':'cal.save');
     $('calAccept').hidden=false;
     $('calRetry').hidden=false;
@@ -350,6 +350,7 @@
     if(syncRoot)syncRoot.hidden=false;
     const legacyRoot=typeof document!=='undefined'&&document.getElementById?document.getElementById('calShell'):null;
     if(legacyRoot)legacyRoot.hidden=true;
+    refreshPortraitCalibrationControls();
     setSyncCalibrationStep(step);
     screen('calibration');
   }
@@ -583,7 +584,32 @@
     c.font='13px system-ui';
     c.fillText(calText(cal.phase==='input'?'cal.canvasInputHint':'cal.canvasAdjustHint'),w/2,h-10);
   }
-  // Button wiring only. Keyboard input lives in keyboard-events.js so there
+  function portraitCalibrationEnabled(){
+    return typeof portraitViewport!=='undefined'&&portraitViewport?.matches;
+  }
+  function refreshPortraitCalibrationControls(){
+    const portrait=Boolean(portraitCalibrationEnabled());
+    $('calibration')?.toggleAttribute?.('data-portrait-calibration',portrait);
+    $('calTap').hidden=!(portrait&&state.cal?.phase==='input');
+  }
+  function bindPortraitCalibrationTap(surface,register,{button=false,desktopClick}={}){
+    if(!surface?.addEventListener)return;
+    surface.addEventListener('pointerdown',ev=>{
+      if(!portraitCalibrationEnabled()||state.screen!=='calibration'||ev.button!==0||
+        !Number.isFinite(ev.timeStamp))return;
+      ev.preventDefault();
+      register(ev.timeStamp);
+    });
+    if(button)surface.addEventListener('click',ev=>{
+      if(!portraitCalibrationEnabled()){desktopClick?.();return;}
+      if(state.screen!=='calibration')return;
+      // Pointer-capable browsers also dispatch click after pointerdown.
+      // Keep keyboard/assistive activation and legacy browsers without Pointer Events.
+      if((ev.detail===0||typeof window.PointerEvent!=='function')&&Number.isFinite(ev.timeStamp))
+        register(ev.timeStamp);
+    });
+  }
+  // Keyboard input lives in keyboard-events.js so there
   // is exactly one handler for calibration keys.
   if(typeof document!=='undefined'&&document.getElementById){
     const minus=document.getElementById('calOffsetMinus'),plus=document.getElementById('calOffsetPlus'),zero=document.getElementById('calZero');
@@ -595,7 +621,13 @@
       if(state.cal&&state.cal.mode==='sync'&&state.cal.step==='intro')setSyncCalibrationStep('audio');
     });
     const syncTap=document.getElementById('syncTap');
-    if(syncTap?.addEventListener)syncTap.addEventListener('click',()=>registerSyncCalibrationTap(syncCalibrationPerformanceNow()));
+    bindPortraitCalibrationTap(syncTap,registerSyncCalibrationTap,{
+      button:true,desktopClick:()=>registerSyncCalibrationTap(syncCalibrationPerformanceNow())
+    });
+    bindPortraitCalibrationTap(document.getElementById('calTap'),registerInputCalibrationTap,{button:true});
+    bindPortraitCalibrationTap(document.getElementById('calCanvas'),registerInputCalibrationTap);
+    if(typeof portraitViewport!=='undefined')
+      portraitViewport?.addEventListener('change',refreshPortraitCalibrationControls);
     const syncStage=document.getElementById('syncCanvas');
     if(syncStage?.addEventListener)syncStage.addEventListener('pointerdown',ev=>{
       if(ev&&ev.preventDefault)ev.preventDefault();

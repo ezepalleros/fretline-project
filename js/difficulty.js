@@ -69,7 +69,7 @@
     if(!state.pauseDraftDifficulty||state.pauseDraftDifficulty===state.song.difficulty)return;
     selectTrack(state.song,state.pauseDraftDifficulty);
     updateDifficultyUI();
-    beginGame(); // in the game screen; audio begins at zero, score/combo reset
+    return beginGame(); // in the game screen; audio begins at zero, score/combo reset
   }
   function returnToDifficulty(){
     backToStart();

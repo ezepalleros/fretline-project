@@ -8,7 +8,7 @@
     const normalInput=ev.target instanceof Element&&
       !!ev.target.closest('input,textarea,select,[contenteditable="true"]');
     if(state.settingsOpen){if(quickFind&&!normalInput)ev.preventDefault();return;}
-    if(!normalInput&&state.screen==='game'&&state.playing&&!state.paused&&state.keys.includes(ev.code))
+    if(!normalInput&&state.screen==='game'&&state.playing&&!state.paused&&state.keys.includes(ev.code)&&ev.code!==state.keys[FULLSCREEN_KEY_INDEX])
       ev.preventDefault();
   }
   window.addEventListener('keydown',guardBrowserFind,true);
@@ -92,7 +92,7 @@
     if(state.settingsOpen)return;
     if(state.screen==='calibration'){onCalibrationKeyDown(ev);return;}
     const plainKey=!ev.ctrlKey&&!ev.metaKey&&!ev.altKey;
-    if(plainKey&&ev.code===state.keys[RESTART_KEY_INDEX]&&(state.screen==='game'||state.screen==='results')){ev.preventDefault();if(!ev.repeat)beginGame();return;}
+    if(plainKey&&ev.code===state.keys[RESTART_KEY_INDEX]&&(state.screen==='game'||state.screen==='results')){ev.preventDefault();if(!ev.repeat)startGameFromGesture();return;}
     if(plainKey&&ev.code===state.keys[PAUSE_KEY_INDEX]&&state.screen==='game'){
       ev.preventDefault();if(!ev.repeat){if(state.paused)resumeSong();else pauseSong();}return;
     }

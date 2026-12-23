@@ -1432,21 +1432,6 @@ html[data-theme="light"] .multi-member.self{
 }
 html[data-theme="light"] .multi-phase{border-top-color:rgba(80,62,150,.16)}
 html[data-theme="light"] .multi-phase h3{color:#1c1737}
-html[data-theme="light"] .multi-choice{
-  background:linear-gradient(180deg,#ffffff,#f7f4ff);
-  border-color:rgba(80,62,150,.2);
-  box-shadow:inset 0 1px 0 #fff;
-}
-html[data-theme="light"] .multi-choice:hover:not(:disabled){
-  border-color:#7a63e8;
-  box-shadow:inset 0 1px 0 #fff,0 0 24px rgba(91,70,216,.1);
-}
-html[data-theme="light"] .multi-choice[aria-pressed="true"]{
-  background:linear-gradient(180deg,#f0ebfc,#e6dff8);
-  border-color:#7a63e8 !important;
-}
-html[data-theme="light"] .multi-choice .votes{color:#4a3aa8}
-html[data-theme="light"] .multi-choice span,
 html[data-theme="light"] .multi-muted,
 html[data-theme="light"] .multi-status{color:#5b5475}
 html[data-theme="light"] .multi-scoreboard{

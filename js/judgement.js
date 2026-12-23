@@ -17,7 +17,7 @@
     {events:[],slots:Array.from({length:INPUT_QUEUE_MAX},()=>({ev:null,down:false,timeStamp:0,seq:0}))},
     {events:[],slots:Array.from({length:INPUT_QUEUE_MAX},()=>({ev:null,down:false,timeStamp:0,seq:0}))}
   ];
-  let inputBuffer=0,inputQueue=inputBuffers[0].events,inputSequence=0;
+  let inputBuffer=0,inputQueue=inputBuffers[0].events,inputSequence=0,touchInputEpoch=0;
   // Keep the existing proximity rule for standalone open-key taps.
   function nearNoteRadius(){return hitWindow()+.12;}
   // Debug HUD/log removed for launch (kept as no-ops to avoid stray calls).
@@ -29,6 +29,7 @@
   function clearInputQueue(){
     for(let i=0;i<inputQueue.length;i++)inputQueue[i].ev=null;
     inputQueue.length=0;
+    cancelTouchInput();
   }
   function inputEventStamp(ev){
     const now=typeof performanceTimeNow==='function'?performanceTimeNow():performance.now();
@@ -53,6 +54,12 @@
     inputQueue.push(item);
     return true;
   }
+  function queueControlInput(control,down,timeStamp){
+    const lane=Number.isInteger(control)&&control>=0&&control<5;
+    const valid=lane||control==='open'||(control==='star'&&down);
+    if(!valid||!Number.isFinite(timeStamp))return false;
+    return queueInput({control,timeStamp,touchInputEpoch},down);
+  }
   function drainInputQueue(){
     if(!inputQueue.length)return;
     const batch=inputQueue;
@@ -66,7 +73,9 @@
     try{
       for(let i=0;i<batch.length&&state.playing&&!state.paused;i++){
         const item=batch[i];
-        playKeyEventAtStamp(item.ev,item.down,item.timeStamp);
+        const epoch=item.ev.touchInputEpoch;
+        if(epoch===undefined)playKeyEventAtStamp(item.ev,item.down,item.timeStamp);
+        else if(epoch===touchInputEpoch)playControlInputAtStamp(item.ev,item.down,item.timeStamp);
       }
     }finally{
       for(let i=0;i<batch.length;i++)batch[i].ev=null;
@@ -85,7 +94,7 @@
   const SAME_LANE_CHART_GAP=.04; // notas del mismo carril extremadamente juntas no pueden caer en el mismo golpe
   function newGame(){return {states:state.song.notes.map(()=>({result:0,held:0,lastAward:0,error:0,tier:0,hitMask:0,missMask:0,baseMultiplier:0,partialTime:0,strikeAt:Array(6).fill(-Infinity)})),
     pressAt:Array(5).fill(-Infinity),
-    downCodes:new Set(),
+     downCodes:new Set(),touchHeld:0,
     lastLaneHitChartAt:Array(6).fill(-Infinity),
     power:0,powerActive:false,powerUses:0,phrasesWon:0,
     phraseRemaining:[],phraseFailed:[],
@@ -118,6 +127,31 @@
         if(st.strikeAt)st.strikeAt.fill(-Infinity);
       }
       g.chordStarted=false;
+    }
+  }
+
+  function cancelTouchInput(){
+    // Invalidate even touches still waiting in either queue buffer. Do not
+    // synthesize a late release or remove presses from physical controls.
+    touchInputEpoch++;
+    if(typeof TouchInput!=='undefined')TouchInput?.clearPointers();
+    const g=state.game;
+    if(!g?.touchHeld)return;
+    for(let slot=0;slot<6;slot++){
+      const bit=1<<slot;
+      if(!(g.touchHeld&bit)||g.downCodes.has(state.keys[slot]))continue;
+      if(slot===5)g.openHeld=false;
+      else g.held&=~bit;
+    }
+    g.touchHeld=0;
+    const held=g.held|((g.openHeld||g.held)?32:0);
+    for(const index of g.activeSustains){
+      const sustain=g.states[index];
+      const released=sustain.held&~held;
+      if(!released)continue;
+      sustain.held&=held;
+      g.releasedSustains.set(index,(g.releasedSustains.get(index)||0)|released);
+      if(!sustain.held)g.activeSustains.delete(index);
     }
   }
   // El medidor usa puntos internos 0..1000; meter conserva la escala
@@ -563,9 +597,21 @@
     if(!state.playing||state.paused||!state.game)return;
     // inputSongTimeAtPerformance applies audioMs once (shared origin) and then
     // inputMs once. visualMs never participates in judgement.
-    const time=typeof inputSongTimeAtPerformance==='function'
+    processInputEvent(ev,down,judgementTimeAtStamp(stamp),stamp);
+  }
+  function judgementTimeAtStamp(stamp){
+    return typeof inputSongTimeAtPerformance==='function'
       ?inputSongTimeAtPerformance(stamp):getSongTime();
-    processInputEvent(ev,down,time,stamp);
+  }
+  function playControlInputAtStamp(ev,down,stamp){
+    const g=state.game,control=ev.control,time=judgementTimeAtStamp(stamp);
+    if(control==='star'){activateStarPower(ev,time);return;}
+    const isOpen=control==='open';
+    if(isOpen&&!g.openNotesEnabled)return;
+    const slot=isOpen?5:control,bit=1<<slot;
+    if(down)g.touchHeld|=bit;
+    else g.touchHeld&=~bit;
+    applyFretInput(g,isOpen?-1:slot,isOpen,down,down||g.downCodes.has(state.keys[slot]),time);
   }
   function processInputEvent(ev,down,time,stamp){
     // If this run excludes open notes, the open key is inert and cannot
@@ -590,14 +636,16 @@
       if(g.downCodes)g.downCodes.add(ev.code);
     }else if(g.downCodes)g.downCodes.delete(ev.code);
     if(BattleSandbox.active){BattleSandbox.tick(time);if(BattleSandbox.brokenPress(lane,down,time,ev.repeat)){if(lane>=0)g.held&=~(1<<lane);ignorePress('consumida por Batalla',ev,down,time);return;}}
-    const oldHeld=g.held,oldOpen=g.openHeld;
-    if(lane>=0){if(down)g.held|=1<<lane;else g.held&=~(1<<lane);}
-    else g.openHeld=down;
-    if(oldHeld===g.held&&oldOpen===g.openHeld){ignorePress('ya apretada',ev,down,time);return;}
-    // Integrate held tails up to the event before switching their held state.
-    // Current event's key state is restored only after the elapsed interval.
-    const newHeld=g.held,newOpen=g.openHeld;
-    g.held=oldHeld;g.openHeld=oldOpen;
+    const touchOwnsControl=Boolean(g.touchHeld&(1<<(isOpen?5:lane)));
+    if(!applyFretInput(g,lane,isOpen,down,down||touchOwnsControl,time))
+      ignorePress('ya apretada',ev,down,time);
+  }
+  function applyFretInput(g,lane,isOpen,down,heldBySource,time){
+    const bit=isOpen?0:1<<lane;
+    const newHeld=heldBySource?g.held|bit:g.held&~bit;
+    const newOpen=isOpen?heldBySource:g.openHeld;
+    if(newHeld===g.held&&newOpen===g.openHeld)return false;
+    // Integrate tails at the original event time before changing the aggregate hold.
     updateSustains(time,newHeld,newOpen);
     g.held=newHeld;g.openHeld=newOpen;
     const rising=down&&lane>=0?1<<lane:0;
@@ -613,6 +661,7 @@
       if(lane>=0)g.pressAt[lane]=-Infinity;
     }
     if(g.failed)endSong(true);
+    return true;
   }
   function tickGameplay(){
     if(!state.playing||state.paused)return;

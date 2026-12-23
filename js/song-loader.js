@@ -139,6 +139,38 @@
       try{return await ctx.decodeAudioData(await f.arrayBuffer());}
       catch(e){throw new Error(`Cannot decode stem ${f.name}: ${e.message}`);}
     }));
+    return mixDecodedSongAudio(decoded,ctx,checkCurrent);
+  }
+
+  async function decodePortraitSongAudio(selected,allFiles,ctx,checkCurrent=()=>{}){
+    const byName=new Map();
+    for(const file of allFiles){
+      const name=fileBase(file);
+      if(audioExt(file)&&!byName.has(name))byName.set(name,file);
+    }
+    const decoded=await Promise.all(selected.map(async file=>{
+      const stem=fileBase(file).slice(0,-fileExtension(file).length-1);
+      const candidates=AUDIO_EXTS.map(ext=>byName.get(`${stem}.${ext}`)).filter(Boolean);
+      for(const candidate of candidates){
+        checkCurrent();
+        const bytes=await candidate.arrayBuffer();
+        checkCurrent();
+        let buffer;
+        try{buffer=await ctx.decodeAudioData(bytes);}
+        catch{checkCurrent();continue;}
+        checkCurrent();
+        return {file:candidate,buffer};
+      }
+      throw taggedError('load.stemDecodeFailed',{stem,
+        formats:candidates.map(candidate=>`.${fileExtension(candidate)}`).join(', ')});
+    }));
+    checkCurrent();
+    const buffer=decoded.length===1?decoded[0].buffer:
+      await mixDecodedSongAudio(decoded.map(item=>item.buffer),ctx,checkCurrent);
+    return {buffer,files:decoded.map(item=>item.file)};
+  }
+
+  async function mixDecodedSongAudio(decoded,ctx,checkCurrent){
     checkCurrent();
     const frames=Math.max(...decoded.map(b=>b.length));
     if(!frames||frames/ctx.sampleRate>12*60)throw new Error('Stem mix is empty or exceeds the 12-minute decoded-audio safety limit.');

@@ -228,7 +228,7 @@
         picture.hidden=false;picture.style.opacity='1';
       }
     }
-    function make(item){
+    function make(item,{tag='div'}={}){
       const md5=String(item.md5||'').toLowerCase();
       // El contrato de SearchResult de Chorus entrega albumArtMd5 en la raíz.
       // albumArt.md5 pertenece al escáner de archivos, NO a la respuesta de búsqueda.
@@ -243,7 +243,7 @@
       // No se supone que el MD5 de un chart sea también el hash de una portada.
       const externalCoverUrls=Array.isArray(item.coverImageUrls)?item.coverImageUrls.filter(url=>
         typeof url==='string'&&/^https:\/\/(?:images\.fanart\.tv|lastfm\.freetls\.fastly\.net|is[0-9]+-ssl\.mzstatic\.com)\/[^?#]+\.jpg$/i.test(url)).slice(0,3):[];
-      const frame=document.createElement('div');frame.className='song-art';
+      const frame=document.createElement(tag);frame.className='song-art';
       frame.dataset.md5=md5;frame.dataset.artMd5=artMd5;
       frame.dataset.localCover=localCover;
       frame.externalCoverUrls=externalCoverUrls;
@@ -451,6 +451,7 @@
     statusEl.textContent=status+(progress!==null&&progress<100?' · '+Math.round(progress)+'%':'');
     // This row stays visible while chunks arrive; everything else is in memory.
   }
+  function abortChorusDownload(){ try{chorus.active?.abort();}catch{} }
   function clearSongProgress(md5){
     const row=[...document.querySelectorAll('#chorusResults .search-item, #setlistCards .search-item')].find(el=>el.dataset.md5===md5);
     if(!row)return;
@@ -526,22 +527,31 @@
     return true;
   }
 
-  async function loadChorusSong(item,{fromHistory=false}={}){
+  async function loadChorusSong(item,{fromHistory=false,onProgress=null,suppressUiError=false}={}){
     const md5=typeof item?.md5==='string'?item.md5.toLowerCase():null;
     if(chorusBusy()||typeof md5!=='string'||!/^[a-f0-9]{32}$/i.test(md5))return false;
     ReadyPlacement.ensureChorus(md5);
     chorus.processing=true;chorus.loadingMd5=md5;chorusError('');
     const loadingName=displaySongText(item.name)||I18n.t('chorus.songFallback');
+    const reportProgress=(stage,percent=null,extra=null)=>{
+      if(typeof onProgress==='function')try{onProgress({stage,percent,...(extra||{})});}catch{}
+    };
     showDownload(I18n.t('chorus.loading',{name:loadingName}),
       chorus.packageCache.has(md5)?I18n.t('chorus.cacheUse'):I18n.t('chorus.connecting'));
+    reportProgress(chorus.packageCache.has(md5)?'cache':'connect',chorus.packageCache.has(md5)?100:null);
     refreshChorusButtons();
     try{
-      const buffer=chorus.packageCache.get(md5)||await fetchSng(md5);
+      const buffer=chorus.packageCache.get(md5)||await fetchSng(md5,(received,total)=>{
+        const percent=total?100*received/total:null;
+        reportProgress('download',percent,{received,total});
+      });
       showDownload(I18n.t('chorus.loading',{name:loadingName}),I18n.t('chorus.unpacking'),100);
+      reportProgress('unpack',100);
       // Allow the progress label to paint before CPU-heavy binary processing.
       await new Promise(resolve=>requestAnimationFrame(resolve));
       const packageFiles=unpackSng(buffer,item);
       showDownload(I18n.t('chorus.loading',{name:loadingName}),I18n.t('chorus.decoding'),100);
+      reportProgress('decode',100);
       await new Promise(resolve=>requestAnimationFrame(resolve));
       // Si el chart se seleccionó desde Setlist, preparar y jugar allí mismo:
       // no devolver al jugador a Inicio ni desenganchar el panel de opciones.
@@ -561,15 +571,18 @@
       return true;
     }catch(e){
       const cancelled=e?.name==='AbortError';
-      if(!cancelled)UiFeedback.toast('error',I18n.t('chorus.prepareFailedTitle'),I18n.t('chorus.prepareFailedDetail'));
+      if(!cancelled&&!suppressUiError)UiFeedback.toast('error',I18n.t('chorus.prepareFailedTitle'),I18n.t('chorus.prepareFailedDetail'));
       // Detalle por clave: si el Error viene de Chorus lleva su propia clave,
       // así el texto compuesto se recalcula al cambiar de idioma.
       const detailKey=cancelled?'chorus.cancelled':e instanceof TypeError?'chorus.networkFail':'chorus.loadFailed';
       const detailVars=detailKey==='chorus.loadFailed'?{detail:()=>errorDetail(e)}:{};
-      chorusError('','chorus.errorGeneric',{},detailKey,detailVars);
-      // Keep errors next to the search box, not below the off-screen results list.
-      if(fromHistory)setLoadStatusKey('chorus.historyFailed',{detail:()=>errorDetail(e)},true);
-      $('chorusError').scrollIntoView({behavior:'smooth',block:'center'});
+      if(!suppressUiError){
+        chorusError('','chorus.errorGeneric',{},detailKey,detailVars);
+        // Keep errors next to the search box, not below the off-screen results list.
+        if(fromHistory)setLoadStatusKey('chorus.historyFailed',{detail:()=>errorDetail(e)},true);
+        $('chorusError').scrollIntoView({behavior:'smooth',block:'center'});
+      }
+      if(suppressUiError) throw e;
       return false;
     }finally{clearSongProgress(md5);chorus.processing=false;chorus.loadingMd5=null;chorus.active=null;refreshChorusButtons();}
   }

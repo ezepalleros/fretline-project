@@ -1,6 +1,6 @@
 'use strict';
 // FRETLINE · core.js — classic script, shared global lexical scope.
-  const FRETLINE_VERSION='1.1.0'; // Versión visible: cambiar solo al publicar la versión final.
+  const FRETLINE_VERSION='1.2.0'; // Versión visible: cambiar solo al publicar la versión final.
   const $ = id => document.getElementById(id);
   // Text entry always takes precedence over game shortcuts.
   // Check focus as well as the event target to cover synthetic/bubbled events.
@@ -37,8 +37,8 @@
     return clean.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim();
   }
   const LANE_COLORS = ['#4ee68a','#ff6479','#ffe17c','#71baff','#ffa269'];
-  const DEFAULT_KEYS=['KeyA','KeyS','KeyJ','KeyK','KeyL','KeyQ','Space','KeyP','KeyR'];
-  const PAUSE_KEY_INDEX=7,RESTART_KEY_INDEX=8;
+  const DEFAULT_KEYS=['KeyA','KeyS','KeyJ','KeyK','KeyL','KeyQ','Space','KeyP','KeyR','KeyF'];
+  const PAUSE_KEY_INDEX=7,RESTART_KEY_INDEX=8,FULLSCREEN_KEY_INDEX=9;
   // Mando / guitarra: 5 trastes, Abierta, Poder estrella y Pausa. bN = botón N, aN+/- = eje N.
   // Predeterminado (layout Xbox/GH): A, B, Y, X, LB; Poder = RB; Pausa = Start.
   const DEFAULT_PAD_BINDINGS=['b0','b1','b3','b2','b4','','b5','b9'];
@@ -238,6 +238,13 @@
     for(const resolve of gameplayIdleWaiters)resolve();
     gameplayIdleWaiters.clear();
   }
+  let gameplayPlaying=false;
   const state = { screen:'start', settingsOpen:false, song:null, buffer:null, audioCtx:null, songBus:null,
-    source:null, musicGain:null, startAtCtx:0, startOffset:0, playStartAtCtx:0, pausedPosition:0, playing:false, paused:false,
-    settings:{padBindings:[...DEFAULT_PAD_BINDINGS],noteStreak:true,judgementText:'words',judgementPosition:'side',graphicsQuality:'auto',audioMs:0,visualMs:0,inputMs:0,timingRev:2,noFail:false,openNotes:false,flexChords:true,sfxVolume:70,musicVolume:100,starPowerEffects:false,reduceBattleEffects:false,battleVisualMode:'full'}, keys:[...DEFAULT_KEYS], rebinding:null, pauseDraftDifficulty:null, game:null, cal:null, lastUiTime:0, loadToken:0, loadedMd5:null, packageAudio:null };
+    source:null, musicGain:null, startAtCtx:0, startOffset:0, playStartAtCtx:0, pausedPosition:0, paused:false,
+    get playing(){return gameplayPlaying;},
+    set playing(value){
+      if(value===gameplayPlaying)return;
+      gameplayPlaying=value;
+      if(typeof syncPortraitGameplay==='function')syncPortraitGameplay();
+    },
+    settings:{padBindings:[...DEFAULT_PAD_BINDINGS],noteStreak:true,judgementText:'words',judgementPosition:'side',graphicsQuality:'auto',startInFullscreen:false,audioMs:0,visualMs:0,inputMs:0,timingRev:2,noFail:false,openNotes:false,flexChords:true,sfxVolume:70,musicVolume:100,starPowerEffects:false,reduceBattleEffects:false,battleVisualMode:'full'}, keys:[...DEFAULT_KEYS], rebinding:null, pauseDraftDifficulty:null, game:null, cal:null, lastUiTime:0, loadToken:0, loadedMd5:null, packageAudio:null };

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <script src="js/scroll-restore.js?v=1.3.70-security-headers"></script>
 <script src="js/theme.js?v=1.0.0-theme-toggle"></script>
@@ -13,19 +13,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#100820">
 <title data-i18n="page.title">FRETLINE — local + Chorus Encore rhythm demo</title>
-<link rel="stylesheet" href="css/base.css?v=1.3.109-footer-layout">
-<link rel="stylesheet" href="css/gameplay.css?v=1.3.123-multiplayer-firefox">
+<link rel="stylesheet" href="css/base.css?v=1.4.9-footer-link">
+<link rel="stylesheet" href="css/gameplay.css?v=1.4.9-online-fullscreen">
 <link rel="stylesheet" href="css/dialogs.css?v=1.3.35">
 <link rel="stylesheet" href="css/theme-reflect-notes.css?v=1.0-local-changelog">
 <link rel="stylesheet" href="css/leaderboard.css?v=1.4.7-v1.0.1-score-publish">
 <link rel="stylesheet" href="css/sfx.css?v=1.3.71-credits-visual">
-<link rel="stylesheet" href="css/multiplayer.css?v=1.3.93-multipack">
+<link rel="stylesheet" href="css/multiplayer.css?v=1.4.9-vote-artwork">
 <link rel="stylesheet" href="css/multi-score-progress.css?v=1.3.123-multiplayer-firefox">
-<link rel="stylesheet" href="css/accounts.css?v=1.4.1-utf8-fix">
-<link rel="stylesheet" href="css/feedback.css?v=1.3.92-favorites">
-<link rel="stylesheet" href="css/visual-refresh.css?v=1.4.7-changelog-lines">
-<link rel="stylesheet" href="css/theme-light.css?v=1.4.7-changelog-lines">
-<link rel="stylesheet" href="css/sync-calibration.css?v=1.3.98-sync-calibration">
+<link rel="stylesheet" href="css/accounts.css?v=1.4.8-account-history-load-ui">
+<link rel="stylesheet" href="css/feedback.css?v=1.4.9-vote-artwork">
+<link rel="stylesheet" href="css/visual-refresh.css?v=1.4.9-vote-artwork">
+<link rel="stylesheet" href="css/theme-light.css?v=1.4.9-vote-artwork">
+<link rel="stylesheet" href="css/sync-calibration.css?v=1.4.7-portrait-device">
+<link rel="stylesheet" href="css/mobile-gameplay.css?v=2-portrait-touch">
 </head>
 <body>
 <div class="app">
@@ -248,13 +249,25 @@
   <div class="changelog-actions"><button type="button" class="small ghost" id="changelogBack" data-i18n="setlist.back">Back to home</button></div>
 </section>
 <section class="screen" id="game" hidden><div class="game-layout"><div class="play-column"><div class="stage" id="stage">
+<div id="portraitLanes" hidden>
+  <button type="button" class="portrait-lane green" tabindex="-1" aria-label="Green" data-i18n-attr="aria-label:pad.green"></button>
+  <button type="button" class="portrait-lane red" tabindex="-1" aria-label="Red" data-i18n-attr="aria-label:pad.red"></button>
+  <button type="button" class="portrait-lane yellow" tabindex="-1" aria-label="Yellow" data-i18n-attr="aria-label:pad.yellow"></button>
+  <button type="button" class="portrait-lane blue" tabindex="-1" aria-label="Blue" data-i18n-attr="aria-label:pad.blue"></button>
+  <button type="button" class="portrait-lane orange" tabindex="-1" aria-label="Orange" data-i18n-attr="aria-label:pad.orange"></button>
+</div>
+<button type="button" id="portraitOpen" tabindex="-1" hidden data-i18n="pad.open">Open</button>
+<button type="button" id="portraitStar" tabindex="-1" hidden data-i18n="game.portraitStarTap">Tap for Star Power</button>
+<button type="button" id="portraitPause" hidden aria-label="Pause" data-i18n-attr="aria-label:pad.pause"><span aria-hidden="true">Ⅱ</span></button>
 <span id="judgement"></span>
 <div id="multiScoreProgress" class="multi-score-progress" aria-label="Online score progress" data-i18n-attr="aria-label:game.scoreProgressAria" hidden>
   <div class="multi-score-rail" id="multiScoreRail" aria-hidden="true"></div>
   <div class="multi-score-players" id="multiScorePlayers" aria-live="off"></div>
-</div><canvas id="gameBoardBackdrop" aria-hidden="true"></canvas><canvas id="gameCanvas" aria-label="Falling note highway" data-i18n-attr="aria-label:game.canvasAria"></canvas><div id="battleAmpStatic" class="battle-amp-static" hidden aria-hidden="true"></div><div id="battleBrokenMark" class="battle-crack" hidden aria-hidden="true"></div><div id="battleDoubleIndicator" class="battle-double-indicator" hidden aria-live="off"></div><div id="battleEffectIcon" class="battle-effect-icon" hidden aria-live="off"></div><div id="battleIncoming" class="battle-incoming" hidden aria-live="polite"></div><div class="stage-multiplier" aria-hidden="true"><span id="stageMultiplier">×1</span></div><div class="stage-score" aria-hidden="true"><div class="stage-score-label" data-i18n="game.score">Score</div><div class="stage-score-value" id="stageScore">0</div><div class="stage-streak"><span class="stage-streak-item"><small data-i18n="game.streak">Streak</small><b id="stageStreak">0</b></span><span class="stage-streak-item"><small data-i18n="game.best">Best</small><b id="stageBestStreak">0</b></span></div></div><div class="stage-gauges" aria-hidden="true"><div class="side-gauge left meter-wrap" id="meterWrap"><div class="gauge-title" data-i18n="game.rock">Rock</div><div class="gauge-shell"><div class="gauge-track rock-track"><div id="meterFill" class="gauge-fill rock-fill"></div></div></div><div class="gauge-value" id="meterText">50%</div></div><div class="side-gauge right star-widget" id="starWidget"><div class="gauge-title" data-i18n="game.star">Star</div><div class="gauge-shell"><div class="gauge-track star-track-v"><div id="starFill" class="gauge-fill star-fill-v"></div><span class="side-threshold"></span></div></div><div class="gauge-value"><span id="starValue" class="star-value">0%</span></div></div></div><div class="stage-pause" id="pauseLayer" hidden><div class="pause-card"><div class="eyebrow" data-i18n="game.pauseEyebrow">PAUSE MENU</div><h2 data-i18n="game.pauseHeading">PAUSED</h2><p class="tiny" data-i18n="game.pauseIntro">Switch difficulty without leaving the run, or customize your keys.</p>
+</div><canvas id="gameBoardBackdrop" aria-hidden="true"></canvas><canvas id="gameCanvas" aria-label="Falling note highway" data-i18n-attr="aria-label:game.canvasAria"></canvas><div id="battleAmpStatic" class="battle-amp-static" hidden aria-hidden="true"></div><div id="battleBrokenMark" class="battle-crack" hidden aria-hidden="true"></div><div id="battleDoubleIndicator" class="battle-double-indicator" hidden aria-live="off"></div><div id="battleEffectIcon" class="battle-effect-icon" hidden aria-live="off"></div><div id="battleIncoming" class="battle-incoming" hidden aria-live="polite"></div><div class="stage-multiplier" aria-hidden="true"><span id="stageMultiplier">×1</span></div><div class="stage-score" aria-hidden="true"><div class="stage-score-label" data-i18n="game.score">Score</div><div class="stage-score-value" id="stageScore">0</div><div class="stage-streak"><span class="stage-streak-item"><small data-i18n="game.streak">Streak</small><b id="stageStreak">0</b></span><span class="stage-streak-item"><small data-i18n="game.best">Best</small><b id="stageBestStreak">0</b></span></div></div><div class="stage-gauges" aria-hidden="true"><div class="side-gauge left meter-wrap" id="meterWrap"><div class="gauge-title" data-i18n="game.rock">Rock</div><div class="gauge-shell"><div class="gauge-track rock-track"><div id="meterFill" class="gauge-fill rock-fill"></div></div></div><div class="gauge-value" id="meterText">50%</div></div><div class="side-gauge right star-widget" id="starWidget"><div class="gauge-title" data-i18n="game.star">Star</div><div class="gauge-shell"><div class="gauge-track star-track-v"><div id="starFill" class="gauge-fill star-fill-v"></div><span class="side-threshold"></span></div></div><div class="gauge-value"><span id="starValue" class="star-value">0%</span></div><button type="button" id="stageFullscreenBtn" class="stage-fullscreen-btn" aria-pressed="false" aria-label="Fullscreen" title="Fullscreen"><svg class="stage-fullscreen-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button></div></div>
+<div class="stage-online-left" id="stageOnlineLeft"></div><div class="stage-online-right" id="stageOnlineRight"></div>
+<div class="stage-pause" id="pauseLayer" hidden><div class="pause-card"><div class="eyebrow" data-i18n="game.pauseEyebrow">PAUSE MENU</div><h2 data-i18n="game.pauseHeading">PAUSED</h2><p class="tiny" data-i18n="game.pauseIntro">Switch difficulty without leaving the run, or customize your keys.</p>
 <div class="difficulty-mode"><div class="eyebrow" data-i18n="pause.guitarDifficulty">Guitar difficulty</div><div class="difficulty-grid" id="pauseDifficultyChoices" role="group" aria-label="Difficulty during pause" data-i18n-attr="aria-label:pause.difficultyAria"></div><span class="tiny" id="pauseDifficultyHint" data-i18n="pause.hint">Changing it restarts the song and score.</span></div>
-<div class="buttons"><button class="primary" id="resumeBtn">Resume</button><button id="pauseApplyDifficulty" hidden data-i18n="pause.apply">Apply and restart</button><button id="pauseRestart">Restart</button><button class="ghost" id="pauseControls" data-i18n="pause.controls">⌨ Keys</button><button class="ghost" id="pauseBack" data-i18n="pause.back">Choose song</button></div></div></div></div><div class="game-help" id="hudKeymap" aria-label="Controls during the run" data-i18n-attr="aria-label:game.keymapAria"></div></div><aside class="hud"><div class="metadata"><div class="hud-cover" id="hudCoverWrap" hidden><img id="hudCover" alt=""></div><span class="stat-title" data-i18n="game.nowPlaying">Now playing</span><strong id="hudTitle">—</strong><small id="hudArtist"></small><small id="hudDifficulty" data-i18n="game.hudDifficulty">Hard · Hit window ±92 ms</small></div><section id="battleSandboxHud" class="battle-sandbox-hud" hidden aria-label="Battle" data-i18n-attr="aria-label:game.battleHudAria"><strong id="battleSandboxTitle"></strong><small id="battleSandboxHint"></small><div id="battleSandboxSlots" class="battle-sandbox-slots" aria-label="Three stored attacks" data-i18n-attr="aria-label:game.sandboxSlotsAria"></div><small id="battleSandboxStatus"></small><div id="battleSandboxEffects" class="battle-active-effects" aria-live="polite"></div></section><section class="game-leaderboard"><div class="stat-title" data-i18n="game.leaderboard">Leaderboard</div><div id="gameLeaderboardRows" class="leaderboard-rows game-leaderboard-rows" aria-live="polite"></div></section><div class="progress"><div id="songProgress"></div></div>
+<div class="buttons"><button class="primary" id="resumeBtn">Resume</button><button id="pauseApplyDifficulty" hidden data-i18n="pause.apply">Apply and restart</button><button id="pauseRestart">Restart</button><button class="ghost" id="pauseControls" data-i18n="pause.controls">⌨ Keys</button><button class="ghost" id="pauseFullscreenBtn" aria-pressed="false">Fullscreen</button><button class="ghost" id="pauseBack" data-i18n="pause.back">Choose song</button></div></div></div></div><div class="game-help" id="hudKeymap" aria-label="Controls during the run" data-i18n-attr="aria-label:game.keymapAria"></div></div><aside class="hud"><div class="metadata"><div class="hud-cover" id="hudCoverWrap" hidden><img id="hudCover" alt=""></div><span class="stat-title" data-i18n="game.nowPlaying">Now playing</span><strong id="hudTitle">—</strong><small id="hudArtist"></small><small id="hudDifficulty" data-i18n="game.hudDifficulty">Hard · Hit window ±92 ms</small></div><section id="battleSandboxHud" class="battle-sandbox-hud" hidden aria-label="Battle" data-i18n-attr="aria-label:game.battleHudAria"><strong id="battleSandboxTitle"></strong><small id="battleSandboxHint"></small><div id="battleSandboxSlots" class="battle-sandbox-slots" aria-label="Three stored attacks" data-i18n-attr="aria-label:game.sandboxSlotsAria"></div><small id="battleSandboxStatus"></small><div id="battleSandboxEffects" class="battle-active-effects" aria-live="polite"></div></section><section class="game-leaderboard"><div class="stat-title" data-i18n="game.leaderboard">Leaderboard</div><div id="gameLeaderboardRows" class="leaderboard-rows game-leaderboard-rows" aria-live="polite"></div></section><div class="progress"><div id="songProgress"></div></div>
 <div id="multiGameWidget" class="multi-game-widget" hidden><div class="eyebrow" data-i18n="game.onlineEyebrow">ONLINE RUN</div><p id="multiGameStatus"></p><p class="tiny" id="multiGameRound"></p><div class="multi-live-total"><small data-i18n="game.totalLabel">TOTAL SCORE · 3 ROUNDS</small><strong id="multiGameTotal">0</strong></div><div id="multiBattleWidget" class="multi-battle-widget" hidden><div class="battle-meter-title"><strong id="multiBattleEnemyName" data-i18n="game.rival">Rival</strong><span id="multiBattleEnemyValue">50%</span></div><div class="battle-meter-track"><span id="multiBattleEnemyMeter"></span></div><div class="battle-meter-title"><strong data-i18n="game.you">You</strong><span id="multiBattleMeValue">50%</span></div><div class="battle-meter-track"><span id="multiBattleMeMeter"></span></div></div><button type="button" class="small ghost" id="multiGameExit" data-i18n="multi.leaveRoom">Leave room</button></div>
 </aside></div></section>
 <section class="screen" id="multiplayer" hidden>
@@ -403,7 +416,7 @@
       <div class="site-footer-byline">
         <p class="site-footer-copy" data-i18n="footer.copy">© 2026 Fretline</p>
         <span aria-hidden="true">·</span>
-        <p class="site-footer-developer" data-i18n="footer.developedBy">Developed by ElequiWeb</p>
+        <p class="site-footer-developer"><span data-i18n="footer.developedBy">Developed by</span> <a href="https://github.com/ezepalleros/fretline-project" target="_blank" rel="noopener noreferrer" aria-label="ElequiWeb — Fretline on GitHub" data-i18n-attr="aria-label:footer.repository">ElequiWeb</a></p>
       </div>
       <p class="site-footer-note" data-i18n="footer.note">FRETLINE is an independent, non-commercial fan project and is not affiliated with, endorsed, sponsored, or approved by Activision Publishing, Inc., Microsoft, RedOctane, Neversoft, Vicarious Visions, Harmonix Music Systems, Inc., Epic Games, Inc., or MTV Games. Guitar Hero®, Band Hero®, Rock Band®, and all related titles, logos, and artwork are trademarks of their respective owners.</p>
     </div>
@@ -432,6 +445,26 @@
 <section id="padSection"><div class="eyebrow" data-i18n="settings.padEyebrow">Gamepad or guitar</div><p class="tiny" style="margin-top:8px" data-i18n="settings.padIntro">Works with any gamepad or guitar your browser recognizes (Xbox, PlayStation, Switch, USB guitars…).</p><div class="keybind-feedback" id="padStatus" role="status" aria-live="polite"></div><div id="padBindings" class="keybind-grid" role="group" aria-label="Gamepad assignments" data-i18n-attr="aria-label:settings.padBindingsAria"></div><div class="keybind-feedback" id="padBindMessage" role="status" aria-live="polite"></div><button type="button" class="small settings-reset-danger" id="resetPad" aria-label="Reset gamepad bindings" data-i18n-attr="aria-label:settings.resetPadAria" data-i18n="settings.reset">Reset</button></section>
 <div class="eyebrow" data-i18n="settings.sfxEyebrow">Sound effects</div><div class="setting sfx-toggle-setting"><div><strong data-i18n="settings.gameSounds">Game sounds</strong><p data-i18n="settings.gameSoundsDesc">Turn effects on or mute them without changing the music.</p></div><button type="button" class="small ghost" id="sfxToggle" aria-pressed="true" aria-label="Mute sound effects" data-i18n-attr="aria-label:settings.muteSfx" data-i18n="settings.sfxOn">♪ SFX ON</button></div><div class="setting sfx-volume-setting"><div><strong data-i18n="settings.sfxVolume">Effects volume</strong><p data-i18n="settings.sfxVolumeDesc">Controls only applause, guitar and star power cues.</p></div><div class="sfx-volume-control"><input id="sfxVolume" type="range" min="0" max="100" step="5" value="70" aria-label="Sound effects volume" aria-controls="sfxVolumeValue" data-i18n-attr="aria-label:settings.sfxVolumeAria"><output id="sfxVolumeValue" for="sfxVolume">70%</output></div></div><div class="setting sfx-volume-setting"><div><strong data-i18n="settings.musicVolume">Music volume</strong><p data-i18n="settings.musicVolumeDesc">Adjusts song volume without changing effects or calibration clicks.</p></div><div class="sfx-volume-control"><input id="musicVolume" type="range" min="0" max="100" step="5" value="100" aria-label="Music volume" aria-controls="musicVolumeValue" data-i18n-attr="aria-label:settings.musicVolumeAria"><output id="musicVolumeValue" for="musicVolume">100%</output></div></div><div class="setting"><div><strong data-i18n="settings.starPowerFx">Star Power effect</strong><p data-i18n="settings.starPowerFxDesc">Applies a GH3-style stereo chorus and brightness boost to the music while Star Power is active. Off by default.</p></div><input type="checkbox" id="starPowerEffectsCheck" aria-label="Star Power effect" data-i18n-attr="aria-label:settings.starPowerFx"></div><div class="eyebrow" style="margin-top:20px" data-i18n="settings.syncEyebrow">Sync</div><div class="setting"><div><strong data-i18n="settings.audio">Sound</strong><p data-i18n="settings.audioDesc">Adjusts when the music plays relative to the notes. If sound is early or late, start here.</p></div><div class="stepper"><button class="small" id="audioMinus" aria-label="Subtract 5 milliseconds from sound" data-i18n-attr="aria-label:settings.audioMinus">−</button><span class="amount" id="audioAmount">0 ms</span><button class="small" id="audioPlus" aria-label="Add 5 milliseconds to sound" data-i18n-attr="aria-label:settings.audioPlus">+</button></div></div><div class="setting"><div><strong data-i18n="settings.visual">Screen</strong><p data-i18n="settings.visualDesc">Moves only where notes appear. It does not change when your strums are judged.</p></div><div class="stepper"><button class="small" id="visualMinus" aria-label="Subtract 5 milliseconds from screen" data-i18n-attr="aria-label:settings.visualMinus">−</button><span class="amount" id="visualAmount">0 ms</span><button class="small" id="visualPlus" aria-label="Add 5 milliseconds to screen" data-i18n-attr="aria-label:settings.visualPlus">+</button></div></div><div class="setting"><div><strong data-i18n="settings.input">Input</strong><p data-i18n="settings.inputDesc">Corrects keyboard or gamepad latency. Affects only your presses.</p></div><div class="stepper"><button class="small" id="inputMinus" aria-label="Subtract 5 milliseconds from input" data-i18n-attr="aria-label:settings.inputMinus">−</button><span class="amount" id="inputAmount">0 ms</span><button class="small" id="inputPlus" aria-label="Add 5 milliseconds to input" data-i18n-attr="aria-label:settings.inputPlus">+</button></div></div><div class="settings-calibration-actions"><button class="primary" id="calibrateBoth" data-i18n="settings.calibrateBoth">Sync calibration (audio + video)</button><button id="calibrateInput" data-i18n="settings.calibrateInput">Gamepad only</button><button id="calibrateVisual" data-i18n="settings.calibrateVisual">Screen only</button><button id="calibrateAudio" data-i18n="settings.calibrateAudio">Sound only</button><button class="ghost" id="resetOffsets" data-i18n="settings.resetOffsets">Reset offsets to 0</button></div><div class="eyebrow" style="margin-top:20px" data-i18n="settings.gameplayEyebrow">Gameplay</div><div class="setting"><div><strong data-i18n="settings.noFail">No fail</strong><p data-i18n="settings.noFailDesc">Disables the rock meter and prevents failing the song.</p></div><input type="checkbox" id="noFailCheck" aria-label="No fail" data-i18n-attr="aria-label:settings.noFail"></div>
 <div class="setting"><div><strong data-i18n="settings.openNotes">Open notes</strong><p data-i18n="settings.openNotesDesc">Off by default. With this option off, white bars disappear and count as neither hits nor misses. During a run the change applies after a restart.</p></div><input type="checkbox" id="openNotesCheck" aria-label="Enable open notes" data-i18n-attr="aria-label:settings.openNotesAria"></div>
+
+<div class="setting" id="startInFullscreenSetting">
+  <div>
+    <strong><label for="startInFullscreenCheck" data-i18n="settings.startInFullscreen">Start songs in fullscreen</label></strong>
+    <p id="startInFullscreenDescription" data-i18n="settings.startInFullscreenDesc">Automatically enter gameplay fullscreen when a song starts. You can still exit with the pause menu or the fullscreen button.</p>
+  </div>
+  <input type="checkbox" id="startInFullscreenCheck" aria-describedby="startInFullscreenDescription">
+</div>
+<div class="setting" id="portraitModeSetting">
+  <div>
+    <strong><label for="portraitModeSelect" data-i18n="settings.portraitMode">Portrait play</label></strong>
+    <p id="portraitModeDescription" data-i18n="settings.portraitModeDesc">Auto uses the touch layout in solo games on narrow portrait touchscreens. Saved on this device.</p>
+    <p id="portraitModeOverrideNotice" data-i18n="settings.portraitModeOverride" hidden>The current URL overrides this setting.</p>
+  </div>
+  <select id="portraitModeSelect" aria-describedby="portraitModeDescription portraitModeOverrideNotice">
+    <option value="auto" data-i18n="settings.portraitModeAuto">Auto</option>
+    <option value="true" data-i18n="settings.portraitModeOn">On</option>
+    <option value="false" data-i18n="settings.portraitModeOff">Off</option>
+  </select>
+</div>
 <div class="setting"><div><strong data-i18n="settings.flexChords">Flexible chords</strong><p data-i18n="settings.flexChordsDesc">Lets you complete chords by pressing their keys quickly (up to 115 ms apart), without requiring every key to be held at the same instant. It does not invent presses: every key must reach the browser.</p></div><input type="checkbox" id="flexChordsCheck" aria-label="Allow chords with quick consecutive presses" data-i18n-attr="aria-label:settings.flexChordsAria"></div>
 
 <div class="setting"><div><strong data-i18n="settings.noteStreak">Note streaks</strong><p data-i18n="settings.noteStreakDesc">Shows a “NOTE STREAK” banner at 50 and 100 consecutive notes, then every 100 (200, 300… 1000, 1100…).</p></div><input type="checkbox" id="noteStreakCheck" aria-label="Show note streaks" data-i18n-attr="aria-label:settings.noteStreakAria" checked></div>
@@ -541,6 +574,7 @@
    </section>
    <section id="accountHistoryPanel" class="account-dashboard-page" data-account-panel="history" role="tabpanel" hidden>
     <div class="account-heading-row"><div><span class="account-overline" data-i18n="account.stats">STATISTICS</span><h3 data-i18n="account.bestRuns">My best runs</h3></div><div class="history-controls"><label class="history-sort"><span data-i18n="multi.difficulty">Difficulty</span><select id="accountHistoryDifficulty"><option value="any" selected data-i18n="account.all">All</option><option value="Easy" data-i18n="difficulty.easy">Easy</option><option value="Medium" data-i18n="difficulty.medium">Medium</option><option value="Hard" data-i18n="difficulty.hard">Hard</option><option value="Expert" data-i18n="difficulty.expert">Expert</option></select></label><label class="history-sort"><span data-i18n="account.sortBy">Sort by</span><select id="accountHistorySort"><option value="recent" selected data-i18n="account.recent">Most recent</option><option value="score" data-i18n="account.topScore">Highest score</option><option value="accuracy" data-i18n="account.topAccuracy">Highest hit %</option></select></label><button type="button" id="accountRefreshHistory" class="small ghost" data-i18n="leaderboard.refresh">↻ Refresh</button></div></div>
+    <p id="accountHistoryLoadStatus" class="account-history-load-status visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
     <div id="accountHistory" class="account-history" data-i18n="account.historyLoading">Loading history…</div>
    </section>
   </div>
@@ -574,46 +608,49 @@
   </section>
  </div>
 </div>
-<script src="js/core.js?v=1.4.6-v1.1.0-gameplay-keys"></script>
+<script src="js/core.js?v=1.2.0"></script>
 <script src="js/scroll-lock.js?v=1.3.36"></script>
 <script src="js/feedback.js?v=1.3.65-i18n"></script>
-<script src="js/lang/en.js?v=1.4.7-changelog-lines"></script>
-<script src="js/lang/es.js?v=1.4.7-changelog-lines"></script>
-<script src="js/lang/pt.js?v=1.4.7-changelog-lines"></script>
+<script src="js/lang/en.js?v=1.4.9-footer-link"></script>
+<script src="js/lang/es.js?v=1.4.9-footer-link"></script>
+<script src="js/lang/pt.js?v=1.4.9-footer-link"></script>
 <script src="js/i18n.js?v=1.4.7-band-catalog-unified"></script>
 <script src="js/firebase-config.js"></script>
-<script src="js/preferences.js?v=1.4.6-v1.0.1-gameplay-keys"></script>
+<script src="js/preferences.js?v=1.4.8-fullscreen-binding"></script>
 <script src="js/sfx.js?v=1.3.65-i18n"></script>
 <script src="js/chart-parser.js?v=1.3.55-base-gameplay-feel"></script>
 <script src="js/midi-parser.js?v=1.3.55-base-gameplay-feel"></script>
 <script src="js/song-ini.js"></script>
 <script src="js/tempo-map.js?v=1.3.109-performance"></script>
-<script src="js/audio.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/audio.js?v=1.4.7-portrait-device"></script>
 <script src="js/clock.js?v=1.3.111-launch-cleanup"></script>
 <script src="js/battle.js?v=1.3.119-gameplay-performance"></script>
 <script src="js/battle-sandbox.js?v=1.3.123-multiplayer-firefox"></script>
-<script src="js/rendering.js?v=1.4.7-satin-gameplay"></script>
-<script src="js/judgement.js?v=1.3.119-gameplay-performance"></script>
+<script src="js/rendering.js?v=1.4.8-standard-canvas"></script>
+<script src="js/judgement.js?v=1.4.7-portrait-touch"></script>
+<script src="js/touch-input.js?v=1.4.7-portrait-settings"></script>
+<script src="js/portrait-wake-lock.js?v=1-portrait-device"></script>
 <script src="js/stem-mix.js?v=1.3.111-launch-cleanup"></script>
-<script src="js/song-loader.js?v=1.3.111-launch-cleanup"></script>
-<script src="js/difficulty.js?v=1.3.65-i18n"></script>
-<script src="js/controls.js?v=1.4.6-v1.0.1-gameplay-keys"></script>
-<script src="js/calibration.js?v=1.3.98-sync-calibration"></script>
+<script src="js/song-loader.js?v=1.4.7-portrait-device"></script>
+<script src="js/difficulty.js?v=1.4.9-native-fullscreen"></script>
+<script src="js/fullscreen-gameplay.js?v=1.4.9-native-fullscreen"></script>
+<script src="js/controls.js?v=1.4.9-native-fullscreen"></script>
+<script src="js/calibration.js?v=1.4.7-portrait-device"></script>
 <script src="js/sng-reader.js?v=1.3.29"></script>
-<script src="js/chorus.js?v=1.4.5-v1.0.1-chorus-search"></script>
+<script src="js/chorus.js?v=1.4.9-vote-artwork"></script>
 <script src="js/leaderboard.js?v=1.4.7-v1.0.1-score-publish"></script>
 <script src="js/changelog.js?v=1.4.7-changelog-lines"></script>
-<script src="js/events.js?v=1.4.7-changelog-lines"></script>
+<script src="js/events.js?v=1.4.9-native-fullscreen"></script>
 <script src="js/gh-legacy-setlist.js?v=1.0.6"></script>
-<script src="js/multiplayer-catalog.js?v=1.3.124-multi-pack-filter"></script>
+<script src="js/multiplayer-catalog.js?v=1.4.9-vote-artwork"></script>
 <script src="js/featured.js?v=1.3.67-textos-eliminados"></script>
-<script src="js/accounts.js?v=1.4.1-utf8-fix"></script>
+<script src="js/accounts.js?v=1.4.8-account-history-load-ui"></script>
 <script src="js/battle-transport-firebase.js?v=1.3.123-multiplayer-firefox"></script>
-<script src="js/multiplayer.js?v=1.4.6-v1.0.1-gameplay-keys"></script>
+<script src="js/multiplayer.js?v=1.4.9-vote-artwork"></script>
 <script src="js/catalog-loader.js?v=1.4.7-band-catalog-unified"></script>
 <script src="js/setlist.js?v=1.4.7-artist-album-carousel"></script>
 <script src="js/vendor/joypad.min.js?v=2.3.5"></script>
 <script src="js/gamepad.js?v=1.3.111-launch-cleanup"></script>
-<script src="js/keyboard-events.js?v=1.4.6-v1.0.1-gameplay-keys"></script>
+<script src="js/keyboard-events.js?v=1.4.9-native-fullscreen"></script>
 </body>
 </html>

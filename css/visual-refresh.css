@@ -611,6 +611,37 @@ body:has(#game:not([hidden])) .header-shell{position:static}
   max-width:100%;
   margin-bottom:18px;
 }
+#portraitModeSetting{display:none}
+
+@media (orientation:portrait) and (max-width:600px){
+  #settingsModal #portraitModeSetting{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+  }
+  #portraitModeOverrideNotice{margin-top:5px}
+  :is(#settingsModal,#creditsModal,#accountModal,#multiPackModal) .panel{
+    max-height:min(92vh,calc(100vh - 36px));
+    max-height:min(92dvh,calc(100dvh - 36px));
+  }
+  #multiPackModal .multi-pack-panel{overflow-y:auto}
+  html[data-theme] body #setlist .setlist-tabs{
+    --tab-surface:#0a0623;
+    --tab-bottom:#08041c;
+    --tab-scroll-shadow:#a895ed9c;
+    background:
+      linear-gradient(90deg,var(--tab-surface) 24%,transparent) left center / 24px 100% no-repeat local,
+      linear-gradient(270deg,var(--tab-surface) 24%,transparent) right center / 24px 100% no-repeat local,
+      linear-gradient(90deg,var(--tab-scroll-shadow),transparent) left center / 14px 100% no-repeat scroll,
+      linear-gradient(270deg,var(--tab-scroll-shadow),transparent) right center / 14px 100% no-repeat scroll,
+      linear-gradient(180deg,var(--tab-surface),var(--tab-bottom));
+  }
+  html[data-theme="light"] body #setlist .setlist-tabs{
+    --tab-surface:#f3effc;
+    --tab-bottom:#ece7fa;
+    --tab-scroll-shadow:#6750af99;
+  }
+}
 #setlist .setlist-tab{
   border:0;
   border-radius:8px;
@@ -1995,15 +2026,6 @@ body:has(#game:not([hidden])) .header-shell{position:static}
   background-color:rgba(80,70,228,.16);
   background-image:radial-gradient(circle at 14px 50%,#ba9cff 0 3px,transparent 3.5px);
 }
-.multi-choice{
-  background:linear-gradient(180deg,rgba(26,18,66,.9),rgba(12,8,34,.92));
-  border-color:rgba(177,163,227,.24);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
-  transition:border-color var(--vr-fast) ease,box-shadow var(--vr-fast) ease,transform var(--vr-slow) var(--vr-ease);
-}
-.multi-choice:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 24px rgba(147,130,255,.14)}
-.multi-choice strong{font-family:var(--vr-display);font-weight:600;letter-spacing:.01em}
-.multi-choice .votes{font-family:var(--vr-display);font-weight:600;letter-spacing:.02em}
 .multi-scoreboard{
   border-color:rgba(177,163,227,.2);
   background:rgba(9,5,30,.55);
@@ -2123,7 +2145,6 @@ body:has(#game:not([hidden])) .header-shell{position:static}
 @media (hover:hover) and (pointer:fine){
   .search-item:hover .song-art{transform:scale(1.035)}
   .featured-card:hover{transform:translateY(-2px)}
-  .multi-choice:hover:not(:disabled){transform:translateY(-1px)}
 }
 
 /* ---------- 17. Responsive adjustments ---------- */
@@ -2272,12 +2293,11 @@ body:has(#game:not([hidden])) .header-shell{position:static}
 
 @media (prefers-reduced-motion:reduce){
   button,.search-item,.featured-card,.song-art,.setlist-chip,.setlist-tab,
-  .leaderboard-tab,.multi-choice,.multi-validation,.judgement-panel{
+  .leaderboard-tab,.multi-validation,.judgement-panel{
     transition:none;
   }
   .search-item:hover .song-art{transform:none}
   .featured-card:hover{transform:none}
-  .multi-choice:hover:not(:disabled){transform:none}
   .result-star.earned{animation:none}
   .home-hero::before{opacity:.35}
   .stage-pause,.modal{backdrop-filter:none;-webkit-backdrop-filter:none}

@@ -6,6 +6,57 @@
   // recalcular estilos/layout en cada frame; ResizeObserver evita ese costo.
   // Cada canvas mantiene un único contexto y reutiliza su tamaño/transformación.
   const canvasViews=new WeakMap();
+  const portraitQuery=typeof location==='undefined'?null:new URLSearchParams(location.search).get('portrait');
+  const portraitModeOverride=portraitQuery==='1'?true:portraitQuery==='0'?false:null;
+  const portraitMedia=typeof window!=='undefined'&&typeof window.matchMedia==='function'
+    ?window.matchMedia('(orientation: portrait) and (max-width: 600px)'):null;
+  const portraitTouchMedia=portraitMedia&&
+    window.matchMedia('(orientation: portrait) and (max-width: 600px) and (pointer: coarse)');
+  // Gameplay, loading and calibration share the same live opt-in decision.
+  const portraitViewport=portraitMedia&&{
+    get matches(){
+      const mode=portraitModeOverride??portraitModePreference;
+      return mode==='auto'?portraitTouchMedia.matches:mode&&portraitMedia.matches;
+    },
+    addEventListener(type,listener){
+      for(const query of [portraitMedia,portraitTouchMedia]){
+        if(query.addEventListener)query.addEventListener(type,listener);
+        else query.addListener?.(listener);
+      }
+    }
+  };
+
+  function syncPortraitGameplay(){
+    if(!portraitViewport)return;
+    const active=portraitViewport.matches&&state.screen==='game'&&state.playing&&
+      !Multiplayer.active&&!BattleSandbox.active;
+    if(active===portraitGameplay)return;
+    portraitGameplay=active;
+    const root=document.documentElement;
+    if(active){
+      root.dataset.mobilePortrait='true';
+      paintPortraitMeters(state.game);
+    }else{
+      delete root.dataset.mobilePortrait;
+      cancelTouchInput();
+    }
+    $('portraitLanes').hidden=!active;
+    $('portraitPause').hidden=!active;
+    TouchInput?.refresh();
+    if(typeof PortraitWakeLock!=='undefined')PortraitWakeLock?.sync();
+    if(state.screen==='game'&&state.paused)requestAnimationFrame(redrawPausedGameplay);
+  }
+
+  function redrawPausedGameplay(){
+    if(state.screen==='game'&&state.paused&&state.game&&state.song&&state.buffer)
+      drawGame(state.game.lastTime);
+  }
+
+  if(portraitViewport){
+    const observer=new MutationObserver(syncPortraitGameplay);
+    observer.observe($('game'),{attributes:true,attributeFilter:['hidden']});
+    portraitViewport.addEventListener('change',syncPortraitGameplay);
+  }
   const graphicsSample={last:0,windowMs:0,frames:0,longFrames:0,slowWindows:0,low:false};
   function lowGraphicsQuality(){
     return state.settings.graphicsQuality==='low'||(state.settings.graphicsQuality==='auto'&&graphicsSample.low);
@@ -49,12 +100,12 @@
       const view=canvasViews.get(entry.target);
       if(!view)continue;
       const {width,height}=entry.contentRect;
-      if(entry.target.id==='gameCanvas'&&width>0&&height>0&&(view.width!==width||view.height!==height))
+      if((entry.target.id==='gameCanvas'||entry.target.id==='gameBoardBackdrop')&&
+        width>0&&height>0&&(view.width!==width||view.height!==height))
         pausedCanvasResized=true;
       view.width=width;view.height=height;
     }
-    if(pausedCanvasResized&&state.screen==='game'&&state.paused&&state.game&&state.song&&state.buffer)
-      drawGame(state.game.lastTime);
+    if(pausedCanvasResized)redrawPausedGameplay();
   }) : null;
   // Textos visibles: las claves viven en js/lang/*.js. Los autotests cargan este
   // módulo sin el motor i18n, así que la traducción se protege con typeof.
@@ -76,16 +127,44 @@
     'fuera de partida':'sync.reason.outsideRun'
   };
   function syncReasonText(reason){return reason?uiText(SYNC_REASON_KEYS[reason]||reason):'';}
+  function resetGameplayCanvas(view){
+    view.dpr=0;
+    staticBoard.bitmapDirty=true;
+    highwayCache.normal=highwayCache.danger=null;
+  }
+
   function canvasSize(canvas){
+    const backdrop=canvas.id==='gameBoardBackdrop';
     let view=canvasViews.get(canvas);
     if(!view){
       const r=canvas.getBoundingClientRect();
-      const c=(canvas.id==='gameBoardBackdrop'?canvas.getContext('2d',{alpha:false,desynchronized:true}):
-        canvas.id==='gameCanvas'?canvas.getContext('2d',{desynchronized:true}):null)||canvas.getContext('2d');
-      view={c,width:r.width,height:r.height,
-        w:0,h:0,dpr:0,result:null};
+      const gameplay=backdrop||canvas.id==='gameCanvas';
+      // A cleared or unpainted backdrop must reveal the stage gradient, not opaque black.
+      // Use standard compositing so the note canvas preserves the layers underneath.
+      const c=canvas.getContext('2d');
+      view={c,width:r.width,height:r.height,w:0,h:0,dpr:0,bitmapDirty:false,lost:false,bitmapObserver:null};
       canvasViews.set(canvas,view);
       if(canvasObserver)canvasObserver.observe(canvas);
+      if(gameplay){
+        canvas.addEventListener('contextlost',()=>{
+          // Canceling contextlost blocks native restoration on a 2D canvas.
+          view.lost=true;
+          resetGameplayCanvas(view);
+        });
+        canvas.addEventListener('contextrestored',()=>{
+          view.lost=false;
+          resetGameplayCanvas(view);
+          redrawPausedGameplay();
+        });
+      }
+      if(backdrop&&typeof MutationObserver==='function'){
+        // Assigning width/height to their current value also clears the bitmap.
+        view.bitmapObserver=new MutationObserver(()=>{
+          view.bitmapDirty=true;
+          redrawPausedGameplay();
+        });
+        view.bitmapObserver.observe(canvas,{attributes:true,attributeFilter:['width','height']});
+      }
     }
     // Fallback para navegadores sin ResizeObserver (mantiene file://).
     if(!canvasObserver){
@@ -99,31 +178,42 @@
       view.width=rect.width;view.height=rect.height;
     }
     const w=Math.max(1,view.width),h=Math.max(1,view.height);
+    view.w=w;view.h=h;
+    const lost=view.c?.isContextLost?.()??view.lost;
+    if(lost!==view.lost){
+      view.lost=lost;
+      resetGameplayCanvas(view);
+    }
+    if(lost||!view.c)return view;
     const dpr=gameplayPixelRatio();
     const bw=Math.round(w*dpr),bh=Math.round(h*dpr);
-    if(canvas.width!==bw||canvas.height!==bh||view.dpr!==dpr){
+    if(view.bitmapObserver?.takeRecords().length)view.bitmapDirty=true;
+    if(canvas.width!==bw||canvas.height!==bh||view.dpr!==dpr||view.bitmapDirty){
+      if(backdrop&&(canvas.width!==bw||canvas.height!==bh))view.bitmapDirty=true;
       if(canvas.width!==bw)canvas.width=bw;
       if(canvas.height!==bh)canvas.height=bh;
+      view.bitmapObserver?.takeRecords();
       view.c.setTransform(dpr,0,0,dpr,0,0);
       view.dpr=dpr;
     }
-    if(view.w!==w||view.h!==h){
-      view.w=w;view.h=h;view.result={c:view.c,w,h};
-    }
-    return view.result;
+    return view;
   }
   // La geometría de la autopista depende solo de su tamaño, no del tiempo.
   // Los puntos son temporales y se reciclan cada frame: una canción larga
   // deja de producir miles de objetos descartables por segundo.
   const highwayPoints=Array.from({length:64},()=>({y:0,half:0,cx:0,p:0}));
-  let geometryWidth=0,geometryHeight=0,geometryGutter='',frameGeometry=null;
-  function highwayFrame(w,h,gutter=''){
-    if(frameGeometry&&geometryWidth===w&&geometryHeight===h&&geometryGutter===gutter){
+  let geometryWidth=0,geometryHeight=0,geometryGutter='',geometryProfile='',frameGeometry=null;
+  function highwayFrame(w,h,gutter='',profile=''){
+    if(frameGeometry&&geometryWidth===w&&geometryHeight===h&&geometryGutter===gutter&&geometryProfile===profile){
       frameGeometry.reset();return frameGeometry;
     }
     geometryWidth=w;geometryHeight=h;
     geometryGutter=gutter;
-    const layout=highwayLayout(w,h);
+    geometryProfile=profile;
+    const portrait=profile==='portrait';
+    const layout=portrait
+      ?{cx:w/2,topY:Math.min(88,h*.19),hitY:h-Math.min(76,h*.24),hitWidth:w,topWidth:w*.9}
+      :highwayLayout(w,h);
     if(gutter){
       const margin=(w-layout.hitWidth)/2;
       const left=Math.max(margin,Math.min(164,w*.48));
@@ -140,12 +230,13 @@
       // No draw operation retains a point across more than one note.
       const point=highwayPoints[pointIndex++&63];
       point.y=highwayY(layout,q);
-      point.half=highwayHalf(layout,q);
+      // Width follows the vertical projection here so the straight rails meet the pads' columns.
+      point.half=portrait?(topWidth+(hitWidth-topWidth)*highwayBend(q))/2:highwayHalf(layout,q);
       point.cx=cx;
       point.p=q;
       return point;
     };
-    const frame={cx,topY,hitY,hitWidth,bottomY,board,
+    const frame={cx,topY,hitY,hitWidth,bottomY,board,portrait,
       reset(){pointIndex=0;},
       notePoint(t,visual){return board(noteProgress(t,visual,LOOKAHEAD));}
     };
@@ -153,14 +244,15 @@
   }
   let lastGameplayFrame=null;
   function gameplayHighwayFrame(w,h){
-    const side=judgementPosition()==='side'&&state.settings.judgementText!=='off';
+    const side=!portraitGameplay&&judgementPosition()==='side'&&state.settings.judgementText!=='off';
     const mirrored=side&&BattleSandbox.lefty;
-    const frame=highwayFrame(w,h,side?(mirrored?'mirrored':'left'):'');
+    const frame=highwayFrame(w,h,side?(mirrored?'mirrored':'left'):'',portraitGameplay?'portrait':'');
     if(frame!==lastGameplayFrame){
       const center=mirrored?w-frame.cx:frame.cx;
       const stage=$('stage');
       stage.style.setProperty('--highway-hit-center',`${center}px`);
       stage.style.setProperty('--highway-hit-width',`${frame.hitWidth}px`);
+      if(frame.portrait)stage.style.setProperty('--portrait-strike-y',`${frame.hitY}px`);
       if(side){
         const text=$('judgement');
         const edge=center-frame.hitWidth/2-10;
@@ -358,33 +450,41 @@
     c.beginPath();c.moveTo(fr.cx-strike.half-9,fr.hitY);
     c.lineTo(fr.cx+strike.half+9,fr.hitY);c.stroke();
   }
-  // The opaque backdrop is only repainted when the layout, danger state or theme changes.
+  // The static backdrop is only repainted when the layout, danger state or theme changes.
   // No transfiere una imagen de pantalla completa en cada fotograma.
-  const staticBoard={width:0,height:0,dpr:0,variant:''};
+  const staticBoard={width:0,height:0,pixelWidth:0,pixelHeight:0,dpr:0,variant:'',bitmapDirty:true};
   function drawBoardBackground(w,h,fr,inRed,mirrored=false){
     const canvas=$('gameBoardBackdrop');
-    const {c}=canvasSize(canvas);
+    const view=canvasSize(canvas),{c}=view;
+    if(view.lost||!c)return;
     const dpr=gameplayPixelRatio();
     const variant=inRed?'danger':'normal';
     const light=isLightGameplay();
-    if(staticBoard.width!==w||staticBoard.height!==h||staticBoard.dpr!==dpr||
+    if(view.bitmapDirty||staticBoard.bitmapDirty||staticBoard.pixelWidth!==canvas.width||staticBoard.pixelHeight!==canvas.height||
+      staticBoard.width!==w||staticBoard.height!==h||staticBoard.dpr!==dpr||
       staticBoard.variant!==variant||staticBoard.frame!==fr||staticBoard.mirrored!==mirrored||staticBoard.light!==light){
       if(mirrored){c.save();c.translate(w,0);c.scale(-1,1);}
-      c.drawImage(getHighwayBitmap(w,h,fr,inRed,light),0,0,w,h);
+      c.drawImage(getHighwayBitmap(w,h,fr,inRed,light),0,0,view.w,view.h);
       if(mirrored)c.restore();
+      staticBoard.pixelWidth=canvas.width;staticBoard.pixelHeight=canvas.height;
       staticBoard.width=w;staticBoard.height=h;
       staticBoard.dpr=dpr;staticBoard.variant=variant;staticBoard.frame=fr;staticBoard.mirrored=mirrored;staticBoard.light=light;
+      view.bitmapDirty=staticBoard.bitmapDirty=false;
     }
   }
   function prepareGameplayGraphics(){
-    const {c,w,h}=canvasSize($('gameCanvas')),fr=gameplayHighwayFrame(w,h);
+    syncPortraitGameplay();
+    if(portraitGameplay)TouchInput?.refresh();
+    const {c,w,h,lost}=canvasSize($('gameCanvas')),fr=gameplayHighwayFrame(w,h);
     drawBoardBackground(w,h,fr,false);
-    getHighwayBitmap(w,h,fr,true,staticBoard.light);
-    prepareReceptors(fr.board(1).half*2/5,staticBoard.light);
-    prepareTailSprites(staticBoard.light);
-    if(!lowGraphicsQuality())drawBoardHeld(c,fr,31,false,staticBoard.light);
-    drawFretKeys(c,fr,staticBoard.light);
-    if(staticBoard.light)for(let lane=0;lane<7;lane++)lightNoteSprite(lane);
+    if(lost||!c)return;
+    const light=isLightGameplay();
+    getHighwayBitmap(w,h,fr,true,light);
+    prepareReceptors(fr.board(1).half*2/5,light);
+    prepareTailSprites(light);
+    if(!lowGraphicsQuality())drawBoardHeld(c,fr,31,false,light);
+    if(!fr.portrait)drawFretKeys(c,fr,light);
+    if(light)for(let lane=0;lane<7;lane++)lightNoteSprite(lane);
     if(BattleSandbox.active)prepareBrokenReceptor();
     c.clearRect(0,0,w,h);
   }
@@ -823,7 +923,7 @@
   function drawHighwayJudgement(c,w,fr,g,time,light=false){
     const mode=state.settings.judgementText;
     const age=time-g.lastTierAt;
-    if(judgementPosition()!=='guitar'||mode==='off'||!g.lastTier||age>=.42)return;
+    if((!fr.portrait&&judgementPosition()!=='guitar')||mode==='off'||!g.lastTier||age>=.42)return;
     const life=clamp(1-age/.42,0,1);
     const color=light
       ?(g.lastTier==='MISS'?'#a82749':g.lastTier==='Perfect'?'#176447':g.lastTier==='Good'?'#78570e':'#284e95')
@@ -837,17 +937,20 @@
     // a bitmap on each new label or signed millisecond value.
     prepareTextTile(judgementTile,overlayText.label,overlayText.judgeFont,overlayText.judgeSize,
       color,0,color,0,Math.ceil(overlayText.judgeSize*8),false,true);
-    c.save();c.globalAlpha=life;blitText(c,judgementTile,w/2,fr.hitY-88);c.restore();
+    const offset=fr.portrait?Math.min(170,(fr.hitY-fr.topY)*.48):88;
+    c.save();c.globalAlpha=life;blitText(c,judgementTile,w/2,fr.hitY-offset);c.restore();
   }
   function drawGame(judgeTime){
     const visual=projectVisualTime(judgeTime);
-    const {c,w,h}=canvasSize($('gameCanvas')),fr=gameplayHighwayFrame(w,h),g=state.game;
+    const {c,w,h,lost}=canvasSize($('gameCanvas')),fr=gameplayHighwayFrame(w,h),g=state.game;
+    if(fr.portrait)TouchInput?.refresh();
     const red=(!state.settings.noFail||BattleSandbox.active)&&g.meter<.20;
     const low=lowGraphicsQuality();
     const mirrored=BattleSandbox.lefty;
     // Sólo las notas/teclas se repintan; la autopista está en otro Canvas.
     drawBoardBackground(w,h,fr,red,mirrored);
-    const light=staticBoard.light;
+    if(lost||!c)return;
+    const light=isLightGameplay();
     // Stage 2 receiver-only visual movement (no judgement/time/audio changes).
     if(BattleSandbox.active)BattleSandbox.visualFrame(visual);
     c.clearRect(0,0,w,h);
@@ -907,7 +1010,7 @@
       drawNote(c,fr,n,visual,g.states[i],eligible,light);
     }
     // Letras al final: colas y notas nunca las tapan.
-    drawFretKeys(c,fr,light);
+    if(!fr.portrait)drawFretKeys(c,fr,light);
     if(BattleSandbox.active)drawBattleBrokenReceptor(c,fr);
     if(mirrored)c.restore();
     if(red&&!low){c.fillStyle=light?'#bd34591c':'#fa406015';c.fillRect(0,0,w,h);}
@@ -940,8 +1043,9 @@
   }
   const MISS_FLASH_SEC=.3,STREAK_SHOW_SEC=1.8;
   const hudValues={score:-1,combo:-1,best:-1,mult:-1,multProgress:-1,power:-1,meter:-1,
-    powerText:-1,meterText:-1,powerActive:null,red:null,flawless:null,noFail:null,
-    meterOff:null,meterFc:null,starOn:null,progress:-1};
+     powerText:-1,meterText:-1,powerActive:null,red:null,flawless:null,noFail:null,
+     meterOff:null,meterFc:null,starOn:null,progress:-1};
+  let portraitGameplay=false;
   // Racha de notas debajo del score: la actual (combo) y la más larga de la
   // canción. Solo escribe en el DOM cuando el valor cambia (se llama en cada frame).
   function updateStreakHud(g){
@@ -997,8 +1101,22 @@
     updateJudgementFeedback(state.game);
     if(state.screen==='game'&&state.paused&&state.game&&state.song&&state.buffer)drawGame(state.game.lastTime);
   }
+  const portraitMeters={power:null,meter:null};
+  function paintPortraitMeters(g){
+    const power=Math.round(g.power*100),meter=Math.round(g.meter*100);
+    if(portraitMeters.power!==power){
+      $('stage').style.setProperty('--portrait-star',`${power}%`);
+      portraitMeters.power=power;
+    }
+    if(portraitMeters.meter!==meter){
+      $('stage').style.setProperty('--portrait-rock',`${meter}%`);
+      portraitMeters.meter=meter;
+    }
+  }
+
   function updateHud(time){
     const g=state.game;
+    if(portraitGameplay)paintPortraitMeters(g);
     const score=Math.round(g.score),mult=multiplier(g);
     if(hudValues.score!==score){$('stageScore').textContent=fmt(score);hudValues.score=score;}
     updateStreakHud(g);

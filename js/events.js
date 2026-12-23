@@ -112,13 +112,13 @@
     e.preventDefault();filesFromDrop(e.dataTransfer).then(loadLocal).catch(err=>setLoadStatus(I18n.t('events.dropError',{detail:err.message}),true));
   });
   $('pauseControls').addEventListener('click',openControls);
-  $('pauseApplyDifficulty').addEventListener('click',applyPausedDifficulty);
+  $('pauseApplyDifficulty').addEventListener('click',()=>startGameFromGesture(applyPausedDifficulty));
   $('resetKeys').addEventListener('click',()=>{state.keys=[...DEFAULT_KEYS];state.rebinding=null;renderKeyBindings();savePreferences();keyBindMessageKey='settings.keysReset';$('keyBindMessage').textContent=I18n.t('settings.keysReset');});
-  $('playBtn').addEventListener('click',beginGame);
+  $('playBtn').addEventListener('click',()=>startGameFromGesture());
   $('resumeBtn').addEventListener('click',resumeSong);
-  $('pauseRestart').addEventListener('click',beginGame);
+  $('pauseRestart').addEventListener('click',()=>startGameFromGesture());
   $('pauseBack').addEventListener('click',()=>backToStart(true));
-  $('retryBtn').addEventListener('click',beginGame);
+  $('retryBtn').addEventListener('click',()=>startGameFromGesture());
   // Navigation uses the existing screens and handlers; no separate game or room state.
   // An online room must be left through Multiplayer.leave(), never merely hidden.
   $('versionLink').textContent='v'+FRETLINE_VERSION;
@@ -137,7 +137,11 @@
   document.addEventListener('fretline:languagechange',()=>{
     toggle.setAttribute('aria-label',I18n.t(nav.classList.contains('open')?'nav.menuClose':'nav.menuOpen'));
   });
-  I18n.onChange(applyI18nEvents);
+  if(typeof GameplayFullscreen!=='undefined') GameplayFullscreen.wire();
+  I18n.onChange(()=>{
+    applyI18nEvents();
+    if(typeof GameplayFullscreen!=='undefined') GameplayFullscreen.onI18nChange();
+  });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open'))closeMainNav();});
   document.addEventListener('click',e=>{
     if(nav.classList.contains('open')&&!e.target.closest('.header-shell'))closeMainNav();
@@ -308,6 +312,17 @@
     resetGraphicsQuality();
     savePreferences({cloud:false});
   });
+  const portraitModeSelect=$('portraitModeSelect');
+  if(portraitModeSelect){
+    portraitModeSelect.value=String(portraitModePreference);
+    $('portraitModeOverrideNotice').hidden=portraitModeOverride===null;
+    portraitModeSelect.addEventListener('change',()=>{
+      const value=portraitModeSelect.value;
+      portraitModePreference=value==='auto'?'auto':value==='true';
+      savePreferences({cloud:false});
+      syncPortraitGameplay();
+    });
+  }
   if(typeof window!=='undefined'&&window.isSecureContext&&typeof navigator!=='undefined'&&
      navigator.serviceWorker&&/^https?:$/.test(location.protocol)){
     window.addEventListener('load',()=>{

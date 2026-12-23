@@ -116,3 +116,168 @@ body:has(#game:not([hidden])) .header-shell *,
 #game .stage .meter-wrap.red .gauge-shell{animation:none}
 @media(max-width:560px){.stage-streak{gap:10px;margin-top:3px;padding-top:3px}.stage-streak small{font-size:.5rem;letter-spacing:.1em}.stage-streak b{font-size:.76rem}}
 
+
+/* Fullscreen gameplay (gameplay-only, off by default) */
+.stage-fullscreen-btn{
+  pointer-events:auto;
+  margin-top:8px;
+  width:28px;height:28px;
+  display:inline-flex;align-items:center;justify-content:center;
+  align-self:center;
+  border-radius:8px;
+  border:1px solid rgba(140,160,192,.45);
+  background:rgba(16,24,42,.55);
+  color:#d7e5f8;
+  cursor:pointer;
+  padding:0;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);
+  transition:background .12s ease,border-color .12s ease,transform .08s ease,color .12s ease;
+  z-index:6;
+  flex:0 0 auto;
+}
+#starWidget .stage-fullscreen-btn{margin-top:10px}
+#starWidget .gauge-value{min-width:56px;text-align:center}
+.stage-fullscreen-btn:hover{background:rgba(36,52,84,.78);border-color:rgba(170,196,235,.75);color:#fff}
+.stage-fullscreen-btn:active{transform:translateY(1px)}
+.stage-fullscreen-btn:focus-visible{outline:2px solid #9fd7ff;outline-offset:2px}
+.stage-fullscreen-btn.is-active{color:#9deafb;border-color:rgba(120,220,255,.55);background:rgba(20,44,72,.72)}
+html[data-mobile-portrait="true"] .stage-fullscreen-btn{display:none !important}
+
+html[data-gameplay-fullscreen="true"]:not([data-mobile-portrait="true"]) .app > .header-shell{display:none}
+html[data-gameplay-fullscreen="true"] #hudKeymap{display:none !important}
+html[data-gameplay-fullscreen="true"]:not([data-online-gameplay="true"]) .hud,
+html[data-gameplay-fullscreen="true"]:not([data-mobile-portrait="true"]) #game .hud{display:none !important}
+html[data-gameplay-fullscreen="true"]:not([data-mobile-portrait="true"]) .app{
+  max-width:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  width:100vw !important;
+  min-height:100vh;
+  min-height:100dvh;
+  height:100vh;
+  height:100dvh;
+  display:flex !important;
+  flex-direction:column !important;
+  overflow:hidden !important;
+}
+html[data-gameplay-fullscreen="true"]:not([data-mobile-portrait="true"]) main{
+  padding:0 !important;
+  margin:0 !important;
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  width:100% !important;
+  max-width:none !important;
+  overflow:hidden !important;
+}
+html[data-gameplay-fullscreen="true"]:not([data-mobile-portrait="true"]) #game.screen{
+  padding:0 !important;
+  margin:0 !important;
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+  display:flex !important;
+  flex-direction:column !important;
+}
+html[data-gameplay-fullscreen="true"]:not([data-mobile-portrait="true"]) #game .game-layout{
+  grid-template-columns:minmax(0,1fr);
+  gap:0;
+  margin:0 !important;
+  padding:0 !important;
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+}
+html[data-gameplay-fullscreen="true"]:not([data-mobile-portrait="true"]) .stage{
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-width:none !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+
+/* In fullscreen, these stage docks hold the live sidebar nodes. */
+.stage-online-left,.stage-online-right{display:none}
+html[data-gameplay-fullscreen="true"][data-online-gameplay="true"]:not([data-mobile-portrait="true"]) #stage{
+  --online-hud-surface:#17112c;
+  --online-hud-border:#675987;
+  --online-hud-ink:#f4efff;
+  --online-hud-muted:#c9beda;
+  --online-hud-edge:clamp(8px,1.1vw,16px);
+  --online-gauge-height:clamp(76px,25vh,250px);
+}
+html[data-theme="light"] #game #stage{
+  --online-hud-surface:#faf7ff;
+  --online-hud-border:#a89ac3;
+  --online-hud-ink:#271b41;
+  --online-hud-muted:#574a70;
+}
+html[data-gameplay-fullscreen="true"][data-online-gameplay="true"]:not([data-mobile-portrait="true"]) #stage .gauge-shell{
+  height:var(--online-gauge-height);
+}
+html[data-gameplay-fullscreen="true"][data-online-gameplay="true"]:not([data-mobile-portrait="true"]) #stage :is(.stage-online-left,.stage-online-right){
+  position:absolute;
+  inset-block-start:var(--online-hud-edge);
+  display:grid;
+  gap:7px;
+  z-index:5;
+}
+.stage-online-left{
+  inset-inline-start:var(--online-hud-edge);
+  width:min(17rem,27%);
+  /* The gauges have their own bottom dock; keep even long rosters above it. */
+  max-height:calc(100% - var(--online-gauge-height) - 174px);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.stage-online-right{
+  inset-inline-end:var(--online-hud-edge);
+  justify-items:end;
+  width:min(11rem,29%);
+  pointer-events:none;
+}
+#stage .stage-online-left :is(.multi-score-progress,.multi-game-widget,.battle-sandbox-hud),
+#stage .stage-online-right #multiGameExit{
+  margin:0;
+  padding:6px 9px;
+  border:1px solid var(--online-hud-border);
+  border-radius:9px;
+  background:var(--online-hud-surface);
+  color:var(--online-hud-ink);
+}
+#stage .stage-online-left .multi-score-progress{position:static;min-width:0}
+.stage-online-left .multi-score-player{max-width:100%;color:var(--online-hud-ink)}
+.stage-online-left .multi-score-player .points{color:inherit}
+.stage-online-left .multi-score-rail{height:6px;margin:2px 1px 6px;border-radius:3px}
+.stage-online-left .multi-score-marker{height:9px;top:-2px}
+#stage .stage-online-left .multi-game-widget:not([hidden]){display:grid;gap:4px;justify-items:start}
+.stage-online-left :is(.eyebrow,#multiGameRound){color:var(--online-hud-muted)}
+.stage-online-left .eyebrow{font-size:.66rem;line-height:1.1}
+.stage-online-left p{margin:0;line-height:1.2;overflow-wrap:anywhere}
+.stage-online-left #multiGameStatus{font-size:.86rem;font-weight:700}
+#stage .stage-online-left .multi-live-total{
+  display:flex;flex-direction:row;align-items:baseline;flex-wrap:wrap;
+  gap:3px 8px;margin:1px 0 0;padding:3px 8px;border-radius:999px;
+}
+.stage-online-left .multi-live-total small{font-size:.66rem}
+.stage-online-left .multi-live-total strong{font-size:1rem;line-height:1.15}
+.stage-online-left .multi-battle-widget{width:100%;gap:3px;margin:2px 0 0;padding:5px 7px;border-color:var(--online-hud-border)}
+.stage-online-left :is(.battle-meter-title,.battle-sandbox-hud strong,.battle-sandbox-hud small){color:var(--online-hud-ink)}
+.stage-online-left .battle-meter-track{height:5px}
+/* The live Battle panel already shows the local meter. */
+.stage-online-left:has(#multiBattleWidget:not([hidden])) #battleSandboxStatus{display:none}
+#stage .stage-online-right :is(.stage-score,.battle-double-indicator){position:static;min-width:0;max-width:100%}
+#stage .stage-online-right .stage-streak{flex-wrap:wrap;gap:3px 10px}
+#stage .stage-online-right #multiGameExit{pointer-events:auto;min-height:36px;text-align:center}
+#stage:has(#multiGameWidget[hidden]) .stage-online-right #multiGameExit{display:none}
+#stage .stage-online-right #multiGameExit:hover{border-color:currentColor}
+#stage .stage-online-right #multiGameExit:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+html[data-gameplay-fullscreen="true"] #pauseFullscreenBtn{min-width:0}
+

@@ -970,6 +970,7 @@ const Multiplayer=(()=>{
     session.preparingKey='';session.preparingBusy=false;session.prepareFailedKey='';session.autoStartBusy=false;session.autoNextKey='';session.lastPhase='';session.lastRound=0;
     session.resultSubmitBusy=false;session.resultSubmitError='';session.resultSubmitErrorSpec=null;session.knownPlayers=null;session.departed=[];session.maintenanceBusy=false;session.maintenanceAt=0;session.room=null;session.code='';session.slot='';session.token='';session.activeRound=0;session.submitted.clear();session.starting=false;session.publicRoomSize=-1;session.publicFingerprint='';session.publicStamp=0;
     if(session.originalSettings){Object.assign(state.settings,session.originalSettings);session.originalSettings=undefined;}
+    ballot=null;
     byId('multiGameWidget').hidden=true;byId('multiResultsWidget').hidden=true;byId('multiRoomCard').hidden=true;byId('multiEntrance').hidden=false;
   }
   async function leave(){
@@ -1209,6 +1210,105 @@ const Multiplayer=(()=>{
       try{await fn();}catch(e){notice(e,true);}finally{UiFeedback.busy(b,false);}
     });target.append(b);return b;
   }
+  let ballot=null;
+  function ballotTrack(){
+    const track=elText('span','','multi-vote-track');track.setAttribute('aria-hidden','true');
+    const fill=elText('span','','multi-vote-fill');track.append(fill);
+    return {track,fill};
+  }
+  function ballotChoice(key,content,check){
+    const button=elText('button','','multi-choice');button.type='button';
+    const {track,fill}=ballotTrack();
+    const voters=elText('span','','multi-vote-voters');
+    const count=elText('span','','votes');
+    const tally=elText('span','','multi-vote-tally');tally.append(track,count,voters);
+    button.append(...content,tally);
+    button.addEventListener('click',()=>{if(!session.voteBusy)vote(key);});
+    return {button,check,fill,voters,count};
+  }
+  function ballotCheck(){
+    const check=elText('span','✓','multi-vote-check');check.title=t('multi.yourVote');
+    check.setAttribute('aria-hidden','true');return check;
+  }
+  function buildBallot(m,options,host,packs){
+    const root=elText('div','','multi-ballot');
+    const grid=elText('div','','multi-grid');
+    const choices=new Map();
+    root.append(elText('h3',t('multi.voteHeading',{n:()=>m.skips+1})),grid);
+    for(const [key,item] of options){
+      const name=item.name||t('multi.untitled'),artist=item.artist||t('multi.unknownArtist');
+      const art=SongCovers.make({...item,md5:key},{tag:'span'});
+      art.classList.add('multi-vote-art');art.querySelector('img').alt='';
+      const seconds=Math.floor((item.song_length||0)/1000);
+      const duration=elText('span',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'),'multi-vote-duration');
+      const check=ballotCheck(),lead=elText('span',t('multi.voteLeading'),'multi-vote-leading');
+      art.append(duration,check,lead);
+      const title=elText('strong',name,'multi-vote-title');title.title=name;
+      const byline=elText('span',artist,'multi-vote-artist');byline.title=artist;
+      const sourcePack=typeof item.sourcePack==='string'?item.sourcePack:(packs.length===1?packs[0]:'');
+      const source=item.game||(sourcePack?packLabel(sourcePack,''):'');
+      const detail=source?t('multi.fromGame',{game:()=>source})+(item.charter?t('multi.chartBySuffix',{charter:()=>item.charter}):''):
+        (item.charter?t('multi.chartBy',{charter:()=>item.charter}):'');
+      const credits=elText('span',detail,'multi-vote-credits');credits.title=detail;
+      const info=elText('span','','multi-vote-info');info.append(title,byline,credits);
+      const choice=ballotChoice(key,[art,info],check);choice.lead=lead;
+      choice.button.classList.add('multi-vote-song');choices.set(key,choice);grid.append(choice.button);
+    }
+    if(m.skips<3){
+      const check=ballotCheck(),icon=elText('span','⇥','multi-vote-skip-icon');icon.setAttribute('aria-hidden','true');
+      const info=elText('span','','multi-vote-skip-info');
+      info.append(elText('strong',t('multi.skip')),check,
+        elText('span',m.skips===2?t('multi.skipHintOne'):t('multi.skipHint',{n:()=>3-m.skips}),'multi-vote-skip-hint'));
+      const skip=ballotChoice('SKIP',[icon,info],check);
+      skip.button.classList.add('multi-vote-skip');choices.set('SKIP',skip);root.append(skip.button);
+    }
+    const footer=elText('div','','multi-vote-footer');
+    const status=elText('div','','multi-vote-status');status.setAttribute('role','status');
+    const note=elText('p','','multi-vote-note'),received=elText('p','','multi-vote-received');
+    const {track,fill}=ballotTrack();status.append(note,received,track);footer.append(status);
+    const close=host?appendButton(footer,t('multi.closeVoting'),resolveVotes):null;
+    root.append(footer);
+    return {root,choices,note,received,fill,close};
+  }
+  function renderBallot(section,m,members,host,packs){
+    const options=Object.entries(m.options||{});
+    const key=JSON.stringify([voteKey(m),I18n.get(),host,packs,options]);
+    if(ballot?.key!==key){
+      ballot?.root.remove();
+      ballot=buildBallot(m,options,host,packs);ballot.key=key;section.append(ballot.root);
+    }
+    const votes=session.room.votes?.[voteKey(m)]||{};
+    const selected=session.voteBusy?session.pendingChoice:votes[session.uid]||'';
+    const votersByChoice=new Map([...ballot.choices.keys()].map(choice=>[choice,[]]));
+    for(const [uid,player] of members)votersByChoice.get(votes[uid])?.push(player.name||t('multi.guest'));
+    const mostVotes=Math.max(0,...[...votersByChoice.values()].map(voters=>voters.length));
+    const total=Math.max(1,members.length);
+    let received=0;
+    for(const [choice,view] of ballot.choices){
+      const voters=votersByChoice.get(choice),n=voters.length;
+      const pressed=selected===choice,leading=!!view.lead&&n>0&&n===mostVotes;
+      view.button.setAttribute('aria-pressed',String(pressed));
+      view.button.setAttribute('aria-busy',String(session.voteBusy));
+      view.button.setAttribute('aria-disabled',String(session.voteBusy));
+      view.button.classList.toggle('pending',session.voteBusy&&pressed);
+      view.button.classList.toggle('is-leading',leading);
+      view.check.hidden=!pressed;
+      if(view.lead)view.lead.hidden=!leading;
+      view.fill.style.width=100*n/total+'%';
+      view.count.textContent=n===0?'0':n===1?t('multi.oneVote'):t('multi.votes',{n:()=>n});
+      view.voters.replaceChildren(...voters.map(name=>{
+        const initials=name.trim().split(/\s+/u).slice(0,2).map(word=>Array.from(word)[0]).join('').toLocaleUpperCase();
+        const chip=elText('span',initials||'•','multi-vote-voter');chip.title=name;chip.setAttribute('aria-label',name);chip.setAttribute('role','img');return chip;
+      }));
+      received+=n;
+    }
+    const note=session.voteBusy?t('multi.voteWorking'):selected?t('multi.voteSaved'):t('multi.voteHint');
+    const progress=t('multi.votesReceived',{n:()=>received,total:()=>members.length});
+    if(ballot.note.textContent!==note)ballot.note.textContent=note;
+    if(ballot.received.textContent!==progress)ballot.received.textContent=progress;
+    ballot.fill.style.width=100*received/total+'%';
+    if(ballot.close)ballot.close.disabled=!Object.keys(votes).length;
+  }
   function renderRoom(){
     const m=getMeta(),members=roomMembers(),me=memberFor(session.uid),host=isHost();
     const selection=selectionFromMeta(m),packs=selection.packs,customListId=selection.customListId;
@@ -1235,13 +1335,19 @@ const Multiplayer=(()=>{
       if(m.phase==='preparing')el.append(elText('span',player.readyRound===m.round&&player.readySong===m.selected?t('multi.member.loaded'):t('multi.member.loading'),'multi-tag'));
       roster.append(el);
     }
-    const section=byId('multiPhase');section.replaceChildren();
+    const section=byId('multiPhase');
+    // Keep the current ballot mounted so progress can animate across room updates.
+    if(m.phase==='voting'&&ballot?.root.parentNode===section){
+      for(const child of [...section.children])if(child!==ballot.root)child.remove();
+    }else{
+      section.replaceChildren();ballot=null;
+    }
     const steps=[['lobby',t('multi.step.lobby')],['voting',t('multi.step.voting')],['preparing',t('multi.step.preparing')],['playing',t('multi.step.playing')],['roundResults',t('multi.step.roundResults')]];
     const currentStep=m.phase==='finished'?5:Math.max(0,steps.findIndex(([key])=>key===m.phase));
     const flow=elText('div','','multi-state-flow');flow.setAttribute('aria-label',t('multi.flowAria'));
     steps.forEach(([,name],i)=>{const step=elText('span',`${i<currentStep?'✓ ':''}${name}`,'multi-state-step');
       step.classList.toggle('passed',i<currentStep);step.classList.toggle('current',i===currentStep);flow.append(step);});
-    section.append(flow);
+    section.prepend(flow);
     if(m.phase==='lobby'){
       const form=elText('div','','multi-form');
       if(host){
@@ -1272,27 +1378,8 @@ const Multiplayer=(()=>{
       }else form.append(elText('p',t('multi.waitHost'),'multi-muted'));
       section.append(form);
     }else if(m.phase==='voting'){
-      section.append(elText('h3',t('multi.voteHeading',{n:()=>m.skips+1})));
-      const votes=session.room.votes?.[voteKey(m)]||{},count={};for(const value of Object.values(votes))count[value]=(count[value]||0)+1;
-      const grid=elText('div','','multi-grid');
-      const selected=session.voteBusy?session.pendingChoice:votes[session.uid]||'';
-      for(const [md5,item] of Object.entries(m.options||{})){
-        const b=document.createElement('button');b.className='multi-choice';b.type='button';b.setAttribute('aria-pressed',String(selected===md5));
-        b.append(elText('strong',item.name||t('multi.untitled')),elText('span',`${item.artist||t('multi.unknownArtist')} · ${Math.floor((item.song_length||0)/60000)}:${String(Math.floor(((item.song_length||0)%60000)/1000)).padStart(2,'0')}`),elText('span',item.game?t('multi.fromGame',{game:()=>item.game})+(item.charter?t('multi.chartBySuffix',{charter:()=>item.charter}):''):(item.charter?t('multi.chartBy',{charter:()=>item.charter}):'')),elText('div',t('multi.votes',{n:()=>count[md5]||0}),'votes'));
-        b.disabled=session.voteBusy;b.setAttribute('aria-busy',String(session.voteBusy));b.classList.toggle('pending',session.voteBusy&&selected===md5);b.addEventListener('click',()=>vote(md5));grid.append(b);
-      }
-      if(m.skips<3){
-        const skip=document.createElement('button');skip.type='button';skip.className='multi-choice';skip.setAttribute('aria-pressed',String(selected==='SKIP'));
-        skip.append(elText('strong',t('multi.skip')),elText('span',t('multi.skipHint',{n:()=>3-m.skips})),elText('div',t('multi.votes',{n:()=>count.SKIP||0}),'votes'));
-        skip.disabled=session.voteBusy;skip.setAttribute('aria-busy',String(session.voteBusy));skip.classList.toggle('pending',session.voteBusy&&selected==='SKIP');skip.addEventListener('click',()=>vote('SKIP'));grid.append(skip);
-      }
-      section.append(grid);
-      if(session.voteBusy)section.append(elText('p',t('multi.voteWorking'),'multi-action-note is-working'));
-      else if(selected)section.append(elText('p',t('multi.voteSaved'),'multi-action-note'));
-      else section.append(elText('p',t('multi.voteHint'),'multi-action-note'));
-      section.append(elText('p',t('multi.votesReceived',{n:()=>Object.keys(votes).length,total:()=>members.length}), 'multi-muted'));
+      renderBallot(section,m,members,host,packs);
       if(m.round>1){section.append(elText('h3',t('multi.cumulativeHeading')));renderScoreboard(section);}
-      if(host)appendButton(section,t('multi.closeVoting'),resolveVotes,{disabled:!Object.keys(votes).length});
     }else if(m.phase==='preparing'){
       const item=m.options?.[m.selected];section.append(elText('h3',t('multi.preparingHeading',{song:()=>item?.name||t('multi.selectedSongFallback')})));
       const ready=me?.readyRound===m.round&&me?.readySong===m.selected;

@@ -7,6 +7,7 @@
   // preferences were saved. No localStorage/sessionStorage/IndexedDB fallback.
   const COOKIE_NAME='fretline_prefs_v1';
   const COOKIE_DAYS=180;
+  let portraitModePreference='auto';
   const PREF_KEYS=['audioMs','visualMs','noFail','openNotes','flexChords','sfxMuted','sfxVolume'];
   // Ajustes añadidos después: opcionales para que cookies y registros de cuenta
   // antiguos sigan siendo válidos (conservan el valor por defecto). inputMs es
@@ -32,18 +33,23 @@
   // The same validated shape is used for cookies and the private Firebase
   // preferences record. No chart, audio, searches or auth tokens are stored.
   function preferenceSnapshot(){
-    const preferences={keys:[...state.keys],settings:{}};
+    // The account rules accept the nine shared keys; fullscreen is device-local.
+    const preferences={keys:state.keys.slice(0,FULLSCREEN_KEY_INDEX),settings:{}};
     for(const key of [...PREF_KEYS,...PREF_OPTIONAL_KEYS])preferences.settings[key]=Array.isArray(state.settings[key])?[...state.settings[key]]:state.settings[key];
     return preferences;
   }
-  function playerKeyBindings(keys){
-    if(!Array.isArray(keys)||keys.length<PAUSE_KEY_INDEX||keys.length>DEFAULT_KEYS.length)return null;
+  function playerKeyBindings(keys,fullscreenKey=DEFAULT_KEYS[FULLSCREEN_KEY_INDEX]){
+    if(!Array.isArray(keys)||keys.length<PAUSE_KEY_INDEX||keys.length>FULLSCREEN_KEY_INDEX)return null;
     // Older snapshots contain only the guitar controls.
     const bindings=[...keys];
     bindings[PAUSE_KEY_INDEX]??=DEFAULT_KEYS[PAUSE_KEY_INDEX];
     bindings[RESTART_KEY_INDEX]??=DEFAULT_KEYS[RESTART_KEY_INDEX];
-    return new Set(bindings).size===DEFAULT_KEYS.length&&
-      bindings.every(key=>typeof key==='string'&&ACCEPTED_KEYS.test(key))?bindings:null;
+    if(new Set(bindings).size!==FULLSCREEN_KEY_INDEX||
+       !bindings.every(key=>typeof key==='string'&&ACCEPTED_KEYS.test(key)))return null;
+    if(fullscreenKey!==''&&(typeof fullscreenKey!=='string'||!ACCEPTED_KEYS.test(fullscreenKey)))
+      fullscreenKey=DEFAULT_KEYS[FULLSCREEN_KEY_INDEX];
+    bindings.push(bindings.includes(fullscreenKey)?'':fullscreenKey);
+    return bindings;
   }
   function preferenceIsValid(prefs){
     if(!prefs||!playerKeyBindings(prefs.keys)||!prefs.settings||typeof prefs.settings!=='object')return false;
@@ -62,9 +68,9 @@
     state.settings.audioMs=0;state.settings.visualMs=0;state.settings.inputMs=0;
     state.settings.timingRev=TIMING_REVISION;
   }
-  function applyPreferenceSnapshot(prefs,{refresh=false}={}){
+  function applyPreferenceSnapshot(prefs,{refresh=false,fullscreenKey=state.keys[FULLSCREEN_KEY_INDEX]}={}){
     if(!preferenceIsValid(prefs))return false;
-    state.keys=playerKeyBindings(prefs.keys);
+    state.keys=playerKeyBindings(prefs.keys,fullscreenKey);
     for(const key of PREF_KEYS)state.settings[key]=prefs.settings[key];
     for(const key of PREF_OPTIONAL_KEYS)if(prefs.settings[key]!==undefined)state.settings[key]=Array.isArray(prefs.settings[key])?[...prefs.settings[key]]:prefs.settings[key];
     migrateTimingSettings();
@@ -90,10 +96,13 @@
       // Graphics quality belongs to this device, not the signed-in account.
       if(GRAPHICS_QUALITY_MODES.includes(prefs?.graphicsQuality))
         state.settings.graphicsQuality=prefs.graphicsQuality;
-      if(applyPreferenceSnapshot(prefs))return;
+      if(typeof prefs?.portraitMode==='boolean')portraitModePreference=prefs.portraitMode;
+      if(typeof prefs?.startInFullscreen==='boolean')state.settings.startInFullscreen=prefs.startInFullscreen;
+      if(applyPreferenceSnapshot(prefs,{fullscreenKey:prefs?.fullscreenKey}))return;
+      if(typeof prefs?.startInFullscreen==='boolean')state.settings.startInFullscreen=prefs.startInFullscreen;
       // Older FRETLINE versions wrote fewer settings fields. Preserve their
       // valid bindings and individual options instead of discarding the cookie.
-      const keys=playerKeyBindings(prefs?.keys);
+      const keys=playerKeyBindings(prefs?.keys,prefs?.fullscreenKey);
       if(keys)state.keys=keys;
       if(prefs?.settings&&typeof prefs.settings==='object'){
         for(const key of PREF_KEYS){
@@ -113,7 +122,9 @@
   function savePreferences({cloud=true}={}){
     const preferences=preferenceSnapshot();let ok=false;
     try{
-      const encoded=encodeURIComponent(JSON.stringify({...preferences,graphicsQuality:state.settings.graphicsQuality||'auto'}));
+      const encoded=encodeURIComponent(JSON.stringify({...preferences,
+        graphicsQuality:state.settings.graphicsQuality||'auto',portraitMode:portraitModePreference,startInFullscreen:!!state.settings.startInFullscreen,
+        fullscreenKey:state.keys[FULLSCREEN_KEY_INDEX]}));
       const secure=location.protocol==='https:'?'; Secure':'';
       document.cookie=`${COOKIE_NAME}=${encoded}; Max-Age=${COOKIE_DAYS*86400}; SameSite=Lax; path=/${secure}`;
       ok=cookieValue()===encoded;

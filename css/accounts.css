@@ -13,6 +13,8 @@
 .account-heading-row h3{margin:0}
 .account-section{border-top:1px solid #635c8780;padding-top:17px;margin-top:25px}
 .account-history{margin:12px 0;max-height:270px;overflow:auto}
+.account-history-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.account-history-load-status.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,1,1)!important;white-space:nowrap!important;border:0!important}
 .account-song-list{display:grid;gap:8px;max-height:220px;overflow:auto}
 .account-song-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid #77719869;border-radius:8px}
 .registered-medal{display:inline-block;color:#d6bf79!important;font-size:1em;font-weight:700;white-space:nowrap}
@@ -106,6 +108,18 @@
 .account-song-row span{min-width:0;overflow-wrap:anywhere;font-size:.84rem}
 .account-song-row button{flex-shrink:0}
 .account-history{max-height:450px}
+.account-history .leaderboard-table{width:100%;table-layout:fixed;min-width:560px}
+.account-history .leaderboard-table th,.account-history .leaderboard-table td{vertical-align:top}
+.account-history .leaderboard-table th:nth-child(1),.account-history .leaderboard-table td:nth-child(1){width:46%;min-width:220px}
+.account-history .leaderboard-table th:nth-child(2),.account-history .leaderboard-table td:nth-child(2){width:14%;min-width:84px;white-space:nowrap}
+.account-history .leaderboard-table th:nth-child(3),.account-history .leaderboard-table td:nth-child(3){width:16%;min-width:96px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.account-history .leaderboard-table th:nth-child(4),.account-history .leaderboard-table td:nth-child(4){width:14%;min-width:92px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.account-history .leaderboard-table th:nth-child(5),.account-history .leaderboard-table td:nth-child(5){width:10%;min-width:72px;white-space:nowrap}
+.account-history-song-cell{min-width:0}
+@media(max-width:640px){
+  .account-history .leaderboard-table{min-width:500px}
+  .account-history .leaderboard-table th:nth-child(1),.account-history .leaderboard-table td:nth-child(1){min-width:180px}
+}
 .account-modal button:focus-visible,.account-modal input:focus-visible,.account-modal select:focus-visible{outline:2px solid #bdadff;outline-offset:3px}
 @media(max-width:720px){.account-profile-hero{flex-wrap:wrap}.account-profile-identity{flex-basis:calc(100% - 82px)}.account-signout{margin-left:auto}.account-song-list{grid-template-columns:1fr}.account-dashboard-tab{font-size:.79rem;padding:11px 5px}}
 @media(max-width:460px){.account-profile-hero{padding:13px;gap:10px}.account-avatar{width:45px;height:45px;flex-basis:45px}.account-profile-identity{flex-basis:calc(100% - 55px)}.account-summary>div{padding:9px}.account-summary small{font-size:.55rem}.account-dashboard-tab{font-size:.72rem}.account-scan-line{align-items:stretch}}
@@ -115,11 +129,21 @@
 .account-sync-panel strong{display:block;font-size:1rem;font-weight:600;color:#eae6ff}
 .account-sync-panel p{margin:7px 0 0;color:#b9b1d0;line-height:1.5}
 .account-sync-panel button{flex-shrink:0}
-.account-history-song{appearance:none;border:0;background:transparent;color:#b5a8ff;padding:4px 0;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
+.account-history-song{appearance:none;border:0;background:transparent;color:#b5a8ff;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;display:inline;max-width:100%}
 .account-history-song:hover{color:#fff}
 .account-history-song:focus-visible{outline:2px solid #ae9bff;outline-offset:3px}
-.account-history-song:disabled{opacity:.6;cursor:wait}
-.account-history-local{display:block;color:#9790aa;margin-top:3px;font-size:.76rem}
+.account-history-song:disabled{opacity:.75;cursor:wait}
+.account-history-song.is-loading{text-decoration-color:rgba(215,204,255,.55)}
+.account-history-song-label{min-width:0;overflow-wrap:anywhere;word-break:normal;line-height:1.35}
+.account-history-local{display:block;color:#9790aa;margin-top:4px;font-size:.76rem;line-height:1.35}
+.account-history-loadline{display:flex;align-items:flex-start;gap:8px;margin-top:6px;color:#dcd3ff;font-size:.76rem;line-height:1.35;text-decoration:none}
+.account-history-loadline[hidden]{display:none!important}
+.account-history-loadline.is-error{color:#ffb8c3}
+.account-history-loadtext{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.account-history-spinner{flex:0 0 12px;width:12px;height:12px;margin-top:2px;border-radius:50%;border:2px solid rgba(188,176,255,.28);border-top-color:#d8ccff;animation:accountHistorySpin .8s linear infinite}
+@keyframes accountHistorySpin{to{transform:rotate(360deg)}}
+.account-history tr.is-loading td{background:rgba(123,105,214,.1)}
+.account-history tr.is-loading td:first-child{box-shadow:inset 3px 0 0 #9a8bff}
 @media(max-width:700px){.account-sync-panel{flex-direction:column;align-items:stretch}}
 
 /* v1.2.4 · Clear, accessible registration validation without changing the theme. */

@@ -231,6 +231,15 @@ For online features, configure `js/firebase-config.js` with your Firebase projec
 
 Found a bug or have an idea? [Open an issue](https://github.com/ezepalleros/fretline-project/issues) on GitHub.
 
+## Support Fretline (Optional)
+
+Fretline is a free, independent, non-commercial fan project. If you enjoy playing and would like to help cover hosting, maintenance, and development costs, you can make a voluntary donation via PayPal:
+
+- **PayPal email:** `equipallerosibarra@gmail.com`
+- **Recipient:** Ezequiel Palleros Ibarra
+
+Donations are optional. They are not purchases, do not unlock features or content, and are unrelated to any third-party copyrighted music or trademarks.
+
 ## Credits
 
 [Chorus Encore](https://www.enchor.us/) and its community charters provide song charts, metadata and setlists. Game box art and cover imagery come from the [LaunchBox Games Database](https://gamesdb.launchbox-app.com/). Icons and emoji are from [OpenMoji](https://openmoji.org/) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The interface font is Rajdhani by Indian Type Foundry, under the [SIL Open Font License 1.1](assets/fonts/OFL.txt).

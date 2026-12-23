@@ -6,7 +6,7 @@
 const Accounts=(()=>{
   const API_VERSION='13.1.0';
   const modules={};
-  let auth=null,user=null,profile=null,lists={},initPromise=null,processing=false;
+  let auth=null,user=null,profile=null,lists={},initPromise=null,authHydrated=false,processing=false;
   let cloudPrefsTimer=null,cloudPrefsRetryTimer=null,cloudPrefsRevision=0,cloudPrefsLoadedFor=null;
   // I18n: descriptores {key, vars}; las vars función se resuelven al repintar,
   // así un detalle que viene de otro error traducido cambia con el idioma.
@@ -197,7 +197,7 @@ const Accounts=(()=>{
     return acMsg(keys[code]||'account.errorRaw',keys[code]?{}:{detail:String(e?.message||e||'')});
   }
   const configured=()=>firebaseReady()&&/^https?:$/.test(location.protocol);
-  const connected=()=>!!auth;
+  const connected=()=>authHydrated;
   function authChangeAllowed(){
     if(typeof Multiplayer!=='undefined'&&Multiplayer.active)throw acError('account.leaveRoomFirst');
     if(state.playing)throw acError('account.finishSongFirst');
@@ -206,6 +206,8 @@ const Accounts=(()=>{
     if(initPromise)return initPromise;
     initPromise=(async()=>{
       if(!configured()){status(acMsg('account.requiresHosting'));render();return;}
+      const loading=acMsg('account.processing');
+      status(loading);
       try{
         const [appSdk,authSdk]=await Promise.all([
           import(`https://www.gstatic.com/firebasejs/${API_VERSION}/firebase-app.js`),
@@ -217,33 +219,51 @@ const Accounts=(()=>{
           projectId:'guitar-magestic',appId:'1:160328829823:web:331e35d20ff01c1549a84a',
           databaseURL:FRETLINE_FIREBASE.databaseURL
         });
-        auth=authSdk.getAuth(app);
-        await authSdk.setPersistence(auth,authSdk.browserLocalPersistence);
-        await new Promise(resolve=>authSdk.onAuthStateChanged(auth,async next=>{
-          const oldUid=user?.uid;
-          user=next?.isAnonymous?null:next;
-          if(oldUid!==user?.uid){
-            cancelCloudPrefTimer();cloudPrefsRevision=0;cloudPrefsLoadedFor=null;
-            deferredPrefs=null;profile=null;lists={};fullComboCount=null;fullComboFailedAt=0;historyRows=null;historyRankCache.clear();dashboardTab='profile';
-            showCloudPrefs(acMsg('account.prefsRestoring'));
-          }
-          render();
-          // Complete SDK initialization before calling any database helper.
-          // loadAccount -> credentials -> ready otherwise deadlocks on init.
-          resolve();
-          if(isRegistered()){
-            try{await loadAccount();}catch(e){
-              status(acMsg('account.loadRulesFailed',{detail:()=>acText(appError(e))}),true);
-            }
-          }
-        },error=>{statusError(error);resolve();}));
-      }catch(e){status(acMsg('account.authLoadFailed',{detail:()=>acText(appError(e))}),true);}
-      render();
+        // Let the SDK restore or migrate the existing session without forcing
+        // a storage switch on every page load. The popup resolver is only
+        // needed when the user explicitly starts Google sign-in.
+        auth=authSdk.initializeAuth(app,{
+          persistence:[authSdk.indexedDBLocalPersistence,authSdk.browserLocalPersistence]
+        });
+        await auth.authStateReady();
+        authSdk.onAuthStateChanged(auth,applyAuthUser,statusError);
+      }catch(e){
+        status(acMsg('account.authLoadFailed',{detail:()=>acText(appError(e))}),true);
+        return;
+      }
+      authHydrated=true;
+      if(accountStatusSpec===loading)status('');
+      applyAuthUser(auth.currentUser);
+      if(!isRegistered())render();
     })();
     return initPromise;
   }
+  function applyAuthUser(next){
+    const oldUid=user?.uid;
+    user=next?.isAnonymous?null:next;
+    const uid=user?.uid;
+    if(oldUid===uid)return;
+    cancelCloudPrefTimer();cloudPrefsRevision=0;cloudPrefsLoadedFor=null;
+    deferredPrefs=null;profile=null;lists={};fullComboCount=null;fullComboFailedAt=0;historyRows=null;historyRankCache.clear();dashboardTab='profile';
+    showCloudPrefs(uid?acMsg('account.prefsRestoring'):acMsg('account.prefsLoginRequired'));
+    render();
+    // Profile requests await readiness for credentials; do not await them here.
+    if(uid)void loadAccount().catch(e=>{
+      if(user?.uid===uid)status(acMsg('account.loadRulesFailed',{detail:()=>acText(appError(e))}),true);
+    });
+  }
   async function ready(){await initialize();}
-  async function credentials(forceRefresh=false){await ready();if(!isRegistered())return null;return {uid:user.uid,idToken:await user.getIdToken(forceRefresh),expiresAt:Date.now()+300000,registered:true};}
+  async function credentials(forceRefresh=false){
+    if(!configured())return null;
+    await ready();
+    if(!connected())throw acError('account.authUnavailable');
+    // Only a settled Firebase session may use the caller's guest REST flow.
+    const current=auth.currentUser;
+    if(!current||current.isAnonymous)return null;
+    const idToken=await current.getIdToken(forceRefresh);
+    if(auth.currentUser?.uid!==current.uid)throw acError('account.sessionEnded');
+    return {uid:current.uid,idToken,expiresAt:Date.now()+300000,registered:true};
+  }
   async function dbRequest(path,{method='GET',value}={}){
     if(typeof waitForGameplayIdle==='function'&&state.playing)await waitForGameplayIdle();
     const current=await credentials();if(!current)throw acError('account.signInRequired');
@@ -284,11 +304,14 @@ const Accounts=(()=>{
       // Create once. New nicknames are patched without replacing createdAt.
       const fresh={nickname:initial,createdAt:{'.sv':'timestamp'},updatedAt:{'.sv':'timestamp'}};
       await dbRequest(`/users/${uid}/profile`,{method:'PUT',value:fresh});
-      profile=await dbRequest(`/users/${uid}/profile`)||{nickname:initial};
+      const created=await dbRequest(`/users/${uid}/profile`);
+      if(user?.uid!==uid)return;
+      profile=created||{nickname:initial};
     }
     try{await mergeGuestFavorites(uid);}catch(e){
       if(user?.uid===uid)UiFeedback.toast('error',I18n.t('account.favoritesMergeFailed'),acText(appError(e)));
     }
+    if(user?.uid!==uid)return;
     registrationName=null;
     applyName();render();
     // Preferences are independent from nickname, score history and lists.
@@ -318,14 +341,19 @@ const Accounts=(()=>{
   async function login(email,password){authChangeAllowed();await ready();if(!connected())throw acError('account.authUnavailable');
     return modules.signInWithEmailAndPassword(auth,email,password);}
   async function google(){authChangeAllowed();await ready();if(!connected())throw acError('account.authUnavailable');
-    return modules.signInWithPopup(auth,new modules.GoogleAuthProvider());}
+    return modules.signInWithPopup(auth,new modules.GoogleAuthProvider(),modules.browserPopupRedirectResolver);}
   async function logout(){authChangeAllowed();
+    const uid=user?.uid;
     // Flush the last debounced edit before dropping the signed-in token.
     if(cloudPrefsTimer!==null&&isRegistered()){
-      cancelCloudPrefTimer();await uploadPreferences(user.uid);
+      cancelCloudPrefTimer();
+      try{await uploadPreferences(uid);}catch(e){
+        UiFeedback.toast('error',I18n.t('account.prefsSaveFailedTitle'),
+          acText(acMsg('account.prefsSaveFailed',{detail:()=>acText(appError(e))})));
+      }
     }
-    if(auth)await modules.signOut(auth);profile=null;lists={};cloudPrefsLoadedFor=null;
-    showCloudPrefs(acMsg('account.prefsLoginRequired'));render();}
+    if(uid&&auth.currentUser?.uid===uid)await modules.signOut(auth);
+  }
   async function reset(email){await ready();if(!connected())throw acError('account.authUnavailable');
     await modules.sendPasswordResetEmail(auth,email);}
   async function setName(value){
@@ -397,6 +425,7 @@ const Accounts=(()=>{
   // ---- Favoritos: fin helpers puros
   let localFavoriteState=null;
   let filling=false,fillAbort=null,dashboardTab='profile',fullComboCount=null,fullComboLoading=false,fullComboFailedAt=0,historyRequestSerial=0,historySort='recent',historyDifficulty='any',historyRows=null,historyRenderSerial=0,historyObserver=null;
+  let historyLaunch=null,historyLaunchToken=0;
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   function positiveTerms(filters){return FIELDS.filter(f=>filters[f]?.value&&filters[f].mode!=='exclude');}
   function validateSearchableFilters(filters){
@@ -833,15 +862,73 @@ const Accounts=(()=>{
     rankQueue.push({row,cell,key,serial,uid:user?.uid});pumpRankQueue();
   }
   let historyTableArea=null;
+  function historyLoadSpec(spec){ return spec||acMsg('account.historyLoadIdle'); }
+  function paintHistoryLoadStatus(){
+    const el=typeof $id==='function'?$id('accountHistoryLoadStatus'):null;
+    const areaEl=typeof $id==='function'?$id('accountHistory'):null;
+    if(!el || (areaEl && el===areaEl && el.id!=='accountHistoryLoadStatus')) return;
+    const hl=(typeof historyLaunch!=='undefined')?historyLaunch:null;
+    const active=!!(hl&&hl.active);
+    // Keep aria-live status for screen readers; visual feedback is rendered inline in the clicked row's SONG cell.
+    const msg = active ? (hl.lastPayload ? formatHistoryLoadText(hl.lastPayload) : I18n.t('account.historyLoadingConnect')) : '';
+    if(active && hl) hl.statusSpec=literalSpec(msg);
+    el.textContent = msg;
+    el.hidden=false;
+    el.dataset.active=active?'1':'0';
+  }
+  function setHistoryLoadStatus(spec,active=!!(historyLaunch&&historyLaunch.active)){
+    if(historyLaunch){ historyLaunch.active=active; historyLaunch.statusSpec=spec||acMsg('account.historyLoadIdle'); }
+    paintHistoryLoadStatus();
+  }
+  function formatHistoryLoadText(payload){
+    const stage=payload?.stage;
+    if(stage==='download'){
+      const p=Number(payload?.percent);
+      if(Number.isFinite(p)) return I18n.t('account.historyLoadingDownloadPct',{pct:Math.max(0,Math.min(100,Math.round(p)))});
+      return I18n.t('account.historyLoadingDownload');
+    }
+    if(stage==='unpack') return I18n.t('account.historyLoadingUnpack');
+    if(stage==='decode') return I18n.t('account.historyLoadingDecode');
+    if(stage==='cache') return I18n.t('account.historyLoadingCache');
+    return I18n.t('account.historyLoadingConnect');
+  }
+  function literalSpec(text){ return {__literal:String(text||'')}; }
+  function clearHistoryLaunchUi(){
+    const loading=historyLaunch;
+    if(loading?.button){
+      loading.button.disabled=false;
+      loading.button.classList.remove('is-loading');
+      loading.button.dataset.historyLoadingGuard='0';
+      const label=loading.button.querySelector('.account-history-song-label');
+      if(label) label.textContent=loading.label||label.textContent;
+      else loading.button.textContent=loading.label||loading.button.textContent;
+    }
+    if(loading?.loadLine){ loading.loadLine.hidden=true; loading.loadLine.classList.remove('is-error'); }
+    if(loading?.loadText) loading.loadText.textContent='';
+    if(loading?.row) loading.row.classList.remove('is-loading');
+    for(const btn of document.querySelectorAll('#accountHistory .account-history-song[data-history-loading-guard="1"]')){
+      btn.disabled=false; btn.dataset.historyLoadingGuard='0';
+    }
+    historyLaunch=null;
+    paintHistoryLoadStatus();
+  }
+  function invalidateHistoryLaunch(){
+    historyLaunchToken++;
+    // If a real chorus download is in-flight for this modal launch, abort it.
+    // (abort is safe; loadChorusSong will reject and our guarded catch handles it)
+    if(historyLaunch?.ownsChorus&&typeof abortChorusDownload==='function') try{abortChorusDownload();}catch{}
+    clearHistoryLaunchUi();
+  }
   function renderHistoryTable(){
     const area=$id('accountHistory');historyTableArea=area;
     historyRenderSerial++;const serial=historyRenderSerial;rankQueue.length=0;
     if(historyObserver){historyObserver.disconnect();historyObserver=null;}
     area.replaceChildren();
     const allRows=historyRows||[];
-    if(!allRows.length){area.textContent=I18n.t('account.noHistory');return;}
+    if(!allRows.length){area.textContent=I18n.t('account.noHistory');if(typeof paintHistoryLoadStatus==='function')paintHistoryLoadStatus();return;}
     const rows=filterHistoryRows(allRows,historyDifficulty);
-    if(!rows.length){area.textContent=I18n.t('account.noHistoryDifficulty',{difficulty:historyDifficulty});return;}
+    if(!rows.length){area.textContent=I18n.t('account.noHistoryDifficulty',{difficulty:historyDifficulty});if(typeof paintHistoryLoadStatus==='function')paintHistoryLoadStatus();return;}
+    const wrap=document.createElement('div');wrap.className='account-history-table-wrap';
     const table=document.createElement('table');table.className='leaderboard-table';
     const head=document.createElement('thead');
     const h=document.createElement('tr');
@@ -864,14 +951,25 @@ const Accounts=(()=>{
       const tr=document.createElement('tr');
       const fullCombo=r.perfect===true&&r.failed!==true;
       if(fullCombo)tr.className='history-fc';
-      const songCell=document.createElement('td');
+      const songCell=document.createElement('td');songCell.className='account-history-song-cell';
+      const rowKey=(typeof historyGroupKey==='function'?historyGroupKey(r):(String(r.songId||'')+':'+String(r.diff||'')))+'|'+String(r.songId||'');
+      tr._rowKey=rowKey;
       if(/^c_[a-f0-9]{32}$/.test(r.songId)){
-        const play=document.createElement('button');play.type='button';play.className='account-history-song';
-        play.textContent=r.title||r.songId;play.title=I18n.t('account.chorusChartTooltip');
-        play.addEventListener('click',()=>{void loadHistorySong(r,play);});songCell.append(play);
+        const play=document.createElement('button');play.type='button';play.className='account-history-song';play.dataset.historyChorus='1';
+        const label=document.createElement('span');label.className='account-history-song-label';label.textContent=r.title||r.songId;
+        play.append(label);
+        play.title=I18n.t('account.chorusChartTooltip');
+        const loadLine=document.createElement('div');loadLine.className='account-history-loadline';loadLine.hidden=true;
+        const loadSpinner=document.createElement('span');loadSpinner.className='account-history-spinner';if(loadSpinner.setAttribute)loadSpinner.setAttribute('aria-hidden','true');else loadSpinner.ariaHidden='true';
+        const loadText=document.createElement('span');loadText.className='account-history-loadtext';
+        loadLine.append(loadSpinner,loadText);
+        play.addEventListener('click',()=>{void loadHistorySong(r,play,tr,rowKey,loadLine,loadText);});
+        songCell.append(play,loadLine);
       }else{
         const choose=document.createElement('button');choose.type='button';choose.className='account-history-song';
-        choose.textContent=r.title||r.songId;choose.title=I18n.t('account.localChartTooltip');
+        const label=document.createElement('span');label.className='account-history-song-label';label.textContent=r.title||r.songId;
+        choose.append(label);
+        choose.title=I18n.t('account.localChartTooltip');
         choose.addEventListener('click',()=>{
           if(state.playing||Multiplayer.active){status(acMsg('account.finishBeforeLoad'),true);return;}
           close();screen('start');
@@ -892,7 +990,32 @@ const Accounts=(()=>{
       body.append(tr);
       if(lazy)historyObserver.observe(tr);
     }
-    table.append(body);area.append(table);
+    table.append(body);wrap.append(table);area.append(wrap);
+    // Re-apply loading UI if a launch is active (e.g. after sort/filter rerender).
+    if(typeof historyLaunch!=='undefined'&&historyLaunch&&historyLaunch.active&&historyLaunch.rowKey){
+      const activeRow=Array.from(body.children).find(tr=>tr._rowKey===historyLaunch.rowKey);
+      const activeBtn=activeRow?.querySelector('.account-history-song[data-history-chorus="1"]');
+      if(activeRow&&activeBtn){
+        historyLaunch.row=activeRow; historyLaunch.button=activeBtn;
+        activeRow.classList.add('is-loading');
+        activeBtn.disabled=true; activeBtn.classList.add('is-loading'); activeBtn.dataset.historyLoadingGuard='1';
+        if(!activeBtn.querySelector('.account-history-spinner')){
+          const sp=document.createElement('span');sp.className='account-history-spinner';sp.setAttribute('aria-hidden','true');
+          activeBtn.prepend(sp);
+        }
+        const statusText = historyLaunch.lastPayload ? formatHistoryLoadText(historyLaunch.lastPayload) : (historyLaunch.statusSpec && historyLaunch.statusSpec.__literal!=null ? historyLaunch.statusSpec.__literal : I18n.t('account.preparingSong'));
+        const activeLine=activeRow?.querySelector('.account-history-loadline');
+        const activeText=activeRow?.querySelector('.account-history-loadtext');
+        historyLaunch.loadLine=activeLine||historyLaunch.loadLine||null;
+        historyLaunch.loadText=activeText||historyLaunch.loadText||null;
+        if(historyLaunch.loadLine) historyLaunch.loadLine.hidden=false;
+        if(historyLaunch.loadText) historyLaunch.loadText.textContent=statusText;
+            for(const other of body.querySelectorAll('.account-history-song')){
+          if(other!==activeBtn){ other.disabled=true; other.dataset.historyLoadingGuard='1'; }
+        }
+      }
+    }
+    if(typeof paintHistoryLoadStatus==='function')paintHistoryLoadStatus();
     // Without IntersectionObserver, ask only for the first visible rows.
     if(!lazy)Array.from(body.children).slice(0,10).forEach(tr=>requestRank(tr._row,tr._rankCell,serial));
   }
@@ -921,29 +1044,95 @@ const Accounts=(()=>{
     }
     renderHistoryTable();
   }
-  async function loadHistorySong(row,button){
+  async function loadHistorySong(row,button,rowEl=null,rowKey='',loadLine=null,loadText=null){
     if(!/^c_[a-f0-9]{32}$/.test(row.songId))return;
     if(state.playing||Multiplayer.active){status(acMsg('account.finishBeforeLoad'),true);return;}
+    if(historyLaunch&&historyLaunch.active){status(acMsg('account.downloadInProgress'),true);return;}
     if(chorusBusy()){status(acMsg('account.downloadInProgress'),true);return;}
-    button.disabled=true;button.textContent=I18n.t('account.preparingSong');
-    // Keep the identity from the history (not merely title/artist matching),
-    // so similarly named arrangements cannot accidentally replace the chart.
+
+    const token=++historyLaunchToken;
+    const labelText=row.title||row.songId||I18n.t('account.songFallback');
+    const modal=$id('accountModal');
+    const isActive=()=>token===historyLaunchToken && !!historyLaunch && historyLaunch.active && modal && !modal.hidden;
     const item={md5:row.songId.slice(2),name:row.title||I18n.t('account.songFallback'),artist:row.artist||''};
-    close();screen('start');setLoadStatus(I18n.t('account.loadingFromChorus',{name:item.name}));
-    try{
-    const loaded=await loadChorusSong(item,{fromHistory:true});
-    if(loaded&&state.song){
-      const requested=DIFFICULTIES.find(d=>d.toLowerCase()===row.diff.toLowerCase());
-      if(requested&&state.song.tracks[requested]?.length&&playableNotes(state.song.tracks[requested]).length){
-        selectTrack(state.song,requested);updateDifficultyUI();
-      }
-      setLoadStatus(I18n.t('account.readyToPlay',{name:item.name}));
+
+    // Inline loading state in the SONG cell (title stays visible; spinner+status render underneath).
+    historyLaunch={active:true,token,rowKey,button,row:rowEl,label:labelText,ownsChorus:true,statusSpec:acMsg('account.historyLoadingConnect'),lastPayload:{stage:'connect'},loadLine,loadText};
+    rowEl?.classList.add('is-loading');
+    button.disabled=true; button.classList.add('is-loading'); button.dataset.historyLoadingGuard='1';
+    if(loadLine){ loadLine.hidden=false; loadLine.classList.remove('is-error'); }
+    if(loadText) loadText.textContent=I18n.t('account.historyLoadingConnect');
+    for(const other of document.querySelectorAll('#accountHistory .account-history-song')){
+      if(other!==button){ other.disabled=true; other.dataset.historyLoadingGuard='1'; }
     }
-    }catch(e){setLoadStatus(acText(acMsg('account.loadFailed',{detail:()=>acText(appError(e))})),true);}
-    finally{button.disabled=false;button.textContent=row.title||row.songId;}
+    paintHistoryLoadStatus();
+
+    const onProgress=(payload)=>{
+      if(!isActive()) return;
+      historyLaunch.lastPayload=payload||{stage:'connect'};
+      const msg=formatHistoryLoadText(historyLaunch.lastPayload);
+      historyLaunch.statusSpec=literalSpec(msg);
+      if(loadText) loadText.textContent=msg;
+      if(loadLine){ loadLine.hidden=false; loadLine.classList.remove('is-error'); }
+      const el=$id('accountHistoryLoadStatus');
+      if(el) el.textContent=msg; // aria-live only (visually hidden)
+    };
+
+    try{
+      const loaded=await loadChorusSong(item,{
+        fromHistory:true,
+        suppressUiError:true,
+        onProgress
+      });
+      if(!isActive()){
+        // User dismissed/switched away mid-load: do not hijack navigation.
+        return;
+      }
+      if(loaded&&state.song){
+        const requested=DIFFICULTIES.find(d=>d.toLowerCase()===String(row.diff||'').toLowerCase());
+        if(requested&&state.song.tracks[requested]?.length&&playableNotes(state.song.tracks[requested]).length){
+          selectTrack(state.song,requested);updateDifficultyUI();
+        }
+        // Success: clear loading state, then close modal and go to the normal prepared-song destination.
+        clearHistoryLaunchUi();
+        close();
+        screen('start');
+        setLoadStatus(I18n.t('account.readyToPlay',{name:item.name}));
+        return;
+      }
+      throw new Error(I18n.t('account.loadFailed',{detail:I18n.t('account.unknownError')}));
+    }catch(e){
+      // If invalidated (modal closed/tab switched) ignore late failure.
+      if(token!==historyLaunchToken) return;
+      // Keep modal open and restore controls; show error only once, inside the SONG cell.
+      const errText=acText(acMsg('account.loadFailed',{detail:()=>acText(appError(e))}));
+      // Restore other buttons/row loading state, but keep this row's inline error visible.
+      for(const btn of document.querySelectorAll('#accountHistory .account-history-song[data-history-loading-guard="1"]')){
+        btn.disabled=false; btn.dataset.historyLoadingGuard='0';
+      }
+      if(historyLaunch){
+        historyLaunch.active=false;
+        historyLaunch.ownsChorus=false;
+      }
+      if(rowEl) rowEl.classList.remove('is-loading');
+      if(button){ button.disabled=false; button.classList.remove('is-loading'); button.dataset.historyLoadingGuard='0'; }
+      if(loadLine){ loadLine.hidden=false; loadLine.classList.add('is-error'); }
+      if(loadText) loadText.textContent=errText;
+      const live=$id('accountHistoryLoadStatus');
+      if(live) live.textContent=errText;
+      historyLaunch=null;
+      paintHistoryLoadStatus();
+    }finally{
+      // If still active but something odd happened, ensure no stuck UI.
+      if(token===historyLaunchToken && historyLaunch && historyLaunch.active && !($id('accountModal')?.hidden)){
+        // only clear if we didn't already navigate away via success
+      }
+    }
   }
   function selectDashboardTab(tab){
-    dashboardTab=['profile','lists','history'].includes(tab)?tab:'profile';
+    const next=['profile','lists','history'].includes(tab)?tab:'profile';
+    if(historyLaunch&&historyLaunch.active && next!==dashboardTab) invalidateHistoryLaunch();
+    dashboardTab=next;
     for(const button of document.querySelectorAll('[data-account-tab]')){
       button.setAttribute('aria-selected',String(button.dataset.accountTab===dashboardTab));
     }
@@ -970,8 +1159,10 @@ const Accounts=(()=>{
   function render(){
     const signed=isRegistered();
     paintAccountOpen();
-    const session=$id('accountSession'),guest=$id('accountGuest'),listsPanel=$id('accountListsPanel');
-    if(session)session.hidden=!signed;if(guest)guest.hidden=signed;selectDashboardTab(dashboardTab);
+    const session=$id('accountSession'),guest=$id('accountGuest');
+    if(session)session.hidden=!signed;
+    if(guest)guest.hidden=signed||(configured()&&!authHydrated);
+    selectDashboardTab(dashboardTab);
     if(signed){
       paintCloudPrefs();
       $id('accountEmail').textContent=user.email||I18n.t('account.genericAccount');
@@ -1009,7 +1200,7 @@ const Accounts=(()=>{
     if(typeof state!=='undefined'&&state.screen==='results'&&typeof leaderboardResultUI==='function')leaderboardResultUI();
   }
   function applyI18nAccounts(){
-    paintAccountOpen();paintStatus();paintCloudPrefs();paintScanView();paintListStatus();showPasswordChecklist();
+    paintAccountOpen();paintStatus();paintCloudPrefs();paintScanView();paintListStatus();showPasswordChecklist();paintHistoryLoadStatus();
     for(const el of accountDynamicTexts)paintTrackedText(el);
     for(const btn of document.querySelectorAll('.account-list-button'))paintPlaylistButton(btn);
     for(const input of document.querySelectorAll('[data-account-playlist-placeholder]'))input.placeholder=I18n.t('account.newListPlaceholder');
@@ -1026,7 +1217,11 @@ const Accounts=(()=>{
     status('');
   }
   function open(){const modal=$id('accountModal');modal.hidden=false;render();if(isRegistered()&&dashboardTab==='history')showHistory().catch(e=>status(appError(e),true));}
-  function close(){$id('accountModal').hidden=true;}
+  function close(){
+    // Prevent late async loads from hijacking navigation after dismissal.
+    if(historyLaunch&&historyLaunch.active) invalidateHistoryLaunch();
+    $id('accountModal').hidden=true;
+  }
   function wire(){
     $id('accountOpen').addEventListener('click',open);$id('accountClose').addEventListener('click',close);
     $id('accountModal').addEventListener('click',e=>{if(e.target===$id('accountModal'))close();});
@@ -1072,12 +1267,14 @@ const Accounts=(()=>{
       a.addEventListener('change',()=>{if(a.checked)b.checked=false;});
       b.addEventListener('change',()=>{if(b.checked)a.checked=false;});
     }
-    $id('accountRefreshHistory').addEventListener('click',()=>run(()=>showHistory(true)));
+    $id('accountRefreshHistory').addEventListener('click',()=>{ if(historyLaunch&&historyLaunch.active) invalidateHistoryLaunch(); run(()=>showHistory(true)); });
     $id('accountHistoryDifficulty').addEventListener('change',e=>{
+      if(historyLaunch&&historyLaunch.active) invalidateHistoryLaunch();
       historyDifficulty=HISTORY_DIFFICULTIES.includes(e.target.value)?e.target.value:'any';
       if(historyRows)renderHistoryTable();
     });
     $id('accountHistorySort').addEventListener('change',e=>{
+      if(historyLaunch&&historyLaunch.active) invalidateHistoryLaunch();
       historySort=['accuracy','score'].includes(e.target.value)?e.target.value:'recent';
       if(historyRows)renderHistoryTable();
     });

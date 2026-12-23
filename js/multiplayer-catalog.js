@@ -338,8 +338,17 @@ const MultiCatalog=(()=>{
       return compactLocal(item,difficulty,label);
     }),pageNext:1};
   }
+  function coverFields(item){
+    const art=String(item.albumArtMd5||'').trim().toLowerCase();
+    const external=Array.isArray(item.coverImageUrls)?item.coverImageUrls.filter(url=>typeof url==='string').slice(0,3):[];
+    return {
+      ...(/^[a-f0-9]{32}$/.test(art)&&{albumArtMd5:art}),
+      ...(typeof item.localCoverUrl==='string'&&item.localCoverUrl&&{localCoverUrl:item.localCoverUrl}),
+      ...(external.length&&{coverImageUrls:external})
+    };
+  }
   function compactLocal(item,difficulty,game){
-    return {md5:item.md5.toLowerCase(),name:displaySongText(item.name).slice(0,100),artist:displaySongText(item.artist).slice(0,90),
+    return {...coverFields(item),md5:item.md5.toLowerCase(),name:displaySongText(item.name).slice(0,100),artist:displaySongText(item.artist).slice(0,90),
       charter:displaySongText(item.charter).slice(0,90),genre:displaySongText(item.genre).slice(0,60),song_length:item.song_length,
       game:game||'',notesData:{noteCounts:item.notesData.noteCounts.filter(n=>n.instrument==='guitar'&&n.difficulty===String(difficulty||'').toLowerCase()).map(n=>({instrument:'guitar',difficulty:n.difficulty,count:n.count}))}};
   }
@@ -352,7 +361,7 @@ const MultiCatalog=(()=>{
     if(!response.ok)throw new Error(`Chorus respondió HTTP ${response.status}.`);
     const payload=await response.json();
     if(!Array.isArray(payload?.data))throw new Error('Respuesta inesperada de Chorus.');
-    const items=payload.data.filter(x=>valid(x,difficulty,pack)).map(x=>({md5:x.md5.toLowerCase(),name:displaySongText(x.name).slice(0,100),artist:displaySongText(x.artist).slice(0,90),charter:displaySongText(x.charter).slice(0,90),genre:displaySongText(x.genre).slice(0,60),song_length:x.song_length,notesData:{noteCounts:x.notesData.noteCounts.filter(n=>n.instrument==='guitar'&&n.difficulty===difficulty.toLowerCase()).map(n=>({instrument:'guitar',difficulty:n.difficulty,count:n.count}))}}));
+    const items=payload.data.filter(x=>valid(x,difficulty,pack)).map(x=>({...coverFields(x),md5:x.md5.toLowerCase(),name:displaySongText(x.name).slice(0,100),artist:displaySongText(x.artist).slice(0,90),charter:displaySongText(x.charter).slice(0,90),genre:displaySongText(x.genre).slice(0,60),song_length:x.song_length,notesData:{noteCounts:x.notesData.noteCounts.filter(n=>n.instrument==='guitar'&&n.difficulty===difficulty.toLowerCase()).map(n=>({instrument:'guitar',difficulty:n.difficulty,count:n.count}))}}));
     const result={items,found:Number(payload.found)||0,pageSize:payload.data.length};
     cache.set(key,result);
     return result;
@@ -365,7 +374,7 @@ const MultiCatalog=(()=>{
   const MAX_LEGACY_REQUESTS_PER_BALLOT=20;
   function compact(item,difficulty){
     const game=MultiGhLegacy.find(item);
-    return {md5:item.md5.toLowerCase(),name:displaySongText(item.name).slice(0,100),artist:displaySongText(item.artist).slice(0,90),
+    return {...coverFields(item),md5:item.md5.toLowerCase(),name:displaySongText(item.name).slice(0,100),artist:displaySongText(item.artist).slice(0,90),
       charter:displaySongText(item.charter).slice(0,90),genre:displaySongText(item.genre).slice(0,60),song_length:item.song_length,
       game:game?.game||'',notesData:{noteCounts:item.notesData.noteCounts.filter(n=>n.instrument==='guitar'&&n.difficulty===difficulty.toLowerCase()).map(n=>({instrument:'guitar',difficulty:n.difficulty,count:n.count}))}};
   }
@@ -472,10 +481,10 @@ const MultiCatalog=(()=>{
     const tokens=sanitizePacks(packs,difficulty,MIN_PACK_SONGS,!customId);
     const blocked=new Set((excluded||[]).map(key=>String(key).toLowerCase()));
     const chosen=new Map();
-    const add=item=>{
+    const add=(item,sourcePack)=>{
       const md5=String(item?.md5||'').toLowerCase();
       if(!md5||blocked.has(md5)||chosen.has(md5))return;
-      chosen.set(md5,{...item,md5});
+      chosen.set(md5,{...item,md5,sourcePack});
     };
     let customCandidates=[];
     if(customId){
@@ -491,7 +500,7 @@ const MultiCatalog=(()=>{
     // ballot for the public side instead of letting the private list fill all
     // four slots. Remaining personal songs refill any gap at the end.
     const customSlots=customCandidates.length?(tokens.length?2:4):0;
-    for(const item of customCandidates.slice(0,customSlots))add(item);
+    for(const item of customCandidates.slice(0,customSlots))add(item,'custom');
     const localTokens=tokens.filter(isLocalPack);
     if(localTokens.length){
       const merged=new Map();
@@ -509,21 +518,21 @@ const MultiCatalog=(()=>{
         if(token==='game_all')return localIndex(difficulty).songs.get(songKeyOf(item))?.gameLabel||'';
         return '';
       };
-      for(const entry of shuffle([...merged.values()]).slice(0,4))add(compactLocal(entry.item,difficulty,labelFor(entry.item,entry.token)));
+      for(const entry of shuffle([...merged.values()]).slice(0,4))add(compactLocal(entry.item,difficulty,labelFor(entry.item,entry.token)),entry.token);
     }
     for(const token of tokens.filter(item=>!isLocalPack(item)&&item!=='legacy')){
       try{
         const ballot=await four(token,difficulty,[...blocked,...chosen.keys()]);
-        for(const item of ballot.items)add(item);
+        for(const item of ballot.items)add(item,token);
       }catch(_){/* Un pack sin material no invalida la selección completa. */}
     }
     if(tokens.includes('legacy')&&chosen.size<4){
       try{
         const ballot=await legacyFour(difficulty,[...blocked,...chosen.keys()]);
-        for(const item of ballot.items)add(item);
+        for(const item of ballot.items)add(item,'legacy');
       }catch(_){/* legacy es opcional dentro del combinado. */}
     }
-    if(chosen.size<4)for(const item of customCandidates)if(chosen.size<4)add(item);
+    if(chosen.size<4)for(const item of customCandidates)if(chosen.size<4)add(item,'custom');
     if(chosen.size<4){
       const error=Error('PACK_POOL');
       error.i18nKey='multi.error.packPool';
